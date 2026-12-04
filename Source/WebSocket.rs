@@ -122,7 +122,10 @@ impl SharedSecret {
 		let Bytes = hex::decode(Hex)?;
 
 		if Bytes.len() != 32 {
-			anyhow::bail!("shared secret must be 32 bytes (got {})", Bytes.len());
+			anyhow::bail!(
+				"shared secret must be 32 bytes (got {})",
+				Bytes.len()
+			);
 		}
 
 		let mut Out = [0u8; 32];
@@ -135,14 +138,28 @@ impl SharedSecret {
 
 /// Server-side handler signature. One closure per JSON-RPC method;
 /// returns the result Value or an error string.
-pub type HandlerFn =
-	Arc<dyn Fn(Value) -> futures_util::future::BoxFuture<'static, Result<Value, String>> + Send + Sync>;
+pub type HandlerFn = Arc<
+	dyn Fn(
+			Value,
+		)
+			-> futures_util::future::BoxFuture<'static, Result<Value, String>>
+		+ Send
+		+ Sync,
+>;
 
 /// Fallback handler signature. Receives the method name alongside the
 /// params so a single closure can forward any unregistered method into
 /// an existing dispatcher.
-pub type DefaultHandlerFn =
-	Arc<dyn Fn(String, Value) -> futures_util::future::BoxFuture<'static, Result<Value, String>> + Send + Sync>;
+pub type DefaultHandlerFn = Arc<
+	dyn Fn(
+			String,
+
+			Value,
+		)
+			-> futures_util::future::BoxFuture<'static, Result<Value, String>>
+		+ Send
+		+ Sync,
+>;
 
 /// Method dispatch table.
 ///
@@ -182,10 +199,14 @@ impl HandlerRegistry {
 	///
 	/// Returns `None` if no handler has been registered for the given
 	/// method.
-	pub async fn Lookup(&self, Method:&str) -> Option<HandlerFn> { self.Handlers.read().await.get(Method).cloned() }
+	pub async fn Lookup(&self, Method:&str) -> Option<HandlerFn> {
+		self.Handlers.read().await.get(Method).cloned()
+	}
 
 	/// Returns the fallback handler, if one has been registered.
-	pub async fn LookupDefault(&self) -> Option<DefaultHandlerFn> { self.DefaultHandler.read().await.clone() }
+	pub async fn LookupDefault(&self) -> Option<DefaultHandlerFn> {
+		self.DefaultHandler.read().await.clone()
+	}
 }
 
 /// Runs a WebSocket server on `127.0.0.1:<port>`. Loops forever
@@ -205,7 +226,13 @@ impl HandlerRegistry {
 ///
 /// `Err` only on bind failure; per-connection errors are logged but
 /// never propagated (a single bad client must not kill the listener).
-pub async fn ServeLocal(Port:u16, Secret:Option<SharedSecret>, Registry:Arc<HandlerRegistry>) -> Result<()> {
+pub async fn ServeLocal(
+	Port:u16,
+
+	Secret:Option<SharedSecret>,
+
+	Registry:Arc<HandlerRegistry>,
+) -> Result<()> {
 	let Address = format!("127.0.0.1:{}", Port);
 
 	let Listener = TcpListener::bind(&Address).await?;
@@ -238,7 +265,9 @@ pub async fn ServeLocal(Port:u16, Secret:Option<SharedSecret>, Registry:Arc<Hand
 		let RegistryClone = Registry.clone();
 
 		tokio::spawn(async move {
-			if let Err(Error) = HandleConnection(Stream, SecretClone, RegistryClone).await {
+			if let Err(Error) =
+				HandleConnection(Stream, SecretClone, RegistryClone).await
+			{
 				tracing::warn!(target: "Mist::WebSocket", "connection from {} closed with error: {}", Peer, Error);
 			}
 		});
@@ -259,7 +288,9 @@ fn CredentialMatches(Candidate:&str, ExpectedHex:&str) -> bool {
 	let mut Difference = CandidateBytes.len() ^ ExpectedBytes.len();
 
 	for (Index, Expected) in ExpectedBytes.iter().enumerate() {
-		Difference |= usize::from(CandidateBytes.get(Index).copied().unwrap_or(0) ^ Expected);
+		Difference |= usize::from(
+			CandidateBytes.get(Index).copied().unwrap_or(0) ^ Expected,
+		);
 	}
 
 	Difference == 0
@@ -303,13 +334,18 @@ fn AuthorizeUpgrade(
 		.headers()
 		.get("Sec-WebSocket-Protocol")
 		.and_then(|V| V.to_str().ok())
-		.map(|List| List.split(',').any(|Entry| CredentialMatches(Entry.trim(), ExpectedHex)))
+		.map(|List| {
+			List.split(',')
+				.any(|Entry| CredentialMatches(Entry.trim(), ExpectedHex))
+		})
 		.unwrap_or(false);
 
 	if !(HeaderMatch || QueryMatch || ProtocolMatch) {
 		tracing::warn!(target: "Mist::WebSocket", "upgrade rejected: missing or invalid shared secret");
 
-		let mut Rejection = ErrorResponse::new(Some("Forbidden: invalid or missing X-Land-Secret".to_string()));
+		let mut Rejection = ErrorResponse::new(Some(
+			"Forbidden: invalid or missing X-Land-Secret".to_string(),
+		));
 
 		*Rejection.status_mut() = StatusCode::FORBIDDEN;
 
@@ -325,14 +361,23 @@ fn AuthorizeUpgrade(
 	Ok(ResponseValue)
 }
 
-async fn HandleConnection(Stream:TcpStream, Secret:Option<SharedSecret>, Registry:Arc<HandlerRegistry>) -> Result<()> {
+async fn HandleConnection(
+	Stream:TcpStream,
+
+	Secret:Option<SharedSecret>,
+
+	Registry:Arc<HandlerRegistry>,
+) -> Result<()> {
 	let WebSocketStream = match Secret {
 		Some(Secret) => {
 			let ExpectedHex = Secret.as_hex();
 
-			accept_hdr_async(Stream, move |RequestValue:&Request, ResponseValue:Response| {
-				AuthorizeUpgrade(RequestValue, ResponseValue, &ExpectedHex)
-			})
+			accept_hdr_async(
+				Stream,
+				move |RequestValue:&Request, ResponseValue:Response| {
+					AuthorizeUpgrade(RequestValue, ResponseValue, &ExpectedHex)
+				},
+			)
 			.await?
 		},
 
@@ -364,11 +409,18 @@ async fn HandleConnection(Stream:TcpStream, Secret:Option<SharedSecret>, Registr
 					},
 				};
 
-				let Method = Envelope.get("method").and_then(|V| V.as_str()).unwrap_or("");
+				let Method = Envelope
+					.get("method")
+					.and_then(|V| V.as_str())
+					.unwrap_or("");
 
-				let Identifier = Envelope.get("id").cloned().unwrap_or(Value::Null);
+				let Identifier =
+					Envelope.get("id").cloned().unwrap_or(Value::Null);
 
-				let Params = Envelope.get("params").cloned().unwrap_or(Value::Array(vec![]));
+				let Params = Envelope
+					.get("params")
+					.cloned()
+					.unwrap_or(Value::Array(vec![]));
 
 				if Method.is_empty() {
 					continue;
@@ -379,19 +431,28 @@ async fn HandleConnection(Stream:TcpStream, Secret:Option<SharedSecret>, Registr
 				let Response = match Handler {
 					Some(H) => {
 						match H(Params).await {
-							Ok(Value) => serde_json::json!({ "id": Identifier, "result": Value }),
+							Ok(Value) => {
+								serde_json::json!({ "id": Identifier, "result": Value })
+							},
 
-							Err(ErrorMessage) => serde_json::json!({ "id": Identifier, "error": ErrorMessage }),
+							Err(ErrorMessage) => {
+								serde_json::json!({ "id": Identifier, "error": ErrorMessage })
+							},
 						}
 					},
 
 					None => {
 						match Registry.LookupDefault().await {
 							Some(Default) => {
-								match Default(Method.to_string(), Params).await {
-									Ok(Value) => serde_json::json!({ "id": Identifier, "result": Value }),
+								match Default(Method.to_string(), Params).await
+								{
+									Ok(Value) => {
+										serde_json::json!({ "id": Identifier, "result": Value })
+									},
 
-									Err(ErrorMessage) => serde_json::json!({ "id": Identifier, "error": ErrorMessage }),
+									Err(ErrorMessage) => {
+										serde_json::json!({ "id": Identifier, "error": ErrorMessage })
+									},
 								}
 							},
 
@@ -410,7 +471,10 @@ async fn HandleConnection(Stream:TcpStream, Secret:Option<SharedSecret>, Registr
 					continue;
 				}
 
-				if let Err(Error) = Sink.send(Message::Text(Utf8Bytes::from(Response.to_string()))).await {
+				if let Err(Error) = Sink
+					.send(Message::Text(Utf8Bytes::from(Response.to_string())))
+					.await
+				{
 					tracing::debug!(target: "Mist::WebSocket", "send error: {}", Error);
 
 					break;
@@ -431,7 +495,8 @@ async fn HandleConnection(Stream:TcpStream, Secret:Option<SharedSecret>, Registr
 }
 
 /// Maps request identifiers to their response senders.
-type PendingMap = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
+type PendingMap =
+	Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
 
 /// Maximum time a client waits for the reply to one [`Client::invoke`]
 /// before treating a still-connected peer as silent and timing out.
@@ -446,6 +511,7 @@ const RequestTimeout:Duration = Duration::from_secs(30);
 fn RequestDeadline() -> Duration {
 	if RequestTimeout.is_zero() {
 		tracing::warn!(target:"Mist::WebSocket", "invalid zero request timeout; using 1 s fallback");
+
 		return Duration::from_secs(1);
 	}
 
@@ -462,10 +528,13 @@ fn RequestDeadline() -> Duration {
 pub enum InvokeError {
 	/// Peer stayed connected but produced no reply before the deadline.
 	Timeout { Method:String, Identifier:u64, Millis:u64 },
+
 	/// The response oneshot was dropped without a value.
 	Cancelled,
+
 	/// The client was already closed when `invoke` was called.
 	ConnectionClosed,
+
 	/// The request frame could not be sent.
 	SendFailed,
 }
@@ -473,10 +542,19 @@ pub enum InvokeError {
 impl std::fmt::Display for InvokeError {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
-			Self::Timeout { Method, Identifier, Millis } =>
-				write!(Formatter, "request timed out after {} ms: {}/{} (peer connected but silent)", Millis, Method, Identifier),
+			Self::Timeout { Method, Identifier, Millis } => {
+				write!(
+					Formatter,
+					"request timed out after {} ms: {}/{} (peer connected but \
+					 silent)",
+					Millis, Method, Identifier
+				)
+			},
+
 			Self::Cancelled => Formatter.write_str("request cancelled"),
+
 			Self::ConnectionClosed => Formatter.write_str("connection closed"),
+
 			Self::SendFailed => Formatter.write_str("send failed"),
 		}
 	}
@@ -492,7 +570,9 @@ pub struct Client {
 	// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
 	// (the TLS wrapper is a no-op when the URL is `ws://` rather than
 	// `wss://`, but the type still has to thread through).
-	Sink:Arc<Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>>,
+	Sink: Arc<
+		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
+	>,
 
 	Pending:PendingMap,
 
@@ -534,7 +614,11 @@ impl Client {
 	/// # Returns
 	///
 	/// A new `Client` instance wrapped in `Arc`.
-	pub async fn ConnectWithSecret(Address:&str, Secret:&SharedSecret) -> Result<Arc<Self>> {
+	pub async fn ConnectWithSecret(
+		Address:&str,
+
+		Secret:&SharedSecret,
+	) -> Result<Arc<Self>> {
 		let mut RequestValue = Address.into_client_request()?;
 
 		RequestValue
@@ -549,7 +633,9 @@ impl Client {
 	/// Wraps an established WebSocket stream in a `Client`: splits the
 	/// stream, spawns the reader task, and wires the pending-request
 	/// map.
-	fn FromStream(Stream:WebSocketStream<MaybeTlsStream<TcpStream>>) -> Arc<Self> {
+	fn FromStream(
+		Stream:WebSocketStream<MaybeTlsStream<TcpStream>>,
+	) -> Arc<Self> {
 		let (Sink, mut Source) = Stream.split();
 
 		let Sink = Arc::new(Mutex::new(Sink));
@@ -576,17 +662,29 @@ impl Client {
 
 				match Frame {
 					Message::Text(Text) => {
-						if let Ok(Envelope) = serde_json::from_str::<Value>(&Text) {
-							let Identifier = Envelope.get("id").and_then(|V| V.as_u64());
+						if let Ok(Envelope) =
+							serde_json::from_str::<Value>(&Text)
+						{
+							let Identifier =
+								Envelope.get("id").and_then(|V| V.as_u64());
 
 							if let Some(Identifier) = Identifier {
-								let Sender = SelfForReader.Pending.lock().await.remove(&Identifier);
+								let Sender = SelfForReader
+									.Pending
+									.lock()
+									.await
+									.remove(&Identifier);
 
 								if let Some(Sender) = Sender {
-									let Result = if let Some(ErrorValue) = Envelope.get("error") {
+									let Result = if let Some(ErrorValue) =
+										Envelope.get("error")
+									{
 										Err(ErrorValue.to_string())
 									} else {
-										Ok(Envelope.get("result").cloned().unwrap_or(Value::Null))
+										Ok(Envelope
+											.get("result")
+											.cloned()
+											.unwrap_or(Value::Null))
 									};
 
 									if Sender.send(Result).is_err() {
@@ -633,9 +731,16 @@ impl Client {
 	/// # Returns
 	///
 	/// The result `Value` on success, or an error `String`.
-	pub async fn invoke(&self, Method:&str, Params:Value) -> Result<Value, String> {
+	pub async fn invoke(
+		&self,
+
+		Method:&str,
+
+		Params:Value,
+	) -> Result<Value, String> {
 		if self.Closed.load(Ordering::Relaxed) {
 			tracing::warn!(target:"Mist::WebSocket", "invoke({}) rejected: connection already closed", Method);
+
 			return Err(InvokeError::ConnectionClosed.to_string());
 		}
 
@@ -649,7 +754,12 @@ impl Client {
 
 		let Text = Envelope.to_string();
 
-		let SendResult = self.Sink.lock().await.send(Message::Text(Utf8Bytes::from(Text))).await;
+		let SendResult = self
+			.Sink
+			.lock()
+			.await
+			.send(Message::Text(Utf8Bytes::from(Text)))
+			.await;
 
 		if let Err(Error) = SendResult {
 			// Defensive: drop the sender inserted above so the reader's
@@ -668,9 +778,10 @@ impl Client {
 
 		// Per-request deadline. `tokio::time::timeout` owns `Rx`; its future
 		// is dropped on every exit below, which cancels the timer:
-		//   - reply                 -> Rx ready, timeout returns, timer dropped;
+		//   - reply                 -> Rx ready, timeout returns, timer
+		//     dropped;
 		//   - disconnect drain/close -> reader sends `Err("connection closed")`
-		//                              into Rx, same drop path;
+		//     into Rx, same drop path;
 		//   - send failure          -> returned above, before a timer exists;
 		//   - cancellation          -> Rx resolves Err, timer dropped;
 		//   - deadline              -> elapsed, pending removed, timer dropped.
@@ -680,6 +791,7 @@ impl Client {
 
 		match tokio::time::timeout(Deadline, Rx).await {
 			Ok(Ok(Result)) => Result,
+
 			Ok(Err(_)) => {
 				// The response sender was dropped without a value. Remove any
 				// lingering entry under the reader's lock and warn; never
@@ -694,6 +806,7 @@ impl Client {
 
 				Err(InvokeError::Cancelled.to_string())
 			},
+
 			Err(_) => {
 				// The peer stayed connected and produced no reply. Remove the
 				// pending sender under the same lock the reader uses so a late
@@ -708,7 +821,9 @@ impl Client {
 
 				let Error = InvokeError::Timeout {
 					Method:Method.to_string(),
+
 					Identifier,
+
 					Millis:Deadline.as_millis() as u64,
 				};
 
@@ -729,7 +844,13 @@ impl Client {
 	/// # Returns
 	///
 	/// `Ok(())` on success, or an error `String`.
-	pub async fn notify(&self, Method:&str, Params:Value) -> Result<(), String> {
+	pub async fn notify(
+		&self,
+
+		Method:&str,
+
+		Params:Value,
+	) -> Result<(), String> {
 		if self.Closed.load(Ordering::Relaxed) {
 			return Err("connection closed".into());
 		}

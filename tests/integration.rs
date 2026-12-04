@@ -135,7 +135,8 @@ fn test_multiple_dns_servers() {
 	// Test building catalogs for multiple ports
 	let catalog1 = build_catalog(15390).expect("Failed to build first catalog");
 
-	let catalog2 = build_catalog(15391).expect("Failed to build second catalog");
+	let catalog2 =
+		build_catalog(15391).expect("Failed to build second catalog");
 
 	let _ = (catalog1, catalog2);
 

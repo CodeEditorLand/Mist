@@ -86,14 +86,20 @@ impl reqwest::dns::Resolve for LandDnsResolver {
 		let NameString = Name.as_str().to_string();
 
 		Box::pin(async move {
-			let IsLandPlayForm = NameString.ends_with(".editor.land") || NameString == "editor.land";
+			let IsLandPlayForm = NameString.ends_with(".editor.land")
+				|| NameString == "editor.land";
 
 			if IsLandPlayForm {
-				let Addresses = vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)];
+				let Addresses = vec![SocketAddr::new(
+					IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
+					0,
+				)];
 
-				Ok(Box::new(Addresses.into_iter()) as Box<dyn Iterator<Item = SocketAddr> + Send>)
+				Ok(Box::new(Addresses.into_iter())
+					as Box<dyn Iterator<Item = SocketAddr> + Send>)
 			} else {
-				Ok(Box::new(std::iter::empty()) as Box<dyn Iterator<Item = SocketAddr> + Send>)
+				Ok(Box::new(std::iter::empty())
+					as Box<dyn Iterator<Item = SocketAddr> + Send>)
 			}
 		})
 	}
@@ -108,7 +114,9 @@ mod tests {
 	fn TestResolverCreation() { let _Resolver = LandResolver(15353); }
 
 	#[test]
-	fn TestLandDnsResolverCreation() { let _Resolver = LandDnsResolver::New(15354); }
+	fn TestLandDnsResolverCreation() {
+		let _Resolver = LandDnsResolver::New(15354);
+	}
 
 	#[test]
 	fn TestEditorLandDomainDetection() {

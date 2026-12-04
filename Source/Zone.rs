@@ -21,8 +21,9 @@ use hickory_proto::rr::{
 // hickory-server 0.26: see the block comment in `Server.rs` for the full
 // rename table (`authority::*` → `zone_handler::*`, `InMemoryAuthority` →
 // `InMemoryZoneHandler`, AXFR bool → `AxfrPolicy`). The handler became
-// generic over `P: RuntimeProvider`; we pin it to `TokioRuntimeProvider` so
-// return types are concrete and callers don't have to thread the parameter.
+// generic over `P: RuntimeProvider`; we pin it to `TokioRuntimeProvider`
+// so return types are concrete and callers don't have to thread the
+// parameter.
 use hickory_server::{
 	net::runtime::TokioRuntimeProvider,
 	store::in_memory::InMemoryZoneHandler,
@@ -63,11 +64,19 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 		Minimum,
 	);
 
-	Records.push(Record::from_rdata(Origin.clone(), TTL, RData::SOA(SOARecord)));
+	Records.push(Record::from_rdata(
+		Origin.clone(),
+		TTL,
+		RData::SOA(SOARecord),
+	));
 
 	let NSName = Name::from_ascii("ns1.editor.land.").unwrap();
 
-	Records.push(Record::from_rdata(Origin.clone(), TTL, RData::NS(NS(NSName))));
+	Records.push(Record::from_rdata(
+		Origin.clone(),
+		TTL,
+		RData::NS(NS(NSName)),
+	));
 
 	Records.push(Record::from_rdata(
 		Name::from_ascii("ns1.editor.land.").unwrap(),
@@ -78,14 +87,19 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 	let Subdomains = vec!["editor", "www", "localhost", "sidecar", "cocoon"];
 
 	for (Index, Subdomain) in Subdomains.iter().enumerate() {
-		let SubdomainName = Name::from_ascii(format!("{}.editor.land.", Subdomain)).unwrap();
+		let SubdomainName =
+			Name::from_ascii(format!("{}.editor.land.", Subdomain)).unwrap();
 
 		let IP = A::new(127, 0, (Index / 255) as u8, (Index % 255) as u8);
 
 		Records.push(Record::from_rdata(SubdomainName, TTL, RData::A(IP)));
 	}
 
-	Records.push(Record::from_rdata(Origin, TTL, RData::A(A::new(127, 0, 0, 1))));
+	Records.push(Record::from_rdata(
+		Origin,
+		TTL,
+		RData::A(A::new(127, 0, 0, 1)),
+	));
 
 	Ok(Records)
 }
@@ -98,11 +112,16 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 /// ## Returns
 ///
 /// An `InMemoryZoneHandler` configured as primary for `editor.land`.
-pub fn EditorLandAuthority() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+pub fn EditorLandAuthority() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>>
+{
 	let Origin = Name::from_ascii("editor.land.").unwrap();
 
-	let Authority =
-		InMemoryZoneHandler::<TokioRuntimeProvider>::empty(Origin, ZoneType::Primary, AxfrPolicy::Deny, None);
+	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
+		Origin,
+		ZoneType::Primary,
+		AxfrPolicy::Deny,
+		None,
+	);
 
 	let _Records = EditorLandZone()?;
 
@@ -120,9 +139,17 @@ pub fn EditorLandAuthority() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>
 /// ## Returns
 ///
 /// An `InMemoryZoneHandler` configured as primary for the given origin.
-pub fn CustomAuthority(Origin:&Name, _Records:Vec<Record>) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
-	let Authority =
-		InMemoryZoneHandler::<TokioRuntimeProvider>::empty(Origin.clone(), ZoneType::Primary, AxfrPolicy::Deny, None);
+pub fn CustomAuthority(
+	Origin:&Name,
+
+	_Records:Vec<Record>,
+) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
+		Origin.clone(),
+		ZoneType::Primary,
+		AxfrPolicy::Deny,
+		None,
+	);
 
 	Ok(Authority)
 }
@@ -147,7 +174,11 @@ mod tests {
 
 		for Record in &Zone {
 			if let RData::A(IP) = Record.data() {
-				assert_eq!(IP.octets()[0], 127, "A record must resolve to 127.x.x.x");
+				assert_eq!(
+					IP.octets()[0],
+					127,
+					"A record must resolve to 127.x.x.x"
+				);
 			}
 		}
 	}

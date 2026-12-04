@@ -3,13 +3,17 @@
 		<td colspan="1">
 			<h3 align="center">
 				<picture>
-					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg">
-					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg">
-					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg">
+					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
 				</picture>
 			</h3>
 		</td>
-		<td colspan="3" valign="top"><h3 align="center">Mist 🌫️</h3></td>
+		<td colspan="3" valign="top">
+			<h3 align="center">
+				Mist&#x2001;🌫️
+			</h3>
+		</td>
 	</tr>
 </table>
 
@@ -174,13 +178,13 @@ at runtime.
 
 `Mist` supports DNSSEC with ECDSA P-256 signing for the `editor.land` zone:
 
-| Aspect         | Detail                               |
-| -------------- | ------------------------------------ |
-| Algorithm      | ECDSA P-256 (algorithm 13)           |
-| Key generation | First-run automatic generation       |
-| Key storage    | Application data directory           |
+| Aspect         | Detail                              |
+| -------------- | ----------------------------------- |
+| Algorithm      | ECDSA P-256 (algorithm 13)          |
+| Key generation | First-run automatic generation      |
+| Key storage    | Application data directory          |
 | RRSIG records  | Automatically produced on zone load |
-| Validation     | N/A (authoritative server)           |
+| Validation     | N/A (authoritative server)          |
 
 Signing keys are created on first run and cached for subsequent starts. Zone
 data is signed with RRSIG records before responding to queries that request
@@ -226,7 +230,6 @@ sequenceDiagram
     Server->>Server: load or create DNSSEC signing keys
     Server-->>Host: running DNS and WebSocket endpoints
 ```
-
 
 ```text
 1. Mountain spawns Mist binary

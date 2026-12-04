@@ -49,8 +49,10 @@ _"Nothing leaks to the public internet. A clean network boundary between the
 editor and the outside world."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Mist/tree/Current/LICENSE)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Crates.io](https://img.shields.io/crates/v/Mist.svg)](https://crates.io/crates/Mist)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Rust Version](https://img.shields.io/badge/Rust-1.75+-orange.svg)](https://www.rust-lang.org/)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Crates.io](https://img.shields.io/crates/v/Mist.svg)](https://crates.io/crates/Mist)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.75+-orange.svg)](https://www.rust-lang.org/)
 
 **[Rust API Documentation](https://rust.documentation.mist.editor.land/)** 📖
 
@@ -77,14 +79,13 @@ query stays on the machine, and nothing escapes to the public internet.
 2. **Enforce Forward Security** - Implement a forward allowlist that only
    permits DNS resolution to specific, trusted external domains (e.g.,
    `update.editor.land`).
-3. **Bridge Sky** 🌌 **and
-   Cocoon** 🦋 **Directly** - Run a local-first `JSON`-RPC
-   `WebSocket` transport (`Source/WebSocket.rs`) with shared-secret
+3. **Bridge Sky** 🌌 **and Cocoon** 🦋 **Directly** - Run a local-first
+   `JSON`-RPC `WebSocket` transport (`Source/WebSocket.rs`) with shared-secret
    authentication, removing the Tauri-invoke + `gRPC` double hop for
    high-frequency extension-API traffic.
-4. **Enable Sidecar Isolation** - Allow `Node.js` sidecars (like
-   **Cocoon** 🦋) to use the local DNS server via a custom DNS override,
-   ensuring they cannot access arbitrary external hosts.
+4. **Enable Sidecar Isolation** - Allow `Node.js` sidecars (like **Cocoon** 🦋)
+   to use the local DNS server via a custom DNS override, ensuring they cannot
+   access arbitrary external hosts.
 
 ---
 
@@ -105,13 +106,12 @@ configurable starting port and falls back to system-assigned ports when needed.
 
 **WebSocket Transport** - `Source/WebSocket.rs` implements a local-first
 `JSON`-RPC channel for the direct Sky↔Cocoon path, replacing the Tauri-invoke +
-`Mountain` ⛰️ `gRPC` double hop for the ~95% of `IPC` traffic that
-is extension-API calls. Every spawn gets a random 32-byte shared secret,
-presented by clients via the `X-Land-Secret` header, a `?secret=` query
-parameter, or a `Sec-WebSocket-Protocol` entry (browsers cannot set custom
-upgrade headers); connections presenting none of the three are rejected with
-`403 Forbidden`. Reconnect uses exponential backoff (100ms → 5s cap, 30s
-give-up).
+`Mountain` ⛰️ `gRPC` double hop for the ~95% of `IPC` traffic that is
+extension-API calls. Every spawn gets a random 32-byte shared secret, presented
+by clients via the `X-Land-Secret` header, a `?secret=` query parameter, or a
+`Sec-WebSocket-Protocol` entry (browsers cannot set custom upgrade headers);
+connections presenting none of the three are rejected with `403 Forbidden`.
+Reconnect uses exponential backoff (100ms → 5s cap, 30s give-up).
 
 **Loopback Binding** - The DNS server binds exclusively to `127.0.0.1`, ensuring
 no external host can query the private DNS server. Combined with the forward
@@ -174,14 +174,14 @@ graph LR
 
 **Connection paths:**
 
-| Path                                | Protocol                           | Use Case                                                    |
-| ----------------------------------- | ---------------------------------- | ----------------------------------------------------------- |
+| Path                  | Protocol                           | Use Case                                                    |
+| --------------------- | ---------------------------------- | ----------------------------------------------------------- |
 | Mountain ⛰️ → Mist 🌫️ | Process spawn + port handoff       | Application initialization, reads `DnsPort` managed state   |
 | Cocoon 🦋 → Mist 🌫️   | DNS over UDP/TCP to `127.0.0.1`    | `Node.js` sidecar DNS resolution for `editor.land` domains  |
 | Air 🪁 → Mist 🌫️      | `LandDnsResolver` (Hickory client) | HTTP client DNS configured to use local resolver            |
 | Cocoon 🦋 ↔ Mist 🌫️   | `JSON`-RPC over `WebSocket`        | Direct Sky↔Cocoon extension-API traffic, shared-secret auth |
 | Sky 🌌 ↔ Mist 🌫️      | `JSON`-RPC over `WebSocket`        | Browser workbench side of the same direct transport         |
-| Mist 🌫️ → External           | UDP DNS (allowlisted only)         | Forwarding queries for `update.editor.land`                 |
+| Mist 🌫️ → External    | UDP DNS (allowlisted only)         | Forwarding queries for `update.editor.land`                 |
 
 ---
 
@@ -228,14 +228,14 @@ Mist/
 `*.editor.land` domains resolve to `127.0.0.1`, preventing external network
 leakage. External DNS queries are restricted to a strict allowlist.
 
-**Mist** is part of the networking/IPC connectivity stack alongside
-**Air** 🪁 (background daemon, uses Mist's DNS resolver for its HTTP
-client) and **Vine** 🌿 (`gRPC` protocol layer).
+**Mist** is part of the networking/IPC connectivity stack alongside **Air** 🪁
+(background daemon, uses Mist's DNS resolver for its HTTP client) and
+**Vine** 🌿 (`gRPC` protocol layer).
 
 ### Integration 🔗
 
-| Consumer               | How Mist is Used                                                                                                                   |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Consumer        | How Mist is Used                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Starts the DNS server during application initialization and provides the port to other components via the `DnsPort` managed state. |
 | **Air** 🪁      | Uses the DNS server for secure HTTP requests, configuring HTTP clients to use the local DNS resolver.                              |
 | **SideCar** 🚃  | Spawns `Node.js` sidecars with DNS override configuration, ensuring all DNS queries go through the local server.                   |
@@ -361,8 +361,8 @@ Mist enforces security at multiple layers:
 
 Mist is designed to be compatible with:
 
-| Target                 | Integration                                                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Target          | Integration                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Starts the DNS server at initialization and distributes `DnsPort` via managed state                            |
 | **Air** 🪁      | Uses `LandDnsResolver` as `reqwest` DNS override for secure HTTP requests                                      |
 | **Cocoon** 🦋   | Resolves `editor.land` domains through the local DNS server for `gRPC` IPC; also a `WebSocket` `JSON`-RPC peer |
@@ -373,7 +373,8 @@ Mist is designed to be compatible with:
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) - DNS zone, forwarding allowlist, DNSSEC and WebSocket transport
+- [Architecture](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) -
+  DNS zone, forwarding allowlist, DNSSEC and WebSocket transport
 
 - **[Rust API Documentation](https://rust.documentation.mist.editor.land/)** 📖
 
@@ -385,8 +386,8 @@ Mist is designed to be compatible with:
     - Internal module structure
 - [Deep Dive](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/DeepDive.md)
     - In-depth technical details
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) - Complete
-  documentation index
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  Complete documentation index
 - **Air** 🪁 - Background daemon that consumes Mist for HTTP client DNS -
   [GitHub](https://github.com/CodeEditorLand/Air)
 - **Vine** 🌿 - `gRPC` protocol layer -
@@ -418,9 +419,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

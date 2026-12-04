@@ -19,10 +19,11 @@ use anyhow::Result;
 //   authority::*                       → zone_handler::*
 //   authority::Authority (trait)       → zone_handler::ZoneHandler
 //   authority::Catalog / ZoneType      → zone_handler::Catalog / ZoneType
-//   store::in_memory::InMemoryAuthority → store::in_memory::InMemoryZoneHandler
-//   server::ServerFuture               → Server (re-exported at crate root)
-//   InMemoryAuthority::empty(_,_,bool,_) → InMemoryZoneHandler::empty(_,_,AxfrPolicy,_)
-// The behaviour is unchanged; only names moved.
+//   store::in_memory::InMemoryAuthority →
+// store::in_memory::InMemoryZoneHandler   server::ServerFuture
+// → Server (re-exported at crate root)   InMemoryAuthority::empty(_,_,
+// bool,_) → InMemoryZoneHandler::empty(_,_,AxfrPolicy,_) The behaviour is
+// unchanged; only names moved.
 use hickory_server::{
 	Server,
 	net::runtime::TokioRuntimeProvider,
@@ -55,7 +56,8 @@ const DNS_TCP_RESPONSE_BUFFER_SIZE:usize = 65_535;
 pub fn BuildCatalog(_DNSPort:u16) -> Result<Catalog> {
 	let mut Catalog = Catalog::new();
 
-	let EditorLandOrigin = hickory_proto::rr::Name::from_ascii("editor.land.").unwrap();
+	let EditorLandOrigin =
+		hickory_proto::rr::Name::from_ascii("editor.land.").unwrap();
 
 	// `AxfrPolicy::Deny` replaces the old `false` bool that disabled AXFR.
 	// The trailing `None` is `Option<NxProofKind>` and remains
@@ -98,7 +100,8 @@ pub fn BuildCatalog(_DNSPort:u16) -> Result<Catalog> {
 /// Returns an error if the socket binds to a non-loopback address or
 /// if the hickory-server runtime encounters a failure.
 pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
-	let Address:SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), Port);
+	let Address:SocketAddr =
+		SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), Port);
 
 	let BindingIP = Address.ip();
 
@@ -106,8 +109,8 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 		IpAddr::V4(IP) => {
 			if !IP.is_loopback() {
 				return Err(anyhow::anyhow!(
-					"SECURITY: DNS server attempted to bind to non-loopback address: {}. Only 127.x.x.x addresses are \
-					 allowed.",
+					"SECURITY: DNS server attempted to bind to non-loopback \
+					 address: {}. Only 127.x.x.x addresses are allowed.",
 					IP
 				));
 			}
@@ -117,7 +120,8 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 
 		_ => {
 			return Err(anyhow::anyhow!(
-				"SECURITY: DNS server attempted to bind to invalid address: {}. Only loopback addresses are allowed.",
+				"SECURITY: DNS server attempted to bind to invalid address: \
+				 {}. Only loopback addresses are allowed.",
 				BindingIP
 			));
 		},
@@ -125,13 +129,20 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 
 	tracing::info!("Binding DNS server to loopback address: {}", Address);
 
-	let UDPSocket = UdpSocket::bind(Address)
-		.await
-		.map_err(|E| anyhow::anyhow!("SECURITY: Failed to bind DNS server to {}: {}.", Address, E))?;
+	let UDPSocket = UdpSocket::bind(Address).await.map_err(|E| {
+		anyhow::anyhow!(
+			"SECURITY: Failed to bind DNS server to {}: {}.",
+			Address,
+			E
+		)
+	})?;
 
-	let BoundAddress = UDPSocket
-		.local_addr()
-		.map_err(|E| anyhow::anyhow!("SECURITY: Failed to retrieve bound socket address: {}", E))?;
+	let BoundAddress = UDPSocket.local_addr().map_err(|E| {
+		anyhow::anyhow!(
+			"SECURITY: Failed to retrieve bound socket address: {}",
+			E
+		)
+	})?;
 
 	if !BoundAddress.ip().is_loopback() {
 		return Err(anyhow::anyhow!(
@@ -147,13 +158,21 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 
 	Server.register_socket(UDPSocket);
 
-	let TCPListener = tokio::net::TcpListener::bind(Address)
-		.await
-		.map_err(|E| anyhow::anyhow!("SECURITY: Failed to bind TCP listener to {}: {}", Address, E))?;
+	let TCPListener =
+		tokio::net::TcpListener::bind(Address).await.map_err(|E| {
+			anyhow::anyhow!(
+				"SECURITY: Failed to bind TCP listener to {}: {}",
+				Address,
+				E
+			)
+		})?;
 
-	let TCPBoundAddress = TCPListener
-		.local_addr()
-		.map_err(|E| anyhow::anyhow!("SECURITY: Failed to retrieve TCP listener bound address: {}", E))?;
+	let TCPBoundAddress = TCPListener.local_addr().map_err(|E| {
+		anyhow::anyhow!(
+			"SECURITY: Failed to retrieve TCP listener bound address: {}",
+			E
+		)
+	})?;
 
 	if !TCPBoundAddress.ip().is_loopback() {
 		return Err(anyhow::anyhow!(
@@ -162,9 +181,17 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 		));
 	}
 
-	Server.register_listener(TCPListener, std::time::Duration::from_secs(5), DNS_TCP_RESPONSE_BUFFER_SIZE);
+	Server.register_listener(
+		TCPListener,
+		std::time::Duration::from_secs(5),
+		DNS_TCP_RESPONSE_BUFFER_SIZE,
+	);
 
-	tracing::info!("DNS server bound to loopback: UDP={}, TCP={}", BoundAddress, TCPBoundAddress);
+	tracing::info!(
+		"DNS server bound to loopback: UDP={}, TCP={}",
+		BoundAddress,
+		TCPBoundAddress
+	);
 
 	match Server.block_until_done().await {
 		Ok(_) => {
@@ -217,11 +244,14 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn TestBuildCatalog() { let _Catalog = BuildCatalog(5353).expect("Failed to build catalog"); }
+	fn TestBuildCatalog() {
+		let _Catalog = BuildCatalog(5353).expect("Failed to build catalog");
+	}
 
 	#[test]
 	fn TestSocketAddressIsLoopback() {
-		let Address:SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 5353);
+		let Address:SocketAddr =
+			SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 5353);
 
 		assert!(Address.ip().is_loopback());
 	}

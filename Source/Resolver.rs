@@ -36,7 +36,6 @@ pub fn LandResolver(_DNSPort:u16) -> TokioResolver { TokioResolver }
 pub struct LandDnsResolver;
 
 impl LandDnsResolver {
-
 	/// Builds a new `LandDnsResolver` connected to the given DNS port
 	/// (PascalCase).
 	///
@@ -69,7 +68,6 @@ impl LandDnsResolver {
 }
 
 impl reqwest::dns::Resolve for LandDnsResolver {
-
 	/// Resolves a domain name to IP addresses.
 	///
 	/// Routes `*.editor.land` queries to `127.0.0.1`. Returns an empty
@@ -89,13 +87,11 @@ impl reqwest::dns::Resolve for LandDnsResolver {
 
 		Box::pin(async move {
 			let IsLandPlayForm = NameString.ends_with(".editor.land")
-
 				|| NameString == "editor.land";
 
 			if IsLandPlayForm {
 				let Addresses = vec![SocketAddr::new(
 					IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
-
 					0,
 				)];
 

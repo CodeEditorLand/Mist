@@ -14,7 +14,6 @@
 //! ```
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::rr::Name;
 
 /// Returns the default DNS forward allowlist.
@@ -27,7 +26,6 @@ use hickory_proto::rr::Name;
 ///
 /// An iterator of parseable `Name` values for allowed forward domains.
 pub fn DefaultForwardAllowlist() -> impl Iterator<Item = Result<Name>> {
-
 	vec![Name::from_ascii("update.editor.land.")]
 		.into_iter()
 		.map(|R| R.map_err(|E| anyhow!("Failed to parse domain name: {}", E)))

@@ -15,6 +15,7 @@ use std::{
 };
 
 use anyhow::Result;
+
 // hickory-server 0.26 reorganisation:
 //   authority::*                       → zone_handler::*
 //   authority::Authority (trait)       → zone_handler::ZoneHandler
@@ -30,6 +31,7 @@ use hickory_server::{
 	store::in_memory::InMemoryZoneHandler,
 	zone_handler::{AxfrPolicy, Catalog, ZoneType},
 };
+
 use tokio::net::UdpSocket;
 
 /// Buffer capacity for outgoing DNS TCP responses per connection.
@@ -54,6 +56,7 @@ const DNS_TCP_RESPONSE_BUFFER_SIZE:usize = 65_535;
 ///
 /// A `Catalog` configured with the `editor.land` zone.
 pub fn BuildCatalog(_DNSPort:u16) -> Result<Catalog> {
+
 	let mut Catalog = Catalog::new();
 
 	let EditorLandOrigin =
@@ -67,8 +70,11 @@ pub fn BuildCatalog(_DNSPort:u16) -> Result<Catalog> {
 	// `.await`-driven callsite or an explicit parameter here).
 	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
 		EditorLandOrigin.clone(),
+
 		ZoneType::Primary,
+
 		AxfrPolicy::Deny,
+
 		None,
 	);
 
@@ -100,6 +106,7 @@ pub fn BuildCatalog(_DNSPort:u16) -> Result<Catalog> {
 /// Returns an error if the socket binds to a non-loopback address or
 /// if the hickory-server runtime encounters a failure.
 pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
+
 	let Address:SocketAddr =
 		SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), Port);
 
@@ -132,7 +139,9 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 	let UDPSocket = UdpSocket::bind(Address).await.map_err(|E| {
 		anyhow::anyhow!(
 			"SECURITY: Failed to bind DNS server to {}: {}.",
+
 			Address,
+
 			E
 		)
 	})?;
@@ -140,6 +149,7 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 	let BoundAddress = UDPSocket.local_addr().map_err(|E| {
 		anyhow::anyhow!(
 			"SECURITY: Failed to retrieve bound socket address: {}",
+
 			E
 		)
 	})?;
@@ -147,6 +157,7 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 	if !BoundAddress.ip().is_loopback() {
 		return Err(anyhow::anyhow!(
 			"SECURITY: UDP socket bound to non-loopback address: {}.",
+
 			BoundAddress.ip()
 		));
 	}
@@ -162,7 +173,9 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 		tokio::net::TcpListener::bind(Address).await.map_err(|E| {
 			anyhow::anyhow!(
 				"SECURITY: Failed to bind TCP listener to {}: {}",
+
 				Address,
+
 				E
 			)
 		})?;
@@ -170,6 +183,7 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 	let TCPBoundAddress = TCPListener.local_addr().map_err(|E| {
 		anyhow::anyhow!(
 			"SECURITY: Failed to retrieve TCP listener bound address: {}",
+
 			E
 		)
 	})?;
@@ -177,19 +191,24 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 	if !TCPBoundAddress.ip().is_loopback() {
 		return Err(anyhow::anyhow!(
 			"SECURITY: TCP listener bound to non-loopback address: {}.",
+
 			TCPBoundAddress.ip()
 		));
 	}
 
 	Server.register_listener(
 		TCPListener,
+
 		std::time::Duration::from_secs(5),
+
 		DNS_TCP_RESPONSE_BUFFER_SIZE,
 	);
 
 	tracing::info!(
 		"DNS server bound to loopback: UDP={}, TCP={}",
+
 		BoundAddress,
+
 		TCPBoundAddress
 	);
 
@@ -229,6 +248,7 @@ pub async fn Serve(Catalog:Catalog, Port:u16) -> Result<()> {
 /// Propagates errors from [`Serve`], including binding failures and
 /// non-loopback address rejections.
 pub fn ServeSync(Catalog:Catalog, Port:u16) -> Result<()> {
+
 	let Runtime = tokio::runtime::Runtime::new()?;
 
 	Runtime.block_on(Serve(Catalog, Port))?;

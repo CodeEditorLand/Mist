@@ -12,12 +12,14 @@
 //! * [`CustomAuthority`] — Builds a handler for an arbitrary DNS origin.
 
 use anyhow::Result;
+
 use hickory_proto::rr::{
 	Name,
 	RData,
 	Record,
 	rdata::{A, NS, SOA},
 };
+
 // hickory-server 0.26: see the block comment in `Server.rs` for the full
 // rename table (`authority::*` → `zone_handler::*`, `InMemoryAuthority` →
 // `InMemoryZoneHandler`, AXFR bool → `AxfrPolicy`). The handler became
@@ -38,6 +40,7 @@ use hickory_server::{
 ///
 /// A vector of DNS records (SOA, NS, A) for the `editor.land` zone.
 pub fn EditorLandZone() -> Result<Vec<Record>> {
+
 	let mut Records = Vec::new();
 
 	let Origin = Name::from_ascii("editor.land.").unwrap();
@@ -56,17 +59,25 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 
 	let SOARecord = SOA::new(
 		Name::from_ascii("ns1.editor.land.").unwrap(),
+
 		Name::from_ascii("hostmaster.editor.land.").unwrap(),
+
 		Serial,
+
 		Refresh,
+
 		Retry,
+
 		Expire,
+
 		Minimum,
 	);
 
 	Records.push(Record::from_rdata(
 		Origin.clone(),
+
 		TTL,
+
 		RData::SOA(SOARecord),
 	));
 
@@ -74,13 +85,17 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 
 	Records.push(Record::from_rdata(
 		Origin.clone(),
+
 		TTL,
+
 		RData::NS(NS(NSName)),
 	));
 
 	Records.push(Record::from_rdata(
 		Name::from_ascii("ns1.editor.land.").unwrap(),
+
 		TTL,
+
 		RData::A(A::new(127, 0, 0, 1)),
 	));
 
@@ -97,7 +112,9 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 
 	Records.push(Record::from_rdata(
 		Origin,
+
 		TTL,
+
 		RData::A(A::new(127, 0, 0, 1)),
 	));
 
@@ -114,12 +131,16 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 /// An `InMemoryZoneHandler` configured as primary for `editor.land`.
 pub fn EditorLandAuthority() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>>
 {
+
 	let Origin = Name::from_ascii("editor.land.").unwrap();
 
 	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
 		Origin,
+
 		ZoneType::Primary,
+
 		AxfrPolicy::Deny,
+
 		None,
 	);
 
@@ -144,10 +165,14 @@ pub fn CustomAuthority(
 
 	_Records:Vec<Record>,
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+
 	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
 		Origin.clone(),
+
 		ZoneType::Primary,
+
 		AxfrPolicy::Deny,
+
 		None,
 	);
 
@@ -176,7 +201,9 @@ mod tests {
 			if let RData::A(IP) = Record.data() {
 				assert_eq!(
 					IP.octets()[0],
+
 					127,
+
 					"A record must resolve to 127.x.x.x"
 				);
 			}

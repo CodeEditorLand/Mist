@@ -57,12 +57,16 @@ use std::{
 };
 
 use anyhow::Result;
+
 use futures_util::{SinkExt, StreamExt, stream::SplitSink};
+
 use serde_json::Value;
+
 use tokio::{
 	net::{TcpListener, TcpStream},
 	sync::{Mutex, RwLock, oneshot},
 };
+
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,
@@ -88,6 +92,7 @@ use tokio_tungstenite::{
 pub struct SharedSecret(pub [u8; 32]);
 
 impl SharedSecret {
+
 	/// Generates a cryptographically random 32-byte shared secret.
 	///
 	/// Uses the thread-local RNG from `rand` 0.10 via `rand::random`.
@@ -124,6 +129,7 @@ impl SharedSecret {
 		if Bytes.len() != 32 {
 			anyhow::bail!(
 				"shared secret must be 32 bytes (got {})",
+
 				Bytes.len()
 			);
 		}
@@ -142,9 +148,11 @@ pub type HandlerFn = Arc<
 	dyn Fn(
 			Value,
 		)
+
 			-> futures_util::future::BoxFuture<'static, Result<Value, String>>
 		+ Send
 		+ Sync,
+
 >;
 
 /// Fallback handler signature. Receives the method name alongside the
@@ -156,9 +164,11 @@ pub type DefaultHandlerFn = Arc<
 
 			Value,
 		)
+
 			-> futures_util::future::BoxFuture<'static, Result<Value, String>>
 		+ Send
 		+ Sync,
+
 >;
 
 /// Method dispatch table.
@@ -168,12 +178,14 @@ pub type DefaultHandlerFn = Arc<
 /// on dispatch.
 #[derive(Default)]
 pub struct HandlerRegistry {
+
 	Handlers:RwLock<HashMap<String, HandlerFn>>,
 
 	DefaultHandler:RwLock<Option<DefaultHandlerFn>>,
 }
 
 impl HandlerRegistry {
+
 	/// Builds a new, empty `HandlerRegistry` wrapped in an `Arc`.
 	///
 	/// The registry starts with no methods registered. Use
@@ -233,6 +245,7 @@ pub async fn ServeLocal(
 
 	Registry:Arc<HandlerRegistry>,
 ) -> Result<()> {
+
 	let Address = format!("127.0.0.1:{}", Port);
 
 	let Listener = TcpListener::bind(&Address).await?;
@@ -246,6 +259,7 @@ pub async fn ServeLocal(
 
 	CommonLibrary::Telemetry::CaptureEvent::Fn(
 		"land:mist:server:start",
+
 		Some(vec![("address", Address.as_str()), ("port", PortStr.as_str())]),
 	);
 
@@ -281,6 +295,7 @@ pub async fn ServeLocal(
 /// mismatch never leaks its position; a length mismatch also fails
 /// via the same accumulator.
 fn CredentialMatches(Candidate:&str, ExpectedHex:&str) -> bool {
+
 	let CandidateBytes = Candidate.as_bytes();
 
 	let ExpectedBytes = ExpectedHex.as_bytes();
@@ -311,6 +326,7 @@ fn AuthorizeUpgrade(
 
 	ExpectedHex:&str,
 ) -> Result<Response, ErrorResponse> {
+
 	let HeaderMatch = RequestValue
 		.headers()
 		.get("X-Land-Secret")
@@ -368,12 +384,14 @@ async fn HandleConnection(
 
 	Registry:Arc<HandlerRegistry>,
 ) -> Result<()> {
+
 	let WebSocketStream = match Secret {
 		Some(Secret) => {
 			let ExpectedHex = Secret.as_hex();
 
 			accept_hdr_async(
 				Stream,
+
 				move |RequestValue:&Request, ResponseValue:Response| {
 					AuthorizeUpgrade(RequestValue, ResponseValue, &ExpectedHex)
 				},
@@ -509,6 +527,7 @@ const RequestTimeout:Duration = Duration::from_secs(30);
 /// unusable deadline degrades to a short fallback with a warning rather
 /// than panicking or reporting false success.
 fn RequestDeadline() -> Duration {
+
 	if RequestTimeout.is_zero() {
 		tracing::warn!(target:"Mist::WebSocket", "invalid zero request timeout; using 1 s fallback");
 
@@ -526,6 +545,7 @@ fn RequestDeadline() -> Duration {
 /// error rather than an ambiguous string.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InvokeError {
+
 	/// Peer stayed connected but produced no reply before the deadline.
 	Timeout { Method:String, Identifier:u64, Millis:u64 },
 
@@ -540,11 +560,13 @@ pub enum InvokeError {
 }
 
 impl std::fmt::Display for InvokeError {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Timeout { Method, Identifier, Millis } => {
 				write!(
 					Formatter,
+
 					"request timed out after {} ms: {}/{} (peer connected but \
 					 silent)",
 					Millis, Method, Identifier
@@ -567,11 +589,13 @@ impl std::error::Error for InvokeError {}
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
 pub struct Client {
+
 	// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
 	// (the TLS wrapper is a no-op when the URL is `ws://` rather than
 	// `wss://`, but the type still has to thread through).
 	Sink: Arc<
 		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
+
 	>,
 
 	Pending:PendingMap,
@@ -582,6 +606,7 @@ pub struct Client {
 }
 
 impl Client {
+
 	/// Connects to a Mist WebSocket server at `Address`
 	/// (e.g. `ws://127.0.0.1:5051`). Spawns a background reader
 	/// task that drains incoming frames and resolves pending
@@ -664,6 +689,7 @@ impl Client {
 					Message::Text(Text) => {
 						if let Ok(Envelope) =
 							serde_json::from_str::<Value>(&Text)
+
 						{
 							let Identifier =
 								Envelope.get("id").and_then(|V| V.as_u64());
@@ -678,6 +704,7 @@ impl Client {
 								if let Some(Sender) = Sender {
 									let Result = if let Some(ErrorValue) =
 										Envelope.get("error")
+
 									{
 										Err(ErrorValue.to_string())
 									} else {

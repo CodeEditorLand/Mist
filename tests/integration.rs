@@ -6,11 +6,13 @@
 use std::time::Duration;
 
 use Mist::{ForwardSecurity, Resolver, Server, Zone, dns_port};
+
 use hickory_proto::rr::RData;
 
 /// Test DNS server startup
 #[tokio::test]
 async fn test_dns_server_startup() {
+
 	// Start DNS server on a random port
 	let port = Mist::start(15353).expect("Failed to start DNS server");
 
@@ -31,6 +33,7 @@ async fn test_dns_server_startup() {
 /// Test DNS catalog building
 #[test]
 fn test_dns_catalog_building() {
+
 	let catalog = build_catalog(15356);
 
 	assert!(catalog.is_ok(), "Should be able to build catalog");
@@ -47,6 +50,7 @@ fn test_dns_catalog_building() {
 /// background thread and returns before the bind is confirmed.
 #[test]
 fn test_dns_server_loopback_binding_stub() {
+
 	// Verify we can build a catalog
 	let catalog = build_catalog(15357).expect("Failed to build catalog");
 
@@ -60,6 +64,7 @@ fn test_dns_server_loopback_binding_stub() {
 /// Test zone creation
 #[test]
 fn test_zone_creation() {
+
 	let zone = Zone::editor_land_zone();
 
 	assert!(zone.is_ok(), "Should be able to create zone");
@@ -74,6 +79,7 @@ fn test_zone_creation() {
 /// Test authority creation
 #[test]
 fn test_authority_creation() {
+
 	let authority = Zone::editor_land_authority();
 
 	assert!(authority.is_ok(), "Should be able to create authority");
@@ -89,6 +95,7 @@ fn test_authority_creation() {
 /// awaiting a real DNS client.
 #[test]
 fn test_resolver_creation_stub() {
+
 	let port = 15400;
 
 	let resolver = Resolver::land_resolver(port);
@@ -105,6 +112,7 @@ fn test_resolver_creation_stub() {
 /// this test only checks that construction does not panic.
 #[test]
 fn test_land_dns_resolver_creation_stub() {
+
 	let port = 15401;
 
 	let resolver = Resolver::LandDnsResolver::new(port);
@@ -118,6 +126,7 @@ fn test_land_dns_resolver_creation_stub() {
 /// Test allowlist generation
 #[test]
 fn test_allowlist_generation() {
+
 	let allowlist = ForwardSecurity::default_forward_allowlist();
 
 	let domains:Vec<_> = allowlist.filter_map(|r| r.ok()).collect();
@@ -132,6 +141,7 @@ fn test_allowlist_generation() {
 /// Test multiple DNS server instances
 #[test]
 fn test_multiple_dns_servers() {
+
 	// Test building catalogs for multiple ports
 	let catalog1 = build_catalog(15390).expect("Failed to build first catalog");
 
@@ -146,6 +156,7 @@ fn test_multiple_dns_servers() {
 /// Test zone record types
 #[test]
 fn test_zone_record_types() {
+
 	let zone = Zone::editor_land_zone().expect("Failed to create zone");
 
 	// Check for SOA record
@@ -169,6 +180,7 @@ fn test_zone_record_types() {
 /// Test loopback resolution
 #[test]
 fn test_loopback_resolution() {
+
 	let zone = Zone::editor_land_zone().expect("Failed to create zone");
 
 	// Check that all A records resolve to 127.x.x.x
@@ -178,12 +190,19 @@ fn test_loopback_resolution() {
 
 			assert_eq!(
 				octets[0],
+
 				127,
+
 				"A record for {} should resolve to 127.x.x.x, got {}.{}.{}.{}",
+
 				record.name(),
+
 				octets[0],
+
 				octets[1],
+
 				octets[2],
+
 				octets[3]
 			);
 		}

@@ -7,7 +7,7 @@
 //! ## Types
 //!
 //! * [`TokioResolver`] — Stub resolver that queries the local DNS server.
-//! * [`LandDnsResolver`] — Secured resolver for `reqwest` DNS override.
+//! * [`LandDNSResolver`] — Secured resolver for `reqwest` DNS override.
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
@@ -33,10 +33,10 @@ pub fn LandResolver(_DNSPort:u16) -> TokioResolver { TokioResolver }
 ///
 /// Routes `*.editor.land` queries to `127.0.0.1` and lets other domains
 /// fall back to system resolution.
-pub struct LandDnsResolver;
+pub struct LandDNSResolver;
 
-impl LandDnsResolver {
-	/// Builds a new `LandDnsResolver` connected to the given DNS port
+impl LandDNSResolver {
+	/// Builds a new `LandDNSResolver` connected to the given DNS port
 	/// (PascalCase).
 	///
 	/// Matches the project's naming convention for constructors.
@@ -48,10 +48,10 @@ impl LandDnsResolver {
 	///
 	/// ## Returns
 	///
-	/// A new `LandDnsResolver` instance.
+	/// A new `LandDNSResolver` instance.
 	pub fn New(_Port:u16) -> Self { Self }
 
-	/// Builds a new `LandDnsResolver` (snake_case alias for reqwest).
+	/// Builds a new `LandDNSResolver` (snake_case alias for reqwest).
 	///
 	/// Exists for compatibility with the `reqwest::dns::Resolve`
 	/// trait's expected construction pattern. Both this and [`New`](Self::New)
@@ -63,11 +63,11 @@ impl LandDnsResolver {
 	///
 	/// ## Returns
 	///
-	/// A new `LandDnsResolver` instance.
+	/// A new `LandDNSResolver` instance.
 	pub fn new(_Port:u16) -> Self { Self }
 }
 
-impl reqwest::dns::Resolve for LandDnsResolver {
+impl reqwest::dns::Resolve for LandDNSResolver {
 	/// Resolves a domain name to IP addresses.
 	///
 	/// Routes `*.editor.land` queries to `127.0.0.1`. Returns an empty
@@ -114,8 +114,8 @@ mod tests {
 	fn TestResolverCreation() { let _Resolver = LandResolver(15353); }
 
 	#[test]
-	fn TestLandDnsResolverCreation() {
-		let _Resolver = LandDnsResolver::New(15354);
+	fn TestLandDNSResolverCreation() {
+		let _Resolver = LandDNSResolver::New(15354);
 	}
 
 	#[test]

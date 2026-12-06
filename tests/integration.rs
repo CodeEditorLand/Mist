@@ -107,7 +107,7 @@ fn test_resolver_creation_stub() {
 fn test_land_dns_resolver_creation_stub() {
 	let port = 15401;
 
-	let resolver = Resolver::LandDnsResolver::new(port);
+	let resolver = Resolver::LandDNSResolver::new(port);
 
 	// Just verify creation works - the resolver is a stub
 	let _ = resolver;

@@ -64,7 +64,7 @@ use tokio::{
 	sync::{Mutex, RwLock, oneshot},
 };
 use tokio_tungstenite::{
-	MaybeTlsStream,
+	MaybeTLSStream,
 	WebSocketStream,
 	accept_async,
 	accept_hdr_async,
@@ -244,7 +244,7 @@ pub async fn ServeLocal(
 	// link Mist). No-op in release / when `Capture=false`.
 	let PortStr = format!("{}", Port);
 
-	CommonLibrary::Telemetry::CaptureEvent::Fn(
+	CommonLibrary::Telemetry::Capture::Event::Fn(
 		"land:mist:server:start",
 		Some(vec![("address", Address.as_str()), ("port", PortStr.as_str())]),
 	);
@@ -567,11 +567,11 @@ impl std::error::Error for InvokeError {}
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
 pub struct Client {
-	// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
+	// `connect_async` returns `WebSocketStream<MaybeTLSStream<TcpStream>>`
 	// (the TLS wrapper is a no-op when the URL is `ws://` rather than
 	// `wss://`, but the type still has to thread through).
 	Sink: Arc<
-		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
+		Mutex<SplitSink<WebSocketStream<MaybeTLSStream<TcpStream>>, Message>>,
 	>,
 
 	Pending:PendingMap,
@@ -634,7 +634,7 @@ impl Client {
 	/// stream, spawns the reader task, and wires the pending-request
 	/// map.
 	fn FromStream(
-		Stream:WebSocketStream<MaybeTlsStream<TcpStream>>,
+		Stream:WebSocketStream<MaybeTLSStream<TcpStream>>,
 	) -> Arc<Self> {
 		let (Sink, mut Source) = Stream.split();
 

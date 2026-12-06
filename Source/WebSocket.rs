@@ -64,7 +64,7 @@ use tokio::{
 	sync::{Mutex, RwLock, oneshot},
 };
 use tokio_tungstenite::{
-	MaybeTLSStream,
+	MaybeTlsStream,
 	WebSocketStream,
 	accept_async,
 	accept_hdr_async,

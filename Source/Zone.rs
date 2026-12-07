@@ -173,7 +173,7 @@ mod tests {
 		let Zone = EditorLandZone().expect("Failed to create zone");
 
 		for Record in &Zone {
-			if let RData::A(IP) = Record.data() {
+			if let RData::A(IP) = Record.data {
 				assert_eq!(
 					IP.octets()[0],
 					127,

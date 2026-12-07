@@ -31,7 +31,7 @@ async fn test_dns_server_startup() {
 /// Test DNS catalog building
 #[test]
 fn test_dns_catalog_building() {
-	let catalog = build_catalog(15356);
+	let catalog = Server::BuildCatalog(15356);
 
 	assert!(catalog.is_ok(), "Should be able to build catalog");
 
@@ -48,7 +48,7 @@ fn test_dns_catalog_building() {
 #[test]
 fn test_dns_server_loopback_binding_stub() {
 	// Verify we can build a catalog
-	let catalog = build_catalog(15357).expect("Failed to build catalog");
+	let catalog = Server::BuildCatalog(15357).expect("Failed to build catalog");
 
 	let _ = catalog;
 
@@ -60,7 +60,7 @@ fn test_dns_server_loopback_binding_stub() {
 /// Test zone creation
 #[test]
 fn test_zone_creation() {
-	let zone = Zone::editor_land_zone();
+	let zone = Zone::EditorLandZone();
 
 	assert!(zone.is_ok(), "Should be able to create zone");
 
@@ -74,7 +74,7 @@ fn test_zone_creation() {
 /// Test authority creation
 #[test]
 fn test_authority_creation() {
-	let authority = Zone::editor_land_authority();
+	let authority = Zone::EditorLandAuthority();
 
 	assert!(authority.is_ok(), "Should be able to create authority");
 
@@ -91,7 +91,7 @@ fn test_authority_creation() {
 fn test_resolver_creation_stub() {
 	let port = 15400;
 
-	let resolver = Resolver::land_resolver(port);
+	let resolver = Resolver::LandResolver(port);
 
 	// Just verify creation works - the resolver is a stub
 	let _ = resolver;
@@ -118,7 +118,7 @@ fn test_land_dns_resolver_creation_stub() {
 /// Test allowlist generation
 #[test]
 fn test_allowlist_generation() {
-	let allowlist = ForwardSecurity::default_forward_allowlist();
+	let allowlist = ForwardSecurity::DefaultForwardAllowlist();
 
 	let domains:Vec<_> = allowlist.filter_map(|r| r.ok()).collect();
 
@@ -133,10 +133,10 @@ fn test_allowlist_generation() {
 #[test]
 fn test_multiple_dns_servers() {
 	// Test building catalogs for multiple ports
-	let catalog1 = build_catalog(15390).expect("Failed to build first catalog");
+	let catalog1 = Server::BuildCatalog(15390).expect("Failed to build first catalog");
 
 	let catalog2 =
-		build_catalog(15391).expect("Failed to build second catalog");
+		Server::BuildCatalog(15391).expect("Failed to build second catalog");
 
 	let _ = (catalog1, catalog2);
 
@@ -146,20 +146,20 @@ fn test_multiple_dns_servers() {
 /// Test zone record types
 #[test]
 fn test_zone_record_types() {
-	let zone = Zone::editor_land_zone().expect("Failed to create zone");
+	let zone = Zone::EditorLandZone().expect("Failed to create zone");
 
 	// Check for SOA record
-	let has_soa = zone.iter().any(|r| matches!(r.data(), RData::SOA(_)));
+	let has_soa = zone.iter().any(|r| matches!(r.data, RData::SOA(_)));
 
 	assert!(has_soa, "Zone should have SOA record");
 
 	// Check for NS record
-	let has_ns = zone.iter().any(|r| matches!(r.data(), RData::NS(_)));
+	let has_ns = zone.iter().any(|r| matches!(r.data, RData::NS(_)));
 
 	assert!(has_ns, "Zone should have NS record");
 
 	// Check for A records
-	let has_a = zone.iter().any(|r| matches!(r.data(), RData::A(_)));
+	let has_a = zone.iter().any(|r| matches!(r.data, RData::A(_)));
 
 	assert!(has_a, "Zone should have A records");
 
@@ -169,18 +169,18 @@ fn test_zone_record_types() {
 /// Test loopback resolution
 #[test]
 fn test_loopback_resolution() {
-	let zone = Zone::editor_land_zone().expect("Failed to create zone");
+	let zone = Zone::EditorLandZone().expect("Failed to create zone");
 
 	// Check that all A records resolve to 127.x.x.x
 	for record in &zone {
-		if let RData::A(ip) = record.data() {
+		if let RData::A(ip) = record.data {
 			let octets = ip.octets();
 
 			assert_eq!(
 				octets[0],
 				127,
 				"A record for {} should resolve to 127.x.x.x, got {}.{}.{}.{}",
-				record.name(),
+				record.name,
 				octets[0],
 				octets[1],
 				octets[2],

@@ -133,7 +133,8 @@ fn test_allowlist_generation() {
 #[test]
 fn test_multiple_dns_servers() {
 	// Test building catalogs for multiple ports
-	let catalog1 = Server::BuildCatalog(15390).expect("Failed to build first catalog");
+	let catalog1 =
+		Server::BuildCatalog(15390).expect("Failed to build first catalog");
 
 	let catalog2 =
 		Server::BuildCatalog(15391).expect("Failed to build second catalog");
@@ -177,14 +178,9 @@ fn test_loopback_resolution() {
 			let octets = ip.octets();
 
 			assert_eq!(
-				octets[0],
-				127,
+				octets[0], 127,
 				"A record for {} should resolve to 127.x.x.x, got {}.{}.{}.{}",
-				record.name,
-				octets[0],
-				octets[1],
-				octets[2],
-				octets[3]
+				record.name, octets[0], octets[1], octets[2], octets[3]
 			);
 		}
 	}

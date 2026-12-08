@@ -78,80 +78,15 @@ use tokio_tungstenite::{
 	},
 };
 
+pub mod Error;
+
+pub mod Fallback;
+
+pub mod Handler;
+
+pub mod Registry;
+
 pub mod Secret;
-
-/// Server-side handler signature. One closure per JSON-RPC method;
-/// returns the result Value or an error string.
-pub type HandlerFn = Arc<
-	dyn Fn(
-			Value,
-		)
-			-> futures_util::future::BoxFuture<'static, Result<Value, String>>
-		+ Send
-		+ Sync,
->;
-
-/// Fallback handler signature. Receives the method name alongside the
-/// params so a single closure can forward any unregistered method into
-/// an existing dispatcher.
-pub type DefaultHandlerFn = Arc<
-	dyn Fn(
-			String,
-
-			Value,
-		)
-			-> futures_util::future::BoxFuture<'static, Result<Value, String>>
-		+ Send
-		+ Sync,
->;
-
-/// Method dispatch table.
-///
-/// Lookups are read-dominated (one per inbound frame) so the maps sit
-/// behind `RwLock`, not `Mutex` - concurrent connections never serialize
-/// on dispatch.
-#[derive(Default)]
-pub struct HandlerRegistry {
-	Handlers:RwLock<HashMap<String, HandlerFn>>,
-
-	DefaultHandler:RwLock<Option<DefaultHandlerFn>>,
-}
-
-impl HandlerRegistry {
-	/// Builds a new, empty `HandlerRegistry` wrapped in an `Arc`.
-	///
-	/// The registry starts with no methods registered. Use
-	/// [`Register`](Self::Register) to add handlers.
-	pub fn new() -> Arc<Self> { Arc::new(Self::default()) }
-
-	/// Registers a handler function for the given method name.
-	///
-	/// When a JSON-RPC request arrives with `method` matching `Method`,
-	/// the `Handler` closure is invoked with the params `Value`.
-	/// Replaces any previously registered handler for the same name.
-	pub async fn Register(&self, Method:String, Handler:HandlerFn) {
-		self.Handlers.write().await.insert(Method, Handler);
-	}
-
-	/// Registers the fallback handler invoked for any method that has
-	/// no per-method registration. Replaces any previous fallback.
-	pub async fn RegisterDefault(&self, Handler:DefaultHandlerFn) {
-		*self.DefaultHandler.write().await = Some(Handler);
-	}
-
-	/// Looks up a handler function by method name.
-	///
-	/// Returns `None` if no handler has been registered for the given
-	/// method.
-	pub async fn Lookup(&self, Method:&str) -> Option<HandlerFn> {
-		self.Handlers.read().await.get(Method).cloned()
-	}
-
-	/// Returns the fallback handler, if one has been registered.
-	pub async fn LookupDefault(&self) -> Option<DefaultHandlerFn> {
-		self.DefaultHandler.read().await.clone()
-	}
-}
 
 /// Runs a WebSocket server on `127.0.0.1:<port>`. Loops forever
 /// accepting connections; spawns a task per connection.
@@ -175,7 +110,7 @@ pub async fn ServeLocal(
 
 	Secret:Option<Secret::Struct>,
 
-	Registry:Arc<HandlerRegistry>,
+	Registry:Arc<Registry::Struct>,
 ) -> Result<()> {
 	let Address = format!("127.0.0.1:{}", Port);
 
@@ -310,7 +245,7 @@ async fn HandleConnection(
 
 	Secret:Option<Secret::Struct>,
 
-	Registry:Arc<HandlerRegistry>,
+	Registry:Arc<Registry::Struct>,
 ) -> Result<()> {
 	let WebSocketStream = match Secret {
 		Some(Secret) => {
@@ -461,50 +396,6 @@ fn RequestDeadline() -> Duration {
 
 	RequestTimeout
 }
-
-/// Typed failures produced by [`Client::invoke`].
-///
-/// `invoke` keeps its `Result<Value, String>` API for transport
-/// compatibility; each variant owns the canonical message that is both
-/// returned to callers and logged, so a timeout is a distinct typed
-/// error rather than an ambiguous string.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum InvokeError {
-	/// Peer stayed connected but produced no reply before the deadline.
-	Timeout { Method:String, Identifier:u64, Millis:u64 },
-
-	/// The response oneshot was dropped without a value.
-	Cancelled,
-
-	/// The client was already closed when `invoke` was called.
-	ConnectionClosed,
-
-	/// The request frame could not be sent.
-	SendFailed,
-}
-
-impl std::fmt::Display for InvokeError {
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		match self {
-			Self::Timeout { Method, Identifier, Millis } => {
-				write!(
-					Formatter,
-					"request timed out after {} ms: {}/{} (peer connected but \
-					 silent)",
-					Millis, Method, Identifier
-				)
-			},
-
-			Self::Cancelled => Formatter.write_str("request cancelled"),
-
-			Self::ConnectionClosed => Formatter.write_str("connection closed"),
-
-			Self::SendFailed => Formatter.write_str("send failed"),
-		}
-	}
-}
-
-impl std::error::Error for InvokeError {}
 
 /// Client-side WebSocket connection.
 ///
@@ -664,7 +555,7 @@ impl Client {
 	/// are tracked by identifier. A reply resolves the request; a
 	/// disconnect drain yields `Err("connection closed")`. If the peer
 	/// stays connected but silent, the request times out after
-	/// [`RequestTimeout`] with a typed [`InvokeError::Timeout`] message
+	/// [`RequestTimeout`] with a typed [`Error::Enum::Timeout`] message
 	/// instead of remaining pending forever.
 	///
 	/// # Parameters
@@ -685,7 +576,7 @@ impl Client {
 		if self.Closed.load(Ordering::Relaxed) {
 			tracing::warn!(target:"Mist::WebSocket", "invoke({}) rejected: connection already closed", Method);
 
-			return Err(InvokeError::ConnectionClosed.to_string());
+			return Err(Error::Enum::ConnectionClosed.to_string());
 		}
 
 		let Identifier = self.NextIdentifier.fetch_add(1, Ordering::Relaxed);
@@ -717,7 +608,7 @@ impl Client {
 
 			tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed: {}", Method, Identifier, Error);
 
-			return Err(InvokeError::SendFailed.to_string());
+			return Err(Error::Enum::SendFailed.to_string());
 		}
 
 		// Per-request deadline. `tokio::time::timeout` owns `Rx`; its future
@@ -748,7 +639,7 @@ impl Client {
 
 				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) request cancelled: response channel closed", Method, Identifier);
 
-				Err(InvokeError::Cancelled.to_string())
+				Err(Error::Enum::Cancelled.to_string())
 			},
 
 			Err(_) => {
@@ -763,7 +654,7 @@ impl Client {
 					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) timed out but pending entry was already removed (settled concurrently)", Method, Identifier);
 				}
 
-				let Error = InvokeError::Timeout {
+				let Error = Error::Enum::Timeout {
 					Method:Method.to_string(),
 
 					Identifier,

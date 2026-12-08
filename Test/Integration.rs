@@ -61,7 +61,7 @@ fn test_dns_server_loopback_binding_stub() {
 /// Test zone creation
 #[test]
 fn test_zone_creation() {
-	let zone = Zone::EditorLandZone();
+	let zone = Zone::Record::Fn();
 
 	assert!(zone.is_ok(), "Should be able to create zone");
 
@@ -75,7 +75,7 @@ fn test_zone_creation() {
 /// Test authority creation
 #[test]
 fn test_authority_creation() {
-	let authority = Zone::EditorLandAuthority();
+	let authority = Zone::Authority::Fn();
 
 	assert!(authority.is_ok(), "Should be able to create authority");
 
@@ -92,7 +92,7 @@ fn test_authority_creation() {
 fn test_resolver_creation_stub() {
 	let port = 15400;
 
-	let resolver = Resolver::LandResolver(port);
+	let resolver = Resolver::Land::Fn(port);
 
 	// Just verify creation works - the resolver is a stub
 	let _ = resolver;
@@ -108,7 +108,7 @@ fn test_resolver_creation_stub() {
 fn test_land_dns_resolver_creation_stub() {
 	let port = 15401;
 
-	let resolver = Resolver::LandDNSResolver::new(port);
+	let resolver = Resolver::Loopback::Struct::New(port);
 
 	// Just verify creation works - the resolver is a stub
 	let _ = resolver;
@@ -200,7 +200,7 @@ fn test_multiple_dns_servers() {
 /// Test zone record types
 #[test]
 fn test_zone_record_types() {
-	let zone = Zone::EditorLandZone().expect("Failed to create zone");
+	let zone = Zone::Record::Fn().expect("Failed to create zone");
 
 	// Check for SOA record
 	let has_soa = zone.iter().any(|r| matches!(r.data, RData::SOA(_)));
@@ -321,7 +321,7 @@ async fn test_custom_authority_serves_supplied_records() {
 		),
 	];
 
-	let authority = Zone::CustomAuthority(&origin, supplied)
+	let authority = Zone::Custom::Fn(&origin, supplied)
 		.expect("Failed to build custom authority");
 
 	let name = LowerName::from(Name::from_ascii("host.example.test.").unwrap());
@@ -362,7 +362,7 @@ async fn test_custom_authority_serves_supplied_records() {
 /// Test loopback resolution
 #[test]
 fn test_loopback_resolution() {
-	let zone = Zone::EditorLandZone().expect("Failed to create zone");
+	let zone = Zone::Record::Fn().expect("Failed to create zone");
 
 	// Check that all A records resolve to 127.x.x.x
 	for record in &zone {

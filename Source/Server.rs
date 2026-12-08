@@ -69,7 +69,7 @@ pub fn BuildCatalog() -> Result<Catalog> {
 	// SOA/NS/A records `Zone::EditorLandZone` builds. Building an `empty`
 	// handler here instead would upsert an authority that answers every
 	// in-zone name with NXDOMAIN.
-	let Authority = crate::Zone::EditorLandAuthority()?;
+	let Authority = crate::Zone::Authority::Fn()?;
 
 	let EditorLandLower = hickory_proto::rr::LowerName::from(&EditorLandOrigin);
 

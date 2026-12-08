@@ -36,7 +36,7 @@
 //!   zone handler is refused.
 //! * `Server::Serve` - binds UDP and TCP to loopback only, so the boundary
 //!   cannot be reached from the network.
-//! * `Resolver::LandDNSResolver` - `*.editor.land` short-circuits to
+//! * `Resolver::Loopback::Struct` - `*.editor.land` short-circuits to
 //!   `127.0.0.1`; every other name falls through to the system resolver.
 //!
 //! `tests/integration.rs` pins both halves: that names outside `editor.land.`

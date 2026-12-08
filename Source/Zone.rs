@@ -11,7 +11,7 @@
 //!   `editor.land`.
 //! * [`CustomAuthority`] — Builds a handler for an arbitrary DNS origin.
 
-use anyhow::Result;
+use anyhow::{anyhow, Result};
 use hickory_proto::rr::{
 	Name,
 	RData,
@@ -104,6 +104,54 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 	Ok(Records)
 }
 
+/// Builds a primary `InMemoryZoneHandler` that serves `Records`.
+///
+/// hickory-server 0.26 (resolved to 0.26.4 in `Cargo.lock`) exposes two ways
+/// to load a handler: `InMemoryZoneHandler::new`, which takes records already
+/// grouped into a `BTreeMap<RrKey, RecordSet>`, and `upsert_mut`, which takes
+/// one `Record` at a time. `new` calls `upsert_mut` internally, so this
+/// helper uses `upsert_mut` on an `empty` handler: the zone functions produce
+/// a flat `Vec<Record>`, and grouping it into rrsets by hand would duplicate
+/// `new`'s logic for no gain.
+///
+/// `new` also refuses a zone with no SOA, so the serial is taken from the SOA
+/// record and its absence is an error rather than a silently empty zone.
+fn AuthorityFromRecords(
+	Origin:Name,
+
+	Records:Vec<Record>,
+) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+	let SOASerial = Records
+		.iter()
+		.find_map(|Record| match &Record.data {
+			RData::SOA(SOA) => Some(SOA.serial),
+
+			_ => None,
+		})
+		.ok_or_else(|| anyhow!("zone {Origin} must carry an SOA record"))?;
+
+	let mut Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
+		Origin.clone(),
+		ZoneType::Primary,
+		AxfrPolicy::Deny,
+		None,
+	);
+
+	for Record in Records {
+		let RecordName = Record.name.clone();
+
+		let RecordType = Record.record_type();
+
+		if !Authority.upsert_mut(Record, SOASerial) {
+			return Err(anyhow!(
+				"failed to insert {RecordName} {RecordType} into zone {Origin}"
+			));
+		}
+	}
+
+	Ok(Authority)
+}
+
 /// Builds an `InMemoryZoneHandler` for the `editor.land` zone.
 ///
 /// Creates a primary zone authority that serves the `editor.land` domain
@@ -111,30 +159,25 @@ pub fn EditorLandZone() -> Result<Vec<Record>> {
 ///
 /// ## Returns
 ///
-/// An `InMemoryZoneHandler` configured as primary for `editor.land`.
+/// An `InMemoryZoneHandler` configured as primary for `editor.land`, holding
+/// the records [`EditorLandZone`] produces.
 pub fn EditorLandAuthority() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>>
 {
 	let Origin = Name::from_ascii("editor.land.").unwrap();
 
-	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
-		Origin,
-		ZoneType::Primary,
-		AxfrPolicy::Deny,
-		None,
-	);
+	let Records = EditorLandZone()?;
 
-	let _Records = EditorLandZone()?;
-
-	Ok(Authority)
+	AuthorityFromRecords(Origin, Records)
 }
 
 /// Builds an `InMemoryZoneHandler` for a custom origin with specified records.
 ///
 /// ## Parameters
 ///
-/// * `Origin` — The DNS origin name (e.g. `example.com.`).
-/// * `_Records` — DNS records for the zone (currently unused; the handler is
-///   created empty regardless).
+/// * `Origin` - The DNS origin name (e.g. `example.com.`).
+/// * `Records` - DNS records the returned handler serves. The set must
+///   contain an SOA record for `Origin`; a set without one is rejected
+///   rather than served as an empty zone.
 ///
 /// ## Returns
 ///
@@ -142,16 +185,9 @@ pub fn EditorLandAuthority() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>
 pub fn CustomAuthority(
 	Origin:&Name,
 
-	_Records:Vec<Record>,
+	Records:Vec<Record>,
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
-	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
-		Origin.clone(),
-		ZoneType::Primary,
-		AxfrPolicy::Deny,
-		None,
-	);
-
-	Ok(Authority)
+	AuthorityFromRecords(Origin.clone(), Records)
 }
 
 #[cfg(test)]

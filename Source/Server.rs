@@ -24,12 +24,7 @@ use anyhow::Result;
 // → Server (re-exported at crate root)   InMemoryAuthority::empty(_,_,
 // bool,_) → InMemoryZoneHandler::empty(_,_,AxfrPolicy,_) The behaviour is
 // unchanged; only names moved.
-use hickory_server::{
-	Server,
-	net::runtime::TokioRuntimeProvider,
-	store::in_memory::InMemoryZoneHandler,
-	zone_handler::{AxfrPolicy, Catalog, ZoneType},
-};
+use hickory_server::{Server, zone_handler::Catalog};
 use tokio::net::UdpSocket;
 
 /// Buffer capacity for outgoing DNS TCP responses per connection.
@@ -46,31 +41,35 @@ const DNS_TCP_RESPONSE_BUFFER_SIZE:usize = 65_535;
 /// Creates a catalog with an authoritative zone for `editor.land` that
 /// resolves all queries locally to loopback addresses.
 ///
-/// ## Parameters
+/// Only `editor.land.` gets a zone handler. `Catalog::lookup` answers
+/// `REFUSED` for any name without a matching handler, so this single upsert
+/// is the whole forward policy: there is no upstream forwarder, and no
+/// separate allowlist that could drift from it. A new resolvable or
+/// forwardable domain is added here, in one place.
 ///
-/// * `_DNSPort` — Reserved for future port-based catalog configuration.
+/// ## Port
+///
+/// Takes no port. A catalog maps zone names to handlers; the records it
+/// serves are `127.0.0.1` addresses, which carry no port, so nothing in a
+/// catalog can depend on one. The port that the server actually binds is
+/// owned by [`Serve`] (and by `start` in the crate root), which is the only
+/// place a port changes behaviour. An earlier signature accepted a port here
+/// and ignored it, so callers could believe they had configured the bind.
 ///
 /// ## Returns
 ///
 /// A `Catalog` configured with the `editor.land` zone.
-pub fn BuildCatalog(_DNSPort:u16) -> Result<Catalog> {
+pub fn BuildCatalog() -> Result<Catalog> {
 	let mut Catalog = Catalog::new();
 
 	let EditorLandOrigin =
 		hickory_proto::rr::Name::from_ascii("editor.land.").unwrap();
 
-	// `AxfrPolicy::Deny` replaces the old `false` bool that disabled AXFR.
-	// The trailing `None` is `Option<NxProofKind>` and remains
-	// dnssec-ring-gated. Turbofish pins the runtime provider so inference
-	// has a concrete type (the handler is generic over `P:
-	// RuntimeProvider`; there's no inference anchor without either an
-	// `.await`-driven callsite or an explicit parameter here).
-	let Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
-		EditorLandOrigin.clone(),
-		ZoneType::Primary,
-		AxfrPolicy::Deny,
-		None,
-	);
+	// The handler comes from `Zone::EditorLandAuthority`, which loads the
+	// SOA/NS/A records `Zone::EditorLandZone` builds. Building an `empty`
+	// handler here instead would upsert an authority that answers every
+	// in-zone name with NXDOMAIN.
+	let Authority = crate::Zone::EditorLandAuthority()?;
 
 	let EditorLandLower = hickory_proto::rr::LowerName::from(&EditorLandOrigin);
 
@@ -245,7 +244,7 @@ mod tests {
 
 	#[test]
 	fn TestBuildCatalog() {
-		let _Catalog = BuildCatalog(5353).expect("Failed to build catalog");
+		let _Catalog = BuildCatalog().expect("Failed to build catalog");
 	}
 
 	#[test]

@@ -1,46 +1,43 @@
-//! # DNS Forward Security
+//! # DNS Forward Boundary
 //!
-//! Allowlist-based security wrapper for DNS forwarding.
-//! Prevents sidecars from reaching arbitrary external hosts via DNS.
+//! Mist does not forward DNS. The catalog built by `Server::BuildCatalog`
+//! holds exactly one zone handler, for `editor.land.`, so hickory answers
+//! queries inside that zone authoritatively and answers `REFUSED` for every
+//! other name: `Catalog::lookup` returns `REFUSED` whenever no zone handler
+//! matches the query name.
+//!
+//! That handler is built by `Zone::EditorLandAuthority`, which loads the
+//! SOA/NS/A records `Zone::EditorLandZone` produces, so in-zone answers are
+//! authoritative and carry those records.
 //!
 //! ```text
-//! Query ──► Is *.editor.land? ──► Authoritative (Local)
-//!            │ No
-//!            ▼
-//!     Is in Allowlist? ──► Forward to Upstream
-//!            │ No
-//!            ▼
-//!        Return REFUSED
+//! Query --> Inside editor.land.? --yes--> Authoritative answer (127.x.x.x)
+//!                |
+//!                no
+//!                v
+//!          REFUSED (no zone handler, no forwarder)
 //! ```
-
-use anyhow::{Result, anyhow};
-use hickory_proto::rr::Name;
-
-/// Returns the default DNS forward allowlist.
-///
-/// Domains in the allowlist may be forwarded to upstream DNS servers.
-/// All other domains receive `REFUSED`. Currently authorizes
-/// `update.editor.land` as the sole forwarded domain.
-///
-/// ## Returns
-///
-/// An iterator of parseable `Name` values for allowed forward domains.
-pub fn DefaultForwardAllowlist() -> impl Iterator<Item = Result<Name>> {
-	vec![Name::from_ascii("update.editor.land.")]
-		.into_iter()
-		.map(|R| R.map_err(|E| anyhow!("Failed to parse domain name: {}", E)))
-}
-
-#[cfg(test)]
-mod tests {
-
-	use super::*;
-
-	#[test]
-	fn TestAllowlistGeneration() {
-		let Allowlist:Vec<Name> =
-			DefaultForwardAllowlist().filter_map(|R| R.ok()).collect();
-
-		assert!(!Allowlist.is_empty(), "Allowlist should not be empty");
-	}
-}
+//!
+//! ## Why there is no allowlist here
+//!
+//! A list of domains that may be forwarded would have no consumer: nothing in
+//! Mist talks to an upstream resolver, so editing such a list would change no
+//! behaviour while reading like a security control. The one name the previous
+//! list authorised, `update.editor.land.`, was itself inside the
+//! authoritative zone, so it could never have been forwarded in the first
+//! place.
+//!
+//! ## Where the boundary is enforced
+//!
+//! The policy has a single owner, and adding a resolvable or forwardable
+//! domain is a one-line change there:
+//!
+//! * `Server::BuildCatalog` - the only zone upsert. A name with no matching
+//!   zone handler is refused.
+//! * `Server::Serve` - binds UDP and TCP to loopback only, so the boundary
+//!   cannot be reached from the network.
+//! * `Resolver::LandDNSResolver` - `*.editor.land` short-circuits to
+//!   `127.0.0.1`; every other name falls through to the system resolver.
+//!
+//! `tests/integration.rs` pins both halves: that names outside `editor.land.`
+//! have no handler, and that this module keeps no forwarding claim.

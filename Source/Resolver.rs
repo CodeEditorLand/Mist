@@ -18,16 +18,21 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 /// integration with the running Mist server port.
 pub struct TokioResolver;
 
-/// Builds a `TokioResolver` stub that queries the local DNS server.
+/// Builds a `TokioResolver` stub that will query the local DNS server.
 ///
 /// ## Parameters
 ///
-/// * `_DNSPort` — Port number of the running Mist server (currently unused).
+/// * `_ReservedPort` - Reserved, not consumed. The resolver this stub stands
+///   in for is a hickory client that sends its queries to
+///   `127.0.0.1:{_ReservedPort}`; that client is not wired up, and the stub
+///   itself is zero-sized, so no code can read the value yet. It is named
+///   `_ReservedPort` rather than `_DNSPort` so the call site shows a
+///   reservation instead of a live setting.
 ///
 /// ## Returns
 ///
 /// A new `TokioResolver` instance.
-pub fn LandResolver(_DNSPort:u16) -> TokioResolver { TokioResolver }
+pub fn LandResolver(_ReservedPort:u16) -> TokioResolver { TokioResolver }
 
 /// Secured DNS resolver for use with `reqwest`'s DNS override.
 ///
@@ -36,35 +41,42 @@ pub fn LandResolver(_DNSPort:u16) -> TokioResolver { TokioResolver }
 pub struct LandDNSResolver;
 
 impl LandDNSResolver {
-	/// Builds a new `LandDNSResolver` connected to the given DNS port
-	/// (PascalCase).
+	/// Builds a new `LandDNSResolver` (PascalCase).
 	///
 	/// Matches the project's naming convention for constructors.
 	/// See also [`new`](Self::new).
 	///
 	/// ## Parameters
 	///
-	/// * `_Port` — Port number of the running Mist server (currently unused).
+	/// * `_ReservedPort` - Reserved, not consumed. This type answers in-zone
+	///   names from a constant (`127.0.0.1`) in [`resolve`](Self::resolve)
+	///   without asking the Mist server, so it has no use for the server's
+	///   port. The reservation is for a client-backed lookup path that would
+	///   send the in-zone query to `127.0.0.1:{_ReservedPort}`; that path
+	///   does not exist, and the short-circuit is the security property this
+	///   type is built around. Named `_ReservedPort` so callers can see that
+	///   passing a port configures nothing.
 	///
 	/// ## Returns
 	///
 	/// A new `LandDNSResolver` instance.
-	pub fn New(_Port:u16) -> Self { Self }
+	pub fn New(_ReservedPort:u16) -> Self { Self }
 
 	/// Builds a new `LandDNSResolver` (snake_case alias for reqwest).
 	///
 	/// Exists for compatibility with the `reqwest::dns::Resolve`
 	/// trait's expected construction pattern. Both this and [`New`](Self::New)
-	/// are identical.
+	/// are identical, including the reserved port they do not consume; see
+	/// [`New`](Self::New) for what the reservation is for.
 	///
 	/// ## Parameters
 	///
-	/// * `_Port` — Port number of the running Mist server (currently unused).
+	/// * `_ReservedPort` - Reserved, not consumed.
 	///
 	/// ## Returns
 	///
 	/// A new `LandDNSResolver` instance.
-	pub fn new(_Port:u16) -> Self { Self }
+	pub fn new(_ReservedPort:u16) -> Self { Self }
 }
 
 impl reqwest::dns::Resolve for LandDNSResolver {

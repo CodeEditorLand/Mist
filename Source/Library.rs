@@ -25,8 +25,8 @@
 //! - **Async/Sync Support**: Both async and blocking server implementations
 //! - **WebSocket Transport**: Local-first JSON-RPC over WebSocket for direct
 //!   Sky↔Cocoon IPC
-//! - **Forward Security**: Allowlist-based DNS forwarding to prevent sidecars
-//!   from reaching arbitrary external hosts
+//! - **Forward Boundary**: Only `*.editor.land` is served; every other name is
+//!   `REFUSED`, because Mist forwards nothing
 //!
 //! ## Example
 //!
@@ -52,7 +52,8 @@
 //! - [`Server`]: DNS server builder and async/sync serving
 //! - [`Zone`]: Authoritative zone configuration for `editor.land`
 //! - [`Resolver`]: Stub and reqwest-compatible DNS resolvers
-//! - [`ForwardSecurity`]: Allowlist-based DNS forward security
+//! - [`ForwardSecurity`]: What the forward boundary refuses, and where that
+//!   is enforced
 //! - [`WebSocket`]: JSON-RPC over WebSocket transport layer
 //!
 //! ## Links
@@ -117,6 +118,36 @@ pub static DNS_PORT:OnceCell<u16> = OnceCell::new();
 /// }
 /// ```
 pub fn dns_port() -> u16 { *DNS_PORT.get().unwrap_or(&0) }
+
+/// Delivers a startup report to the caller blocked in [`start`].
+///
+/// The send can only fail once the receiving end is gone, which means
+/// [`start`] has already returned or unwound. At that point no caller is left
+/// to log, retry, or otherwise act on the failure, and this detached thread
+/// cannot hand it back either: `thread::spawn` drops the closure's return
+/// value, and the thread handle is not kept. The report is therefore logged
+/// here, with the payload that could not be delivered, instead of being
+/// discarded by `let _ =`.
+///
+/// This branch is not the normal failure path: every call below runs while
+/// [`start`] is still blocked in `recv`, so the error normally reaches it and
+/// is returned to the application. The log only covers the case where the
+/// receiver vanished first.
+fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
+	if let Err(SendError) = Sender.send(Report) {
+		let Undelivered = match SendError.0 {
+			Ok(Port) => format!("bound port {Port}"),
+
+			Err(Error) => Error.to_string(),
+		};
+
+		eprintln!(
+			"warn: [Mist] DNS start() receiver is gone; undelivered \
+			 startup report: {}",
+			Undelivered
+		);
+	}
+}
 
 /// Starts the DNS server for the CodeEditorLand private network.
 ///
@@ -191,7 +222,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 					Error
 				);
 
-				let _ = Sender.send(Err(anyhow::anyhow!(
+				DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
 					"failed to build DNS runtime: {}",
 					Error
 				)));
@@ -232,7 +263,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 									Error
 								);
 
-								let _ = Sender.send(Err(anyhow::anyhow!(
+								DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
 									"failed to bind DNS UDP socket: {}",
 									Error
 								)));
@@ -252,7 +283,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						Error
 					);
 
-					let _ = Sender.send(Err(anyhow::anyhow!(
+					DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
 						"failed to read bound DNS UDP port: {}",
 						Error
 					)));
@@ -270,7 +301,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						 refusing to advertise success"
 					);
 
-					let _ = Sender.send(Err(anyhow::anyhow!(
+					DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
 						"DNS socket bound to port 0"
 					)));
 
@@ -294,7 +325,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						Address, Error
 					);
 
-					let _ = Sender.send(Err(anyhow::anyhow!(
+					DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
 						"failed to bind DNS TCP listener on {}: {}",
 						Address,
 						Error
@@ -304,7 +335,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 				},
 			};
 
-			let Catalog = match Server::BuildCatalog(Port) {
+			let Catalog = match Server::BuildCatalog() {
 				Ok(Built) => Built,
 
 				Err(Error) => {
@@ -313,7 +344,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						Error
 					);
 
-					let _ = Sender.send(Err(Error));
+					DeliverStartupReport(&Sender, Err(Error));
 
 					return;
 				},
@@ -414,9 +445,24 @@ mod tests {
 
 	#[test]
 	fn test_build_catalog_api() {
-		let catalog = Server::BuildCatalog(15356);
+		let catalog = Server::BuildCatalog();
 
 		assert!(catalog.is_ok(), "Should be able to build catalog");
+	}
+
+	// A vanished `start()` caller must not turn the report into a panic or a
+	// silent drop: the helper is the only thing between an undeliverable
+	// error and no signal at all.
+	#[test]
+	fn test_deliver_startup_report_without_receiver() {
+		let (Sender, Receiver) = mpsc::channel::<Result<u16>>();
+
+		drop(Receiver);
+
+		DeliverStartupReport(
+			&Sender,
+			Err(anyhow::anyhow!("deliberate test failure")),
+		);
 	}
 
 	#[test]

@@ -5,8 +5,9 @@
 
 use std::time::Duration;
 
-use Mist::{ForwardSecurity, Resolver, Server, Zone, dns_port};
-use hickory_proto::rr::RData;
+use Mist::{Resolver, Server, Zone, dns_port};
+use hickory_proto::rr::{LowerName, Name, RData};
+use hickory_server::zone_handler::ZoneHandler;
 
 /// Test DNS server startup
 #[tokio::test]
@@ -31,7 +32,7 @@ async fn test_dns_server_startup() {
 /// Test DNS catalog building
 #[test]
 fn test_dns_catalog_building() {
-	let catalog = Server::BuildCatalog(15356);
+	let catalog = Server::BuildCatalog();
 
 	assert!(catalog.is_ok(), "Should be able to build catalog");
 
@@ -48,7 +49,7 @@ fn test_dns_catalog_building() {
 #[test]
 fn test_dns_server_loopback_binding_stub() {
 	// Verify we can build a catalog
-	let catalog = Server::BuildCatalog(15357).expect("Failed to build catalog");
+	let catalog = Server::BuildCatalog().expect("Failed to build catalog");
 
 	let _ = catalog;
 
@@ -115,29 +116,81 @@ fn test_land_dns_resolver_creation_stub() {
 	println!("Land DNS resolver created successfully");
 }
 
-/// Test allowlist generation
+/// The zone boundary is the only forward policy Mist enforces: the catalog
+/// holds exactly one handler, for `editor.land.`, so `Catalog::find` - the
+/// decision point `Catalog::lookup` uses to answer or `REFUSED` - resolves
+/// every name inside that zone and no name outside it.
+///
+/// The names below are chosen so that a substring test could not pass them:
+/// `editor.land.example.com.` merely contains the zone name, and
+/// `noteditor.land.` merely ends with the zone name.
 #[test]
-fn test_allowlist_generation() {
-	let allowlist = ForwardSecurity::DefaultForwardAllowlist();
+fn test_non_editor_land_names_are_refused() {
+	let catalog = Server::BuildCatalog().expect("Failed to build catalog");
 
-	let domains:Vec<_> = allowlist.filter_map(|r| r.ok()).collect();
+	for allowed in ["editor.land.", "www.editor.land.", "sidecar.editor.land."] {
+		let name = LowerName::from(Name::from_ascii(allowed).unwrap());
 
-	assert!(!domains.is_empty(), "Allowlist should not be empty");
+		assert!(
+			catalog.find(&name).is_some(),
+			"{allowed} must be served by the editor.land zone"
+		);
+	}
 
-	assert_eq!(domains.len(), 2, "Should have 2 domains in allowlist");
+	for refused in [
+		"example.com.",
+		"update.example.com.",
+		"editor.land.example.com.",
+		"noteditor.land.",
+	] {
+		let name = LowerName::from(Name::from_ascii(refused).unwrap());
 
-	println!("Allowlist generated successfully: {:?}", domains);
+		assert!(
+			catalog.find(&name).is_none(),
+			"{refused} must have no zone handler and be REFUSED"
+		);
+	}
+}
+
+/// Guards against re-introducing an inert forward policy.
+///
+/// Mist has no forwarder: nothing queries an upstream resolver, so a list of
+/// "domains that may be forwarded" would have no consumer and would silently
+/// do nothing when edited. `ForwardSecurity.rs` must therefore document the
+/// refusal it actually gets from the catalog, not an allowlist.
+///
+/// If forwarding is ever implemented, replace this test with one that drives
+/// the real forwarder rather than deleting the guard.
+#[test]
+fn test_no_forward_allowlist_claim() {
+	let source = include_str!("../Source/ForwardSecurity.rs");
+
+	assert!(
+		!source.contains("DefaultForwardAllowlist"),
+		"ForwardSecurity.rs must not expose a forward allowlist that nothing consumes"
+	);
+
+	assert!(
+		!source.to_lowercase().contains("forward to upstream"),
+		"ForwardSecurity.rs must not claim upstream forwarding, which Mist does not implement"
+	);
+
+	assert!(
+		source.contains("REFUSED"),
+		"ForwardSecurity.rs must document the refusal the catalog actually returns"
+	);
 }
 
 /// Test multiple DNS server instances
 #[test]
 fn test_multiple_dns_servers() {
-	// Test building catalogs for multiple ports
+	// Two catalogs can be built independently. The port is bound by the
+	// server, not by the catalog, so this no longer varies a port.
 	let catalog1 =
-		Server::BuildCatalog(15390).expect("Failed to build first catalog");
+		Server::BuildCatalog().expect("Failed to build first catalog");
 
 	let catalog2 =
-		Server::BuildCatalog(15391).expect("Failed to build second catalog");
+		Server::BuildCatalog().expect("Failed to build second catalog");
 
 	let _ = (catalog1, catalog2);
 
@@ -165,6 +218,145 @@ fn test_zone_record_types() {
 	assert!(has_a, "Zone should have A records");
 
 	println!("Zone record types verified successfully");
+}
+
+/// The catalog's handler must serve the records `EditorLandZone` builds.
+///
+/// `EditorLandAuthority` used to build the zone records and drop them on the
+/// floor, so `Catalog::find` returned a handler that answered every in-zone
+/// query with an empty answer. This drives the same `Catalog::find` path the
+/// refusal test uses, then asks the handler for a name the zone function
+/// defines and requires a record back.
+#[tokio::test]
+async fn test_editor_land_zone_serves_its_records() {
+	use hickory_proto::rr::RecordType;
+	use hickory_server::zone_handler::{LookupControlFlow, LookupOptions};
+
+	let catalog = Server::BuildCatalog().expect("Failed to build catalog");
+
+	let name = LowerName::from(Name::from_ascii("www.editor.land.").unwrap());
+
+	let handlers = catalog
+		.find(&name)
+		.expect("www.editor.land. must have a zone handler");
+
+	let handler = handlers.first().expect("the zone must have a handler");
+
+	let answer = handler
+		.lookup(&name, RecordType::A, None, LookupOptions::default())
+		.await;
+
+	let records = match answer {
+		LookupControlFlow::Continue(Ok(records)) => records,
+		LookupControlFlow::Continue(Err(error)) => {
+			panic!("lookup for www.editor.land. failed: {error}")
+		}
+		LookupControlFlow::Break(Err(error)) => {
+			panic!("lookup for www.editor.land. failed: {error}")
+		}
+		LookupControlFlow::Break(Ok(_)) => {
+			panic!("unexpected Break with an answer")
+		}
+		LookupControlFlow::Skip => panic!("the editor.land zone skipped the query"),
+	};
+
+	assert!(
+		!records.is_empty(),
+		"www.editor.land. A must be served by the zone, got an empty answer"
+	);
+
+	let addresses: Vec<_> = records
+		.iter()
+		.filter_map(|record| match record.data {
+			RData::A(ip) => Some(ip.octets()),
+			_ => None,
+		})
+		.collect();
+
+	assert!(
+		!addresses.is_empty(),
+		"the answer must contain an A record for www.editor.land."
+	);
+
+	for octets in addresses {
+		assert_eq!(
+			octets[0], 127,
+			"www.editor.land. must resolve to a loopback address, got {}.{}.{}.{}",
+			octets[0], octets[1], octets[2], octets[3]
+		);
+	}
+}
+
+/// `CustomAuthority` must serve the record set its caller supplies.
+///
+/// The records parameter used to be accepted and ignored, so a caller that
+/// supplied a zone got an empty authority back. This builds an unrelated
+/// origin (`example.test.`) and requires the supplied name to answer.
+#[tokio::test]
+async fn test_custom_authority_serves_supplied_records() {
+	use hickory_proto::rr::rdata::{A, SOA};
+	use hickory_proto::rr::{Record, RecordType};
+	use hickory_server::zone_handler::{LookupControlFlow, LookupOptions};
+
+	let origin = Name::from_ascii("example.test.").unwrap();
+
+	let supplied = vec![
+		Record::from_rdata(
+			origin.clone(),
+			60,
+			RData::SOA(SOA::new(
+				Name::from_ascii("ns1.example.test.").unwrap(),
+				Name::from_ascii("hostmaster.example.test.").unwrap(),
+				1,
+				3600,
+				600,
+				86400,
+				60,
+			)),
+		),
+		Record::from_rdata(
+			Name::from_ascii("host.example.test.").unwrap(),
+			60,
+			RData::A(A::new(10, 0, 0, 7)),
+		),
+	];
+
+	let authority = Zone::CustomAuthority(&origin, supplied)
+		.expect("Failed to build custom authority");
+
+	let name = LowerName::from(Name::from_ascii("host.example.test.").unwrap());
+
+	let answer = authority
+		.lookup(&name, RecordType::A, None, LookupOptions::default())
+		.await;
+
+	let records = match answer {
+		LookupControlFlow::Continue(Ok(records)) => records,
+		LookupControlFlow::Continue(Err(error)) => {
+			panic!("lookup for host.example.test. failed: {error}")
+		}
+		LookupControlFlow::Break(Err(error)) => {
+			panic!("lookup for host.example.test. failed: {error}")
+		}
+		LookupControlFlow::Break(Ok(_)) => {
+			panic!("unexpected Break with an answer")
+		}
+		LookupControlFlow::Skip => panic!("the custom zone skipped the query"),
+	};
+
+	let addresses: Vec<_> = records
+		.iter()
+		.filter_map(|record| match record.data {
+			RData::A(ip) => Some(ip.octets()),
+			_ => None,
+		})
+		.collect();
+
+	assert_eq!(
+		addresses,
+		vec![[10, 0, 0, 7]],
+		"CustomAuthority must serve the A record its caller supplied"
+	);
 }
 
 /// Test loopback resolution

@@ -35,3 +35,7 @@ tokio-test = { workspace = true }
 tokio = { workspace = true, features = ["test-util"] }
 futures = { workspace = true }
 rand = { workspace = true }
+
+[[test]]
+name = "Integration"
+path = "Test/Integration.rs"

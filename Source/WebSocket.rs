@@ -78,63 +78,7 @@ use tokio_tungstenite::{
 	},
 };
 
-/// Per-spawn shared secret for WebSocket connection authentication.
-///
-/// A cryptographically random 32-byte value used to authenticate
-/// WebSocket upgrade requests from native clients. Exchange happens
-/// out-of-band (environment variable from Mountain to Cocoon,
-/// Tauri invoke from Mountain to Sky).
-#[derive(Clone)]
-pub struct SharedSecret(pub [u8; 32]);
-
-impl SharedSecret {
-	/// Generates a cryptographically random 32-byte shared secret.
-	///
-	/// Uses the thread-local RNG from `rand` 0.10 via `rand::random`.
-	///
-	/// ## Returns
-	///
-	/// A new `SharedSecret` with 32 random bytes.
-	pub fn random() -> Self {
-		// rand 0.10: `rand::random::<[u8; N]>()` fills via the
-		// thread-local RNG without needing the deprecated
-		// `RngCore::fill_bytes` import path.
-		Self(rand::random::<[u8; 32]>())
-	}
-
-	/// Returns the secret as a hex-encoded string.
-	///
-	/// Each byte is encoded as two hexadecimal characters, producing a
-	/// 64-character string. Useful for transmitting the secret over HTTP
-	/// headers or environment variables.
-	///
-	/// ## Returns
-	///
-	/// A 64-character hex string.
-	pub fn as_hex(&self) -> String { hex::encode(self.0) }
-
-	/// Parses a hex-encoded string back into a `SharedSecret`.
-	///
-	/// The input must be exactly 64 hexadecimal characters (32 bytes).
-	/// Returns an error if the length is wrong or the string contains
-	/// invalid hex characters.
-	pub fn from_hex(Hex:&str) -> Result<Self> {
-		let Bytes = hex::decode(Hex)?;
-
-		if Bytes.len() != 32 {
-			anyhow::bail!(
-				"shared secret must be 32 bytes (got {})",
-				Bytes.len()
-			);
-		}
-
-		let mut Out = [0u8; 32];
-
-		Out.copy_from_slice(&Bytes);
-
-		Ok(Self(Out))
-	}
-}
+pub mod Secret;
 
 /// Server-side handler signature. One closure per JSON-RPC method;
 /// returns the result Value or an error string.
@@ -229,7 +173,7 @@ impl HandlerRegistry {
 pub async fn ServeLocal(
 	Port:u16,
 
-	Secret:Option<SharedSecret>,
+	Secret:Option<Secret::Struct>,
 
 	Registry:Arc<HandlerRegistry>,
 ) -> Result<()> {
@@ -364,7 +308,7 @@ fn AuthorizeUpgrade(
 async fn HandleConnection(
 	Stream:TcpStream,
 
-	Secret:Option<SharedSecret>,
+	Secret:Option<Secret::Struct>,
 
 	Registry:Arc<HandlerRegistry>,
 ) -> Result<()> {
@@ -617,7 +561,7 @@ impl Client {
 	pub async fn ConnectWithSecret(
 		Address:&str,
 
-		Secret:&SharedSecret,
+		Secret:&Secret::Struct,
 	) -> Result<Arc<Self>> {
 		let mut RequestValue = Address.into_client_request()?;
 

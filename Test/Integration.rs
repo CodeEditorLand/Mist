@@ -385,15 +385,19 @@ fn test_loopback_resolution() {
 
 	// Check that all A records resolve to 127.x.x.x
 	for record in &zone {
-		if let RData::A(ip) = record.data {
-			let octets = ip.octets();
+		match record.data {
+	RData::A(ip) => {
+				let octets = ip.octets();
 
-			assert_eq!(
-				octets[0], 127,
-				"A record for {} should resolve to 127.x.x.x, got {}.{}.{}.{}",
-				record.name, octets[0], octets[1], octets[2], octets[3]
-			);
-		}
+				assert_eq!(
+					octets[0], 127,
+					"A record for {} should resolve to 127.x.x.x, got {}.{}.{}.{}",
+					record.name, octets[0], octets[1], octets[2], octets[3]
+				);
+		
+	},
+
+	_ => {}}
 	}
 
 	println!("Loopback resolution verified successfully");

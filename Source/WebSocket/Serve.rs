@@ -74,11 +74,13 @@ pub async fn Fn(
 		let RegistryClone = Registry.clone();
 
 		tokio::spawn(async move {
-			if let Err(Error) =
-				Connection::Fn(Stream, SecretClone, RegistryClone).await
-			{
-				tracing::warn!(target: "Mist::WebSocket", "connection from {} closed with error: {}", Peer, Error);
-			}
+			match Connection::Fn(Stream, SecretClone, RegistryClone).await {
+	Err(Error) => {
+					tracing::warn!(target: "Mist::WebSocket", "connection from {} closed with error: {}", Peer, Error);
+			
+	},
+
+	Ok(_) => {}}
 		});
 	}
 }

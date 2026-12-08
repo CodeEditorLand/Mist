@@ -38,13 +38,17 @@ mod Test {
 		let Zone = Record::Fn().expect("Failed to create zone");
 
 		for Record in &Zone {
-			if let RData::A(IP) = Record.data {
-				assert_eq!(
-					IP.octets()[0],
-					127,
-					"A record must resolve to 127.x.x.x"
-				);
-			}
+			match Record.data {
+	RData::A(IP) => {
+					assert_eq!(
+						IP.octets()[0],
+						127,
+						"A record must resolve to 127.x.x.x"
+					);
+			
+	},
+
+	_ => {}}
 		}
 	}
 }

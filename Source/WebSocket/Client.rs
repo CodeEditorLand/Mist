@@ -144,37 +144,50 @@ impl Struct {
 
 				match Frame {
 					Message::Text(Text) => {
-						if let Ok(Envelope) =
-							serde_json::from_str::<Value>(&Text)
-						{
-							let Identifier =
-								Envelope.get("id").and_then(|V| V.as_u64());
+						match serde_json::from_str::<Value>(&Text) {
+	Ok(Envelope) => {
+								let Identifier =
+									Envelope.get("id").and_then(|V| V.as_u64());
 
-							if let Some(Identifier) = Identifier {
-								let Sender = SelfForReader
-									.Pending
-									.lock()
-									.await
-									.remove(&Identifier);
+								match Identifier {
+	Some(Identifier) => {
+										let Sender = SelfForReader
+											.Pending
+											.lock()
+											.await
+											.remove(&Identifier);
 
-								if let Some(Sender) = Sender {
-									let Result = if let Some(ErrorValue) =
-										Envelope.get("error")
-									{
-										Err(ErrorValue.to_string())
-									} else {
-										Ok(Envelope
-											.get("result")
-											.cloned()
-											.unwrap_or(Value::Null))
-									};
+										match Sender {
+	Some(Sender) => {
+												let Result = match Envelope.get("error") {
+	Some(ErrorValue) => {
+														Err(ErrorValue.to_string())
+												
+	},
 
-									if Sender.send(Result).is_err() {
-										tracing::warn!(target:"Mist::WebSocket", "reader: reply channel closed for request {} (late reply after timeout/cancel)", Identifier);
-									}
-								}
-							}
-						}
+	None => {
+														Ok(Envelope
+															.get("result")
+															.cloned()
+															.unwrap_or(Value::Null))
+												
+	}};
+
+												if Sender.send(Result).is_err() {
+													tracing::warn!(target:"Mist::WebSocket", "reader: reply channel closed for request {} (late reply after timeout/cancel)", Identifier);
+												}
+										
+	},
+
+	None => {}}
+								
+	},
+
+	None => {}}
+						
+	},
+
+	Err(_) => {}}
 					},
 					Message::Close(_) => break,
 					_ => {},
@@ -243,20 +256,24 @@ impl Struct {
 			.send(Message::Text(Utf8Bytes::from(Text)))
 			.await;
 
-		if let Err(Error) = SendResult {
-			// Defensive: drop the sender inserted above so the reader's
-			// reply path or the disconnect drain cannot settle this request
-			// a second time after the send failure.
-			let Removed = self.Pending.lock().await.remove(&Identifier);
+		match SendResult {
+	Err(Error) => {
+				// Defensive: drop the sender inserted above so the reader's
+				// reply path or the disconnect drain cannot settle this request
+				// a second time after the send failure.
+				let Removed = self.Pending.lock().await.remove(&Identifier);
 
-			if Removed.is_none() {
-				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed but pending entry was already removed", Method, Identifier);
-			}
+				if Removed.is_none() {
+					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed but pending entry was already removed", Method, Identifier);
+				}
 
-			tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed: {}", Method, Identifier, Error);
+				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed: {}", Method, Identifier, Error);
 
-			return Err(Error::Enum::SendFailed.to_string());
-		}
+				return Err(Error::Enum::SendFailed.to_string());
+		
+	},
+
+	Ok(_) => {}}
 
 		// Per-request deadline. `tokio::time::timeout` owns `Rx`; its future
 		// is dropped on every exit below, which cancels the timer:

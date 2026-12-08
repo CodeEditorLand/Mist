@@ -220,9 +220,9 @@ fn test_zone_record_types() {
 	println!("Zone record types verified successfully");
 }
 
-/// The catalog's handler must serve the records `EditorLandZone` builds.
+/// The catalog's handler must serve the records `Zone::Record::Fn` builds.
 ///
-/// `EditorLandAuthority` used to build the zone records and drop them on the
+/// `Zone::Authority::Fn` used to build the zone records and drop them on the
 /// floor, so `Catalog::find` returned a handler that answered every in-zone
 /// query with an empty answer. This drives the same `Catalog::find` path the
 /// refusal test uses, then asks the handler for a name the zone function
@@ -287,7 +287,7 @@ async fn test_editor_land_zone_serves_its_records() {
 	}
 }
 
-/// `CustomAuthority` must serve the record set its caller supplies.
+/// `Zone::Custom::Fn` must serve the record set its caller supplies.
 ///
 /// The records parameter used to be accepted and ignored, so a caller that
 /// supplied a zone got an empty authority back. This builds an unrelated

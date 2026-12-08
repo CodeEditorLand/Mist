@@ -1,13 +1,13 @@
 //! # DNS Forward Boundary
 //!
-//! Mist does not forward DNS. The catalog built by `Server::BuildCatalog`
+//! Mist does not forward DNS. The catalog built by `Server::Build::Fn`
 //! holds exactly one zone handler, for `editor.land.`, so hickory answers
 //! queries inside that zone authoritatively and answers `REFUSED` for every
 //! other name: `Catalog::lookup` returns `REFUSED` whenever no zone handler
 //! matches the query name.
 //!
-//! That handler is built by `Zone::EditorLandAuthority`, which loads the
-//! SOA/NS/A records `Zone::EditorLandZone` produces, so in-zone answers are
+//! That handler is built by `Zone::Authority::Fn`, which loads the
+//! SOA/NS/A records `Zone::Record::Fn` produces, so in-zone answers are
 //! authoritative and carry those records.
 //!
 //! ```text
@@ -32,7 +32,7 @@
 //! The policy has a single owner, and adding a resolvable or forwardable
 //! domain is a one-line change there:
 //!
-//! * `Server::BuildCatalog` - the only zone upsert. A name with no matching
+//! * `Server::Build::Fn` - the only zone upsert. A name with no matching
 //!   zone handler is refused.
 //! * `Server::Serve` - binds UDP and TCP to loopback only, so the boundary
 //!   cannot be reached from the network.

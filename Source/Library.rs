@@ -467,7 +467,7 @@ mod Test {
 
 	#[test]
 	fn test_build_zone_api() {
-		let zone = Zone::EditorLandZone();
+		let zone = Zone::Record::Fn();
 
 		assert!(zone.is_ok(), "Should be able to build zone");
 	}

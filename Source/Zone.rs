@@ -8,7 +8,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A second zone: `Server::BuildCatalog` upserts exactly this handler, so a
+//! - A second zone: `Server::Build::Fn` upserts exactly this handler, so a
 //!   name outside the zone is refused rather than forwarded.
 
 pub mod Authority;

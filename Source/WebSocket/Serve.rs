@@ -75,12 +75,12 @@ pub async fn Fn(
 
 		tokio::spawn(async move {
 			match Connection::Fn(Stream, SecretClone, RegistryClone).await {
-	Err(Error) => {
+				Err(Error) => {
 					tracing::warn!(target: "Mist::WebSocket", "connection from {} closed with error: {}", Peer, Error);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		});
 	}
 }

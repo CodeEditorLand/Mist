@@ -77,12 +77,14 @@ pub(crate) fn Fn(
 
 	if ProtocolMatch {
 		match HeaderValue::from_str(ExpectedHex) {
-	Ok(Echo) => {
-				ResponseValue.headers_mut().insert("Sec-WebSocket-Protocol", Echo);
-		
-	},
+			Ok(Echo) => {
+				ResponseValue
+					.headers_mut()
+					.insert("Sec-WebSocket-Protocol", Echo);
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 
 	Ok(ResponseValue)

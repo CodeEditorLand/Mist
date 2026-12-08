@@ -39,16 +39,16 @@ mod Test {
 
 		for Record in &Zone {
 			match Record.data {
-	RData::A(IP) => {
+				RData::A(IP) => {
 					assert_eq!(
 						IP.octets()[0],
 						127,
 						"A record must resolve to 127.x.x.x"
 					);
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		}
 	}
 }

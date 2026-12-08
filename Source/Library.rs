@@ -135,7 +135,7 @@ pub fn dns_port() -> u16 { *DNS_PORT.get().unwrap_or(&0) }
 /// receiver vanished first.
 fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 	match Sender.send(Report) {
-	Err(SendError) => {
+		Err(SendError) => {
 			let Undelivered = match SendError.0 {
 				Ok(Port) => format!("bound port {Port}"),
 
@@ -143,14 +143,14 @@ fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 			};
 
 			eprintln!(
-				"warn: [Mist] DNS start() receiver is gone; undelivered startup \
-				 report: {}",
+				"warn: [Mist] DNS start() receiver is gone; undelivered \
+				 startup report: {}",
 				Undelivered
 			);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 }
 
 /// Starts the DNS server for the CodeEditorLand private network.

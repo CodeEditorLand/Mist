@@ -145,12 +145,12 @@ impl Struct {
 				match Frame {
 					Message::Text(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
-	Ok(Envelope) => {
+							Ok(Envelope) => {
 								let Identifier =
 									Envelope.get("id").and_then(|V| V.as_u64());
 
 								match Identifier {
-	Some(Identifier) => {
+									Some(Identifier) => {
 										let Sender = SelfForReader
 											.Pending
 											.lock()
@@ -158,36 +158,41 @@ impl Struct {
 											.remove(&Identifier);
 
 										match Sender {
-	Some(Sender) => {
-												let Result = match Envelope.get("error") {
-	Some(ErrorValue) => {
-														Err(ErrorValue.to_string())
-												
-	},
+											Some(Sender) => {
+												let Result = match Envelope
+													.get("error")
+												{
+													Some(ErrorValue) => {
+														Err(ErrorValue
+															.to_string())
+													},
 
-	None => {
+													None => {
 														Ok(Envelope
 															.get("result")
 															.cloned()
-															.unwrap_or(Value::Null))
-												
-	}};
+															.unwrap_or(
+																Value::Null,
+															))
+													},
+												};
 
-												if Sender.send(Result).is_err() {
+												if Sender.send(Result).is_err()
+												{
 													tracing::warn!(target:"Mist::WebSocket", "reader: reply channel closed for request {} (late reply after timeout/cancel)", Identifier);
 												}
-										
-	},
+											},
 
-	None => {}}
-								
-	},
+											None => {},
+										}
+									},
 
-	None => {}}
-						
-	},
+									None => {},
+								}
+							},
 
-	Err(_) => {}}
+							Err(_) => {},
+						}
 					},
 					Message::Close(_) => break,
 					_ => {},
@@ -257,7 +262,7 @@ impl Struct {
 			.await;
 
 		match SendResult {
-	Err(Error) => {
+			Err(Error) => {
 				// Defensive: drop the sender inserted above so the reader's
 				// reply path or the disconnect drain cannot settle this request
 				// a second time after the send failure.
@@ -270,10 +275,10 @@ impl Struct {
 				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed: {}", Method, Identifier, Error);
 
 				return Err(Error::Enum::SendFailed.to_string());
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		// Per-request deadline. `tokio::time::timeout` owns `Rx`; its future
 		// is dropped on every exit below, which cancels the timer:

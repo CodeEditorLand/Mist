@@ -142,15 +142,16 @@ pub(crate) async fn Fn(
 
 				match Sink
 					.send(Message::Text(Utf8Bytes::from(Response.to_string())))
-					.await {
-	Err(Error) => {
+					.await
+				{
+					Err(Error) => {
 						tracing::debug!(target: "Mist::WebSocket", "send error: {}", Error);
 
 						break;
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			},
 
 			Message::Binary(Bytes) => {

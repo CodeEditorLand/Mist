@@ -417,7 +417,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

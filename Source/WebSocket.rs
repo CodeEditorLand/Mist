@@ -84,9 +84,13 @@ pub mod Fallback;
 
 pub mod Handler;
 
+pub mod Pending;
+
 pub mod Registry;
 
 pub mod Secret;
+
+pub mod Timeout;
 
 /// Runs a WebSocket server on `127.0.0.1:<port>`. Loops forever
 /// accepting connections; spawns a task per connection.
@@ -373,30 +377,6 @@ async fn HandleConnection(
 	Ok(())
 }
 
-/// Maps request identifiers to their response senders.
-type PendingMap =
-	Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
-
-/// Maximum time a client waits for the reply to one [`Client::invoke`]
-/// before treating a still-connected peer as silent and timing out.
-const RequestTimeout:Duration = Duration::from_secs(30);
-
-/// Returns the effective per-request deadline.
-///
-/// Guards against a zero/invalid configured duration so a future edit
-/// cannot silently turn every invoke into an immediate-cancel loop; an
-/// unusable deadline degrades to a short fallback with a warning rather
-/// than panicking or reporting false success.
-fn RequestDeadline() -> Duration {
-	if RequestTimeout.is_zero() {
-		tracing::warn!(target:"Mist::WebSocket", "invalid zero request timeout; using 1 s fallback");
-
-		return Duration::from_secs(1);
-	}
-
-	RequestTimeout
-}
-
 /// Client-side WebSocket connection.
 ///
 /// Holds the write half of the WebSocket and a map of pending
@@ -409,7 +389,7 @@ pub struct Client {
 		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
 	>,
 
-	Pending:PendingMap,
+	Pending:Pending::Type,
 
 	NextIdentifier:AtomicU64,
 
@@ -475,7 +455,7 @@ impl Client {
 
 		let Sink = Arc::new(Mutex::new(Sink));
 
-		let Pending:PendingMap = Arc::new(Mutex::new(HashMap::new()));
+		let Pending:Pending::Type = Arc::new(Mutex::new(HashMap::new()));
 
 		let SelfReference = Arc::new(Self {
 			Sink,
@@ -555,7 +535,7 @@ impl Client {
 	/// are tracked by identifier. A reply resolves the request; a
 	/// disconnect drain yields `Err("connection closed")`. If the peer
 	/// stays connected but silent, the request times out after
-	/// [`RequestTimeout`] with a typed [`Error::Enum::Timeout`] message
+	/// [`Timeout::Const`] with a typed [`Error::Enum::Timeout`] message
 	/// instead of remaining pending forever.
 	///
 	/// # Parameters
@@ -622,7 +602,7 @@ impl Client {
 		//   - deadline              -> elapsed, pending removed, timer dropped.
 		// No timer outlives a settled request; the wire format is unchanged
 		// because the deadline is local to this future.
-		let Deadline = RequestDeadline();
+		let Deadline = Timeout::Fn();
 
 		match tokio::time::timeout(Deadline, Rx).await {
 			Ok(Ok(Result)) => Result,

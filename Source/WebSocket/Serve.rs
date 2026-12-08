@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Binds `127.0.0.1:<Port>` and spawns a task per accepted connection. Emits one
-//! `land:mist:server:start` telemetry event per bind.
+//! Binds `127.0.0.1:<Port>` and spawns a task per accepted connection. Emits
+//! one `land:mist:server:start` telemetry event per bind.
 //!
 //! ## What it refuses
 //!

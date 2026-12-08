@@ -31,7 +31,10 @@ use tokio::net::UdpSocket;
 /// `editor.land` catalog ever sees.
 const Const:usize = 65_535;
 
-pub async fn Fn(Catalog:hickory_server::zone_handler::Catalog, Port:u16) -> Result<()> {
+pub async fn Fn(
+	Catalog:hickory_server::zone_handler::Catalog,
+	Port:u16,
+) -> Result<()> {
 	let Address:SocketAddr =
 		SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), Port);
 

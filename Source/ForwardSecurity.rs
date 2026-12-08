@@ -32,8 +32,8 @@
 //! The policy has a single owner, and adding a resolvable or forwardable
 //! domain is a one-line change there:
 //!
-//! * `Server::Build::Fn` - the only zone upsert. A name with no matching
-//!   zone handler is refused.
+//! * `Server::Build::Fn` - the only zone upsert. A name with no matching zone
+//!   handler is refused.
 //! * `Server::Serve` - binds UDP and TCP to loopback only, so the boundary
 //!   cannot be reached from the network.
 //! * `Resolver::Loopback::Struct` - `*.editor.land` short-circuits to

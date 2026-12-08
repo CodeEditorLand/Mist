@@ -4,13 +4,13 @@
 //!
 //! Accepts the upgrade (with the authorizer when a secret is configured), then
 //! reads frames until the peer closes: each text frame is a JSON envelope whose
-//! method is dispatched through the registry, and a request with a non-null id is
-//! answered. Notifications are not answered.
+//! method is dispatched through the registry, and a request with a non-null id
+//! is answered. Notifications are not answered.
 //!
 //! ## What it refuses
 //!
-//! - A bad frame that kills the connection: a parse error is logged and the next
-//!   frame is read.
+//! - A bad frame that kills the connection: a parse error is logged and the
+//!   next frame is read.
 
 use std::sync::Arc;
 

@@ -128,7 +128,8 @@ fn test_land_dns_resolver_creation_stub() {
 fn test_non_editor_land_names_are_refused() {
 	let catalog = Server::Build::Fn().expect("Failed to build catalog");
 
-	for allowed in ["editor.land.", "www.editor.land.", "sidecar.editor.land."] {
+	for allowed in ["editor.land.", "www.editor.land.", "sidecar.editor.land."]
+	{
 		let name = LowerName::from(Name::from_ascii(allowed).unwrap());
 
 		assert!(
@@ -167,17 +168,20 @@ fn test_no_forward_allowlist_claim() {
 
 	assert!(
 		!source.contains("DefaultForwardAllowlist"),
-		"ForwardSecurity.rs must not expose a forward allowlist that nothing consumes"
+		"ForwardSecurity.rs must not expose a forward allowlist that nothing \
+		 consumes"
 	);
 
 	assert!(
 		!source.to_lowercase().contains("forward to upstream"),
-		"ForwardSecurity.rs must not claim upstream forwarding, which Mist does not implement"
+		"ForwardSecurity.rs must not claim upstream forwarding, which Mist \
+		 does not implement"
 	);
 
 	assert!(
 		source.contains("REFUSED"),
-		"ForwardSecurity.rs must document the refusal the catalog actually returns"
+		"ForwardSecurity.rs must document the refusal the catalog actually \
+		 returns"
 	);
 }
 
@@ -186,11 +190,9 @@ fn test_no_forward_allowlist_claim() {
 fn test_multiple_dns_servers() {
 	// Two catalogs can be built independently. The port is bound by the
 	// server, not by the catalog, so this no longer varies a port.
-	let catalog1 =
-		Server::Build::Fn().expect("Failed to build first catalog");
+	let catalog1 = Server::Build::Fn().expect("Failed to build first catalog");
 
-	let catalog2 =
-		Server::Build::Fn().expect("Failed to build second catalog");
+	let catalog2 = Server::Build::Fn().expect("Failed to build second catalog");
 
 	let _ = (catalog1, catalog2);
 
@@ -236,9 +238,8 @@ async fn test_editor_land_zone_serves_its_records() {
 
 	let name = LowerName::from(Name::from_ascii("www.editor.land.").unwrap());
 
-	let handlers = catalog
-		.find(&name)
-		.expect("www.editor.land. must have a zone handler");
+	let handlers =
+		catalog.find(&name).expect("www.editor.land. must have a zone handler");
 
 	let handler = handlers.first().expect("the zone must have a handler");
 
@@ -248,16 +249,22 @@ async fn test_editor_land_zone_serves_its_records() {
 
 	let records = match answer {
 		LookupControlFlow::Continue(Ok(records)) => records,
+
 		LookupControlFlow::Continue(Err(error)) => {
 			panic!("lookup for www.editor.land. failed: {error}")
-		}
+		},
+
 		LookupControlFlow::Break(Err(error)) => {
 			panic!("lookup for www.editor.land. failed: {error}")
-		}
+		},
+
 		LookupControlFlow::Break(Ok(_)) => {
 			panic!("unexpected Break with an answer")
-		}
-		LookupControlFlow::Skip => panic!("the editor.land zone skipped the query"),
+		},
+
+		LookupControlFlow::Skip => {
+			panic!("the editor.land zone skipped the query")
+		},
 	};
 
 	assert!(
@@ -265,11 +272,13 @@ async fn test_editor_land_zone_serves_its_records() {
 		"www.editor.land. A must be served by the zone, got an empty answer"
 	);
 
-	let addresses: Vec<_> = records
+	let addresses:Vec<_> = records
 		.iter()
-		.filter_map(|record| match record.data {
-			RData::A(ip) => Some(ip.octets()),
-			_ => None,
+		.filter_map(|record| {
+			match record.data {
+				RData::A(ip) => Some(ip.octets()),
+				_ => None,
+			}
 		})
 		.collect();
 
@@ -281,7 +290,8 @@ async fn test_editor_land_zone_serves_its_records() {
 	for octets in addresses {
 		assert_eq!(
 			octets[0], 127,
-			"www.editor.land. must resolve to a loopback address, got {}.{}.{}.{}",
+			"www.editor.land. must resolve to a loopback address, got \
+			 {}.{}.{}.{}",
 			octets[0], octets[1], octets[2], octets[3]
 		);
 	}
@@ -294,8 +304,11 @@ async fn test_editor_land_zone_serves_its_records() {
 /// origin (`example.test.`) and requires the supplied name to answer.
 #[tokio::test]
 async fn test_custom_authority_serves_supplied_records() {
-	use hickory_proto::rr::rdata::{A, SOA};
-	use hickory_proto::rr::{Record, RecordType};
+	use hickory_proto::rr::{
+		Record,
+		RecordType,
+		rdata::{A, SOA},
+	};
 	use hickory_server::zone_handler::{LookupControlFlow, LookupOptions};
 
 	let origin = Name::from_ascii("example.test.").unwrap();
@@ -332,23 +345,29 @@ async fn test_custom_authority_serves_supplied_records() {
 
 	let records = match answer {
 		LookupControlFlow::Continue(Ok(records)) => records,
+
 		LookupControlFlow::Continue(Err(error)) => {
 			panic!("lookup for host.example.test. failed: {error}")
-		}
+		},
+
 		LookupControlFlow::Break(Err(error)) => {
 			panic!("lookup for host.example.test. failed: {error}")
-		}
+		},
+
 		LookupControlFlow::Break(Ok(_)) => {
 			panic!("unexpected Break with an answer")
-		}
+		},
+
 		LookupControlFlow::Skip => panic!("the custom zone skipped the query"),
 	};
 
-	let addresses: Vec<_> = records
+	let addresses:Vec<_> = records
 		.iter()
-		.filter_map(|record| match record.data {
-			RData::A(ip) => Some(ip.octets()),
-			_ => None,
+		.filter_map(|record| {
+			match record.data {
+				RData::A(ip) => Some(ip.octets()),
+				_ => None,
+			}
 		})
 		.collect();
 

@@ -8,7 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An early return on the first differing byte, which would leak its position.
+//! - An early return on the first differing byte, which would leak its
+//!   position.
 
 /// Compares a presented credential against the expected hex secret
 /// in constant time.

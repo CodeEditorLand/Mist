@@ -15,8 +15,8 @@
 //! - A port: a catalog maps zone names to handlers, and the records it serves
 //!   are `127.0.0.1` addresses that carry no port. The port the server binds is
 //!   owned by `Server::Serve` and by `start` in the crate root. An earlier
-//!   signature accepted a port here and ignored it, so a caller could believe it
-//!   had configured the bind.
+//!   signature accepted a port here and ignored it, so a caller could believe
+//!   it had configured the bind.
 
 use std::sync::Arc;
 

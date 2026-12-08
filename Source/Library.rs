@@ -52,8 +52,8 @@
 //! - [`Server`]: DNS server builder and async/sync serving
 //! - [`Zone`]: Authoritative zone configuration for `editor.land`
 //! - [`Resolver`]: Stub and reqwest-compatible DNS resolvers
-//! - [`ForwardSecurity`]: What the forward boundary refuses, and where that
-//!   is enforced
+//! - [`ForwardSecurity`]: What the forward boundary refuses, and where that is
+//!   enforced
 //! - [`WebSocket`]: JSON-RPC over WebSocket transport layer
 //!
 //! ## Links
@@ -142,8 +142,8 @@ fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 		};
 
 		eprintln!(
-			"warn: [Mist] DNS start() receiver is gone; undelivered \
-			 startup report: {}",
+			"warn: [Mist] DNS start() receiver is gone; undelivered startup \
+			 report: {}",
 			Undelivered
 		);
 	}
@@ -222,10 +222,13 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 					Error
 				);
 
-				DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
-					"failed to build DNS runtime: {}",
-					Error
-				)));
+				DeliverStartupReport(
+					&Sender,
+					Err(anyhow::anyhow!(
+						"failed to build DNS runtime: {}",
+						Error
+					)),
+				);
 
 				return;
 			},
@@ -263,10 +266,13 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 									Error
 								);
 
-								DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
-									"failed to bind DNS UDP socket: {}",
-									Error
-								)));
+								DeliverStartupReport(
+									&Sender,
+									Err(anyhow::anyhow!(
+										"failed to bind DNS UDP socket: {}",
+										Error
+									)),
+								);
 
 								return;
 							},
@@ -283,10 +289,13 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						Error
 					);
 
-					DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
-						"failed to read bound DNS UDP port: {}",
-						Error
-					)));
+					DeliverStartupReport(
+						&Sender,
+						Err(anyhow::anyhow!(
+							"failed to read bound DNS UDP port: {}",
+							Error
+						)),
+					);
 
 					return;
 				},
@@ -301,9 +310,10 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						 refusing to advertise success"
 					);
 
-					DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
-						"DNS socket bound to port 0"
-					)));
+					DeliverStartupReport(
+						&Sender,
+						Err(anyhow::anyhow!("DNS socket bound to port 0")),
+					);
 
 					return;
 				},
@@ -325,11 +335,14 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 						Address, Error
 					);
 
-					DeliverStartupReport(&Sender, Err(anyhow::anyhow!(
-						"failed to bind DNS TCP listener on {}: {}",
-						Address,
-						Error
-					)));
+					DeliverStartupReport(
+						&Sender,
+						Err(anyhow::anyhow!(
+							"failed to bind DNS TCP listener on {}: {}",
+							Address,
+							Error
+						)),
+					);
 
 					return;
 				},

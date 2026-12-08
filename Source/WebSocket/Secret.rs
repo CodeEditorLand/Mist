@@ -4,8 +4,8 @@
 //!
 //! A cryptographically random 32-byte value that authenticates a WebSocket
 //! upgrade. It is exchanged out of band - an environment variable from Mountain
-//! to Cocoon, a Tauri invoke from Mountain to Sky - and presented on the upgrade
-//! as a header, a query parameter or a subprotocol entry.
+//! to Cocoon, a Tauri invoke from Mountain to Sky - and presented on the
+//! upgrade as a header, a query parameter or a subprotocol entry.
 //!
 //! ## What it refuses
 //!

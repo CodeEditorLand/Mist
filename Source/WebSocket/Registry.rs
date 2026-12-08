@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! Maps a method name to its handler, plus the optional fallback. Lookups are
-//! read-dominated - one per inbound frame - so the maps sit behind `RwLock`, not
-//! `Mutex`: concurrent connections never serialise on dispatch.
+//! read-dominated - one per inbound frame - so the maps sit behind `RwLock`,
+//! not `Mutex`: concurrent connections never serialise on dispatch.
 //!
 //! ## What it refuses
 //!

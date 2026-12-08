@@ -7,8 +7,8 @@
 //!
 //! hickory-server 0.26 exposes two ways to load a handler:
 //! `InMemoryZoneHandler::new`, which takes records already grouped into a
-//! `BTreeMap<RrKey, RecordSet>`, and `upsert_mut`, which takes one `Record` at a
-//! time. `new` calls `upsert_mut` internally, so this uses `upsert_mut` on an
+//! `BTreeMap<RrKey, RecordSet>`, and `upsert_mut`, which takes one `Record` at
+//! a time. `new` calls `upsert_mut` internally, so this uses `upsert_mut` on an
 //! `empty` handler: the zone functions produce a flat `Vec<Record>`, and
 //! grouping it into rrsets by hand would duplicate `new`'s logic for no gain.
 //!
@@ -17,7 +17,7 @@
 //! - A zone with no SOA: `new` refuses one, so the serial is read from the SOA
 //!   record and its absence is an error rather than a silently empty zone.
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use hickory_proto::rr::{Name, RData, Record};
 use hickory_server::{
 	net::runtime::TokioRuntimeProvider,
@@ -32,10 +32,12 @@ pub(crate) fn Fn(
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
 	let SOASerial = Records
 		.iter()
-		.find_map(|Record| match &Record.data {
-			RData::SOA(SOA) => Some(SOA.serial),
+		.find_map(|Record| {
+			match &Record.data {
+				RData::SOA(SOA) => Some(SOA.serial),
 
-			_ => None,
+				_ => None,
+			}
 		})
 		.ok_or_else(|| anyhow!("zone {Origin} must carry an SOA record"))?;
 

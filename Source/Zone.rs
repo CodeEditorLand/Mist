@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A second zone: `Server::Build::Fn` upserts exactly this handler, so a
-//!   name outside the zone is refused rather than forwarded.
+//! - A second zone: `Server::Build::Fn` upserts exactly this handler, so a name
+//!   outside the zone is refused rather than forwarded.
 
 pub mod Authority;
 
@@ -21,6 +21,7 @@ pub mod Record;
 
 #[cfg(test)]
 mod Test {
+
 	use hickory_proto::rr::RData;
 
 	use super::Record;

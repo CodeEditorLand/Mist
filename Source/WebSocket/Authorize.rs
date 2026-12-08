@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! Accepts an upgrade when the hex secret arrives as an `X-Land-Secret` header, a
-//! `?secret=<hex>` query parameter, or a `Sec-WebSocket-Protocol` entry - the
+//! Accepts an upgrade when the hex secret arrives as an `X-Land-Secret` header,
+//! a `?secret=<hex>` query parameter, or a `Sec-WebSocket-Protocol` entry - the
 //! three forms native and browser clients can each produce. A matched
 //! subprotocol is echoed back, as RFC 6455 requires for the browser to keep the
 //! connection.

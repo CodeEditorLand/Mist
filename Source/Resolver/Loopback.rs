@@ -3,8 +3,8 @@
 //! ## What this is
 //!
 //! A `reqwest` DNS resolver that answers every `*.editor.land` name with
-//! `127.0.0.1` and yields nothing for any other name, so `reqwest` falls through
-//! to the system resolver.
+//! `127.0.0.1` and yields nothing for any other name, so `reqwest` falls
+//! through to the system resolver.
 //!
 //! ## What it refuses
 //!
@@ -40,8 +40,10 @@ impl reqwest::dns::Resolve for Struct {
 						as Box<dyn Iterator<Item = SocketAddr> + Send>)
 				},
 
-				false => Ok(Box::new(std::iter::empty())
-					as Box<dyn Iterator<Item = SocketAddr> + Send>),
+				false => {
+					Ok(Box::new(std::iter::empty())
+						as Box<dyn Iterator<Item = SocketAddr> + Send>)
+				},
 			}
 		})
 	}

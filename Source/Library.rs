@@ -335,7 +335,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 				},
 			};
 
-			let Catalog = match Server::BuildCatalog() {
+			let Catalog = match Server::Build::Fn() {
 				Ok(Built) => Built,
 
 				Err(Error) => {
@@ -445,7 +445,7 @@ mod tests {
 
 	#[test]
 	fn test_build_catalog_api() {
-		let catalog = Server::BuildCatalog();
+		let catalog = Server::Build::Fn();
 
 		assert!(catalog.is_ok(), "Should be able to build catalog");
 	}

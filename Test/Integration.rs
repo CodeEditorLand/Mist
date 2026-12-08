@@ -32,7 +32,7 @@ async fn test_dns_server_startup() {
 /// Test DNS catalog building
 #[test]
 fn test_dns_catalog_building() {
-	let catalog = Server::BuildCatalog();
+	let catalog = Server::Build::Fn();
 
 	assert!(catalog.is_ok(), "Should be able to build catalog");
 
@@ -49,7 +49,7 @@ fn test_dns_catalog_building() {
 #[test]
 fn test_dns_server_loopback_binding_stub() {
 	// Verify we can build a catalog
-	let catalog = Server::BuildCatalog().expect("Failed to build catalog");
+	let catalog = Server::Build::Fn().expect("Failed to build catalog");
 
 	let _ = catalog;
 
@@ -126,7 +126,7 @@ fn test_land_dns_resolver_creation_stub() {
 /// `noteditor.land.` merely ends with the zone name.
 #[test]
 fn test_non_editor_land_names_are_refused() {
-	let catalog = Server::BuildCatalog().expect("Failed to build catalog");
+	let catalog = Server::Build::Fn().expect("Failed to build catalog");
 
 	for allowed in ["editor.land.", "www.editor.land.", "sidecar.editor.land."] {
 		let name = LowerName::from(Name::from_ascii(allowed).unwrap());
@@ -187,10 +187,10 @@ fn test_multiple_dns_servers() {
 	// Two catalogs can be built independently. The port is bound by the
 	// server, not by the catalog, so this no longer varies a port.
 	let catalog1 =
-		Server::BuildCatalog().expect("Failed to build first catalog");
+		Server::Build::Fn().expect("Failed to build first catalog");
 
 	let catalog2 =
-		Server::BuildCatalog().expect("Failed to build second catalog");
+		Server::Build::Fn().expect("Failed to build second catalog");
 
 	let _ = (catalog1, catalog2);
 
@@ -232,7 +232,7 @@ async fn test_editor_land_zone_serves_its_records() {
 	use hickory_proto::rr::RecordType;
 	use hickory_server::zone_handler::{LookupControlFlow, LookupOptions};
 
-	let catalog = Server::BuildCatalog().expect("Failed to build catalog");
+	let catalog = Server::Build::Fn().expect("Failed to build catalog");
 
 	let name = LowerName::from(Name::from_ascii("www.editor.land.").unwrap());
 

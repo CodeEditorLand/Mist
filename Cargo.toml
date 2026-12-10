@@ -1,7 +1,6 @@
 [package]
 name = "Mist"
 version = "0.1.0"
-authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
 edition = "2024"
 license-file = "LICENSE"
 publish = false

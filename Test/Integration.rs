@@ -21,8 +21,6 @@ async fn test_dns_server_startup() {
 	// Verify port is in valid range
 	assert!(port >= 1024, "Port should be >= 1024");
 
-	assert!(port <= 65535, "Port should be <= 65535");
-
 	// Give server time to start
 	tokio::time::sleep(Duration::from_millis(100)).await;
 

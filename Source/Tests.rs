@@ -31,8 +31,6 @@ fn test_dns_port_lifecycle() {
 
 	assert!(port >= 1024, "Port should be >= 1024");
 
-	assert!(port <= 65535, "Port should be <= 65535");
-
 	assert_eq!(dns_port(), port, "DNS_PORT should match returned port");
 
 	// The global is set exactly once; a second start must be rejected.

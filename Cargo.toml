@@ -13,7 +13,6 @@ path = "Source/Library.rs"
 [dependencies]
 hickory-server = { workspace = true, features = ["dnssec-ring"] }
 hickory-proto = { workspace = true, features = ["dnssec-ring"] }
-hickory-client = { workspace = true }
 ring = { workspace = true }
 tokio = { workspace = true }
 tokio-tungstenite = { workspace = true }
@@ -25,7 +24,6 @@ rand = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true }
 once_cell = { workspace = true }
-portpicker = { workspace = true }
 async-trait = { workspace = true }
 reqwest = { workspace = true }
 Common = { workspace = true }

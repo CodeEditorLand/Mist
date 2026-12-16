@@ -16,7 +16,6 @@
 //!   future, so the wire format is unchanged.
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		atomic::{AtomicBool, AtomicU64, Ordering},

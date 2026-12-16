@@ -24,6 +24,7 @@ use std::{
 };
 
 use anyhow::Result;
+use FactoryMacro::T;
 use futures_util::{SinkExt, StreamExt, stream::SplitSink};
 use serde_json::Value;
 use tokio::{
@@ -146,9 +147,7 @@ impl Struct {
 					Message::Text(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
 							Ok(Envelope) => {
-								let Identifier = (Envelope)
-									.get("id")
-									.and_then(::serde_json::Value::as_u64);
+								let Identifier = T!(Envelope |> Key("id") |> Numbered);
 
 								match Identifier {
 									Some(Identifier) => {
@@ -169,12 +168,7 @@ impl Struct {
 													},
 
 													None => {
-														Ok(Envelope
-															.get("result")
-															.cloned()
-															.unwrap_or(
-																Value::Null,
-															))
+														Ok(T!(Valued(Envelope, "result")))
 													},
 												};
 
@@ -364,12 +358,12 @@ impl Struct {
 
 		let Text = Envelope.to_string();
 
-		self.Sink
+		T!(self.Sink
 			.lock()
 			.await
 			.send(Message::Text(Utf8Bytes::from(Text)))
 			.await
-			.map_err(|Error| Error.to_string())
+			|> Text)
 	}
 
 	/// Returns `true` if the WebSocket connection has been closed.

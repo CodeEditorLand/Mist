@@ -15,6 +15,7 @@
 use std::sync::Arc;
 
 use anyhow::Result;
+use FactoryMacro::T;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::Value;
 use tokio::net::TcpStream;
@@ -78,20 +79,11 @@ pub(crate) async fn Fn(
 					},
 				};
 
-				let Method = Envelope
-					.get("method")
-					.and_then(|V| V.as_str())
-					.unwrap_or("");
+				let Method = T!(Texted(Envelope, "method", ""));
 
-				let Identifier = (Envelope)
-					.get("id")
-					.cloned()
-					.unwrap_or(::serde_json::Value::Null);
+				let Identifier = T!(Valued(Envelope, "id"));
 
-				let Params = Envelope
-					.get("params")
-					.cloned()
-					.unwrap_or(Value::Array(vec![]));
+				let Params = T!(Envelope |> Key("params") |> Clone |> Or(Value::Array(vec![])));
 
 				if Method.is_empty() {
 					continue;

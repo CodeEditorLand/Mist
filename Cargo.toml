@@ -10,6 +10,8 @@ name = "Mist"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
+
 hickory-server = { workspace = true, features = ["dnssec-ring"] }
 hickory-proto = { workspace = true, features = ["dnssec-ring"] }
 ring = { workspace = true }

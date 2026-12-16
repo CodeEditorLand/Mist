@@ -147,7 +147,8 @@ impl Struct {
 					Message::Text(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
 							Ok(Envelope) => {
-								let Identifier = T!(Envelope |> Key("id") |> Numbered);
+								let Identifier =
+									T!(Envelope |> Key("id") |> Numbered);
 
 								match Identifier {
 									Some(Identifier) => {
@@ -168,7 +169,9 @@ impl Struct {
 													},
 
 													None => {
-														Ok(T!(Valued(Envelope, "result")))
+														Ok(T!(Valued(
+															Envelope, "result"
+														)))
 													},
 												};
 

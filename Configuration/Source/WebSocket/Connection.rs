@@ -18,7 +18,6 @@ use anyhow::Result;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::Value;
 
-use Factory::T;
 
 use tokio::net::TcpStream;
 use tokio_tungstenite::{
@@ -86,7 +85,7 @@ pub(crate) async fn Fn(
 					.and_then(|V| V.as_str())
 					.unwrap_or("");
 
-				let Identifier = T!(Valued(Envelope, "id"));
+				let Identifier = (Envelope).get("id").cloned().unwrap_or(::serde_json::Value::Null);
 
 				let Params = Envelope
 					.get("params")

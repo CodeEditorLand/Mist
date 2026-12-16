@@ -26,17 +26,17 @@ impl reqwest::dns::Resolve for Struct {
 		let NameString = Name.as_str().to_string();
 
 		Box::pin(async move {
-			let IsLand = NameString.ends_with(".editor.land")
-				|| NameString == "editor.land";
-
-			match IsLand {
+			match NameString.ends_with(".editor.land")
+				|| NameString == "editor.land"
+			{
 				true => {
-					let Addresses = vec![SocketAddr::new(
-						IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
-						0,
-					)];
-
-					Ok(Box::new(Addresses.into_iter())
+					Ok(Box::new(
+						vec![SocketAddr::new(
+							IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
+							0,
+						)]
+						.into_iter(),
+					)
 						as Box<dyn Iterator<Item = SocketAddr> + Send>)
 				},
 

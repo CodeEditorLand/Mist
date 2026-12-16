@@ -25,9 +25,8 @@ fn test_dns_port_lifecycle() {
 	assert_eq!(dns_port(), 0, "DNS_PORT must start unset");
 
 	// Use a non-standard port for testing.
-	let preferred_port = 15353;
 
-	let port = start(preferred_port).expect("Failed to start DNS server");
+	let port = start(15353).expect("Failed to start DNS server");
 
 	assert!(port >= 1024, "Port should be >= 1024");
 
@@ -39,9 +38,7 @@ fn test_dns_port_lifecycle() {
 
 #[test]
 fn test_build_catalog_api() {
-	let catalog = Server::Build::Fn();
-
-	assert!(catalog.is_ok(), "Should be able to build catalog");
+	assert!(Server::Build::Fn().is_ok(), "Should be able to build catalog");
 }
 
 // A vanished `start()` caller must not turn the report into a panic or a
@@ -61,7 +58,5 @@ fn test_deliver_startup_report_without_receiver() {
 
 #[test]
 fn test_build_zone_api() {
-	let zone = Zone::Record::Fn();
-
-	assert!(zone.is_ok(), "Should be able to build zone");
+	assert!(Zone::Record::Fn().is_ok(), "Should be able to build zone");
 }

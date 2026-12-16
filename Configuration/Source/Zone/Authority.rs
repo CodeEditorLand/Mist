@@ -19,9 +19,5 @@ use hickory_server::{
 use super::{Handler, Record};
 
 pub fn Fn() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
-	let Origin = Name::from_ascii("editor.land.").unwrap();
-
-	let Records = Record::Fn()?;
-
-	Handler::Fn(Origin, Records)
+	Handler::Fn(Name::from_ascii("editor.land.").unwrap(), Record::Fn()?)
 }

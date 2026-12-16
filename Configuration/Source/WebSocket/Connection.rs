@@ -37,7 +37,7 @@ pub(crate) async fn Fn(
 
 	Registry:Arc<Registry::Struct>,
 ) -> Result<()> {
-	let WebSocketStream = match Secret {
+	let (mut Sink, mut Source) = match Secret {
 		Some(Secret) => {
 			let ExpectedHex = Secret.as_hex();
 
@@ -51,12 +51,11 @@ pub(crate) async fn Fn(
 		},
 
 		None => accept_async(Stream).await?,
-	};
-
-	let (mut Sink, mut Source) = WebSocketStream.split();
+	}
+	.split();
 
 	while let Some(MessageResult) = Source.next().await {
-		let Message = match MessageResult {
+		match match MessageResult {
 			Ok(M) => M,
 
 			Err(Error) => {
@@ -64,9 +63,7 @@ pub(crate) async fn Fn(
 
 				break;
 			},
-		};
-
-		match Message {
+		} {
 			Message::Text(Text) => {
 				let Envelope:Value = match serde_json::from_str(&Text) {
 					Ok(V) => V,
@@ -88,9 +85,7 @@ pub(crate) async fn Fn(
 					continue;
 				}
 
-				let Handler = Registry.Lookup(Method).await;
-
-				let Response = match Handler {
+				let Response = match Registry.Lookup(Method).await {
 					Some(H) => {
 						match H(Params).await {
 							Ok(Value) => {

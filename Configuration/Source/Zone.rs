@@ -28,9 +28,7 @@ mod Test {
 
 	#[test]
 	fn TestZoneCreation() {
-		let Zone = Record::Fn().expect("Failed to create zone");
-
-		assert!(!Zone.is_empty());
+		assert!(!Record::Fn().expect("Failed to create zone").is_empty());
 	}
 
 	#[test]

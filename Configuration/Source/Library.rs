@@ -142,16 +142,14 @@ pub fn dns_port() -> u16 { *DNS_PORT.get().unwrap_or(&0) }
 fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 	match Sender.send(Report) {
 		Err(SendError) => {
-			let Undelivered = match SendError.0 {
-				Ok(Port) => format!("bound port {Port}"),
-
-				Err(Error) => Error.to_string(),
-			};
-
 			eprintln!(
 				"warn: [Mist] DNS start() receiver is gone; undelivered \
 				 startup report: {}",
-				Undelivered
+				match SendError.0 {
+					Ok(Port) => format!("bound port {Port}"),
+
+					Err(Error) => Error.to_string(),
+				}
 			);
 		},
 
@@ -358,7 +356,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 				},
 			};
 
-			let Catalog = match Server::Build::Fn() {
+			let mut Service = Hickory::new(match Server::Build::Fn() {
 				Ok(Built) => Built,
 
 				Err(Error) => {
@@ -371,9 +369,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 
 					return;
 				},
-			};
-
-			let mut Service = Hickory::new(Catalog);
+			});
 
 			Service.register_socket(UDPSocket);
 

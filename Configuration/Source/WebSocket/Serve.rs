@@ -51,11 +51,13 @@ pub async fn Fn(
 	// Telemetry: one `land:mist:server:start` per Mist server bind.
 	// Tier inherited from the parent process (Mountain or Air, both
 	// link Mist). No-op in release / when `Capture=false`.
-	let PortStr = format!("{}", Port);
 
 	CommonLibrary::Telemetry::Capture::Event::Fn(
 		"land:mist:server:start",
-		Some(vec![("address", Address.as_str()), ("port", PortStr.as_str())]),
+		Some(vec![
+			("address", Address.as_str()),
+			("port", format!("{}", Port).as_str()),
+		]),
 	);
 
 	loop {

@@ -73,6 +73,9 @@ use once_cell::sync::OnceCell;
 use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
 
 // Public module exports (PascalCase per project convention)
+#[macro_use]
+extern crate FactoryMacro;
+
 pub mod Server;
 
 pub mod Zone;

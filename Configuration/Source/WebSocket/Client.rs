@@ -26,8 +26,6 @@ use std::{
 use anyhow::Result;
 use futures_util::{SinkExt, StreamExt, stream::SplitSink};
 use serde_json::Value;
-
-
 use tokio::{
 	net::TcpStream,
 	sync::{Mutex, oneshot},
@@ -148,8 +146,9 @@ impl Struct {
 					Message::Text(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
 							Ok(Envelope) => {
-								let Identifier =
-									(Envelope).get("id").and_then(::serde_json::Value::as_u64);
+								let Identifier = (Envelope)
+									.get("id")
+									.and_then(::serde_json::Value::as_u64);
 
 								match Identifier {
 									Some(Identifier) => {

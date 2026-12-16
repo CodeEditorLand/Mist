@@ -162,7 +162,7 @@ fn test_non_editor_land_names_are_refused() {
 /// the real forwarder rather than deleting the guard.
 #[test]
 fn test_no_forward_allowlist_claim() {
-	let source = include_str!("../Source/ForwardSecurity.rs");
+	let source = include_str!("../Configuration/Source/ForwardSecurity.rs");
 
 	assert!(
 		!source.contains("DefaultForwardAllowlist"),

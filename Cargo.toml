@@ -7,7 +7,7 @@ publish = false
 
 [lib]
 name = "Mist"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [dependencies]
 hickory-server = { workspace = true, features = ["dnssec-ring"] }

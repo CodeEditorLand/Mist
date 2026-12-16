@@ -13,7 +13,7 @@ name = "Mist"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 hickory-server = { workspace = true, features = ["dnssec-ring"] }
 hickory-proto = { workspace = true, features = ["dnssec-ring"] }
@@ -31,6 +31,7 @@ once_cell = { workspace = true }
 async-trait = { workspace = true }
 reqwest = { workspace = true }
 Common = { workspace = true }
+bbtree = { workspace = true }
 
 [dev-dependencies]
 tokio-test = { workspace = true }

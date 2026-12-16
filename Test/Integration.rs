@@ -88,9 +88,7 @@ fn test_authority_creation() {
 /// awaiting a real DNS client.
 #[test]
 fn test_resolver_creation_stub() {
-	let port = 15400;
-
-	let resolver = Resolver::Land::Fn(port);
+	let resolver = Resolver::Land::Fn(15400);
 
 	// Just verify creation works - the resolver is a stub
 	let _ = resolver;
@@ -104,9 +102,7 @@ fn test_resolver_creation_stub() {
 /// this test only checks that construction does not panic.
 #[test]
 fn test_land_dns_resolver_creation_stub() {
-	let port = 15401;
-
-	let resolver = Resolver::Loopback::Struct::New(port);
+	let resolver = Resolver::Loopback::Struct::New(15401);
 
 	// Just verify creation works - the resolver is a stub
 	let _ = resolver;

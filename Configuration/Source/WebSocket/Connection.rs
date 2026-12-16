@@ -17,6 +17,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::Value;
+
+use Factory::T;
+
 use tokio::net::TcpStream;
 use tokio_tungstenite::{
 	accept_async,
@@ -83,8 +86,7 @@ pub(crate) async fn Fn(
 					.and_then(|V| V.as_str())
 					.unwrap_or("");
 
-				let Identifier =
-					Envelope.get("id").cloned().unwrap_or(Value::Null);
+				let Identifier = T!(Valued(Envelope, "id"));
 
 				let Params = Envelope
 					.get("params")

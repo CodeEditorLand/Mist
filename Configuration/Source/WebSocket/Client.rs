@@ -122,7 +122,7 @@ impl Struct {
 
 		let Sink = Arc::new(Mutex::new(Sink));
 
-		let Pending:Pending::Type = Arc::new(Mutex::new(HashMap::new()));
+		let Pending:Pending::Type = Arc::new(bbtree::BBTreeMap::new());
 
 		let SelfReference = Arc::new(Self {
 			Sink,
@@ -153,8 +153,6 @@ impl Struct {
 									Some(Identifier) => {
 										let Sender = SelfForReader
 											.Pending
-											.lock()
-											.await
 											.remove(&Identifier);
 
 										match Sender {
@@ -199,9 +197,22 @@ impl Struct {
 			SelfForReader.Closed.store(true, Ordering::Relaxed);
 
 			// Drain any remaining pending senders with disconnect errors.
-			let mut Pending = SelfForReader.Pending.lock().await;
+			let mut Keys:Vec<u64> = Vec::new();
 
-			for (Identifier, Sender) in Pending.drain() {
+			let _ = SelfForReader.Pending.scan::<u64, ()>(
+				..,
+				|Identifier, _| {
+					Keys.push(*Identifier);
+
+					std::ops::ControlFlow::Continue(())
+				},
+			);
+
+			for Identifier in Keys {
+				let Some(Sender) = SelfForReader.Pending.remove(&Identifier) else {
+					continue;
+				};
+
 				if Sender.send(Err("connection closed".into())).is_err() {
 					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);
 				}
@@ -245,7 +256,7 @@ impl Struct {
 
 		let (Tx, Rx) = oneshot::channel();
 
-		self.Pending.lock().await.insert(Identifier, Tx);
+		let _ = self.Pending.insert(Identifier, Tx);
 
 		let Envelope = serde_json::json!({ "id": Identifier, "method": Method, "params": Params });
 
@@ -263,7 +274,7 @@ impl Struct {
 				// Defensive: drop the sender inserted above so the reader's
 				// reply path or the disconnect drain cannot settle this request
 				// a second time after the send failure.
-				let Removed = self.Pending.lock().await.remove(&Identifier);
+				let Removed = self.Pending.remove(&Identifier);
 
 				if Removed.is_none() {
 					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed but pending entry was already removed", Method, Identifier);
@@ -297,7 +308,7 @@ impl Struct {
 				// The response sender was dropped without a value. Remove any
 				// lingering entry under the reader's lock and warn; never
 				// report a cancelled channel as a successful reply.
-				let Removed = self.Pending.lock().await.remove(&Identifier);
+				let Removed = self.Pending.remove(&Identifier);
 
 				if Removed.is_none() {
 					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) cancelled but pending entry was already removed", Method, Identifier);
@@ -314,7 +325,7 @@ impl Struct {
 				// reply or the drain cannot double-settle; dropping the sender
 				// closes the channel, so a late send fails and is warned about
 				// by the reader instead of yielding a false success.
-				let Removed = self.Pending.lock().await.remove(&Identifier);
+				let Removed = self.Pending.remove(&Identifier);
 
 				if Removed.is_none() {
 					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) timed out but pending entry was already removed (settled concurrently)", Method, Identifier);

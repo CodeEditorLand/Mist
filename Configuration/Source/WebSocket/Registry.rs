@@ -3,23 +3,24 @@
 //! ## What this is
 //!
 //! Maps a method name to its handler, plus the optional fallback. Lookups are
-//! read-dominated - one per inbound frame - so the maps sit behind `RwLock`,
-//! not `Mutex`: concurrent connections never serialise on dispatch.
+//! read-dominated - one per inbound frame - so the handler table is a
+//! concurrent `BBTreeMap`: concurrent connections never serialise on dispatch.
 //!
 //! ## What it refuses
 //!
 //! - A duplicate method: registering a name twice replaces the earlier handler,
 //!   so the table holds one handler per name by construction.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
 use super::{Fallback, Handler};
 
 #[derive(Default)]
 pub struct Struct {
-	Handlers:RwLock<HashMap<String, Handler::Type>>,
+	Handlers:BBTreeMap<String, Handler::Type>,
 
 	DefaultHandler:RwLock<Option<Fallback::Type>>,
 }
@@ -30,7 +31,7 @@ impl Struct {
 
 	/// Registers a handler for one method name, replacing any earlier one.
 	pub async fn Register(&self, Method:String, Handler:Handler::Type) {
-		self.Handlers.write().await.insert(Method, Handler);
+		let _ = self.Handlers.insert(Method, Handler);
 	}
 
 	/// Registers the fallback invoked for a method with no registration.
@@ -40,7 +41,7 @@ impl Struct {
 
 	/// The handler for `Method`, if one is registered.
 	pub async fn Lookup(&self, Method:&str) -> Option<Handler::Type> {
-		self.Handlers.read().await.get(Method).cloned()
+		self.Handlers.get_cloned(Method)
 	}
 
 	/// The fallback, if one is registered.

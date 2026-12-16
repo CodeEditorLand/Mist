@@ -12,10 +12,11 @@
 //!   uses, and a removal that finds nothing is warned about rather than
 //!   ignored.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 use serde_json::Value;
-use tokio::sync::{Mutex, oneshot};
+use tokio::sync::oneshot;
 
 pub type Type =
-	Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
+	Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;

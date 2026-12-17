@@ -10,57 +10,22 @@
 	clippy::unnecessary_lazy_evaluations,
 	clippy::single_match
 )]
-//! # Mist: Private DNS for Local-First Networking
+//! # Mist::Library: private DNS for local-first networking
 //!
-//! Mist gives Land its own private DNS so editor components can find each
-//! other on `*.editor.land` without touching the public internet. All
-//! queries resolve to `127.0.0.1`. No external DNS leaks, no configuration
-//! needed.
+//! ## What this is
 //!
-//! ## Features
+//! Mist gives Land its own private DNS so editor components find each other on
+//! `*.editor.land` without touching the public internet: an authoritative zone
+//! resolving to `127.0.0.1`, dynamic port allocation (portpicker), async and
+//! blocking servers, JSON-RPC over WebSocket for Sky↔Cocoon IPC, and a forward
+//! boundary that serves only `*.editor.land`; declares `Server`, `Zone`,
+//! `Resolver`, `ForwardSecurity`, `WebSocket` and `ForwardSecurity`'s policy.
 //!
-//! - **Private DNS Zone**: Authoritative zone for `*.editor.land` domains
-//! - **Local Resolution**: All editor.land queries resolve to `127.0.0.1`.
-//! - **Dynamic Port Allocation**: Automatically finds available ports using
-//!   portpicker
-//! - **Async/Sync Support**: Both async and blocking server implementations
-//! - **WebSocket Transport**: Local-first JSON-RPC over WebSocket for direct
-//!   Sky↔Cocoon IPC
-//! - **Forward Boundary**: Only `*.editor.land` is served; every other name is
-//!   `REFUSED`, because Mist forwards nothing
+//! ## What it refuses
 //!
-//! ## Example
-//!
-//! ```rust,no_run
-//! use Mist::start;
-//!
-//! #[tokio::main]
-//! async fn main() -> anyhow::Result<()> {
-//! 	// Start the DNS server (tries port 5353 first, then finds an available one)
-//! 	let port = start(5353)?;
-//!
-//! 	println!("DNS server running on port {}", port);
-//!
-//! 	// The server runs in the background
-//! 	// Use DNS_PORT to get the port number elsewhere
-//!
-//! 	Ok(())
-//! }
-//! ```
-//!
-//! ## Modules
-//!
-//! - [`Server`]: DNS server builder and async/sync serving
-//! - [`Zone`]: Authoritative zone configuration for `editor.land`
-//! - [`Resolver`]: Stub and reqwest-compatible DNS resolvers
-//! - [`ForwardSecurity`]: What the forward boundary refuses, and where that is
-//!   enforced
-//! - [`WebSocket`]: JSON-RPC over WebSocket transport layer
-//!
-//! ## Links
-//!
-//! - [Repository](https://github.com/CodeEditorLand/Mist)
-//! - [Architecture](Documentation/GitHub/Architecture.md)
+//! - Any name outside `*.editor.land`: `REFUSED` — Mist forwards nothing.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr},

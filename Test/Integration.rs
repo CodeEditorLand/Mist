@@ -1,3 +1,15 @@
+//! # Mist::Test::Integration: DNS server integration tests
+//!
+//! ## What this is
+//!
+//! Verifies DNS server startup, resolution, the authoritative `editor.land.`
+//! zone, the forward boundary (`REFUSED` outside the zone) and DNSSEC
+//! functionality against a live server on a random port.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,11 +20,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! Integration tests for the DNS server
-//!
-//! These tests verify DNS server startup, resolution, forward authority,
-//! and DNSSEC functionality.
 
 use std::time::Duration;
 

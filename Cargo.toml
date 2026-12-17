@@ -15,6 +15,9 @@ path = "Configuration/Source/Library.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 hickory-server = { workspace = true, features = ["dnssec-ring"] }
 hickory-proto = { workspace = true, features = ["dnssec-ring"] }
 ring = { workspace = true }
@@ -42,3 +45,7 @@ rand = { workspace = true }
 [[test]]
 name = "Integration"
 path = "Test/Integration.rs"
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"

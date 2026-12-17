@@ -76,6 +76,8 @@ use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
 #[macro_use]
 pub mod Template;
 
+pub mod Assembly;
+
 pub mod Server;
 
 pub mod Zone;

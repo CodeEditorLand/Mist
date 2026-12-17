@@ -1,15 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::tabs_in_doc_comments,
-	clippy::unnecessary_lazy_evaluations,
-	clippy::single_match
-)]
 //! # Mist::Library: private DNS for local-first networking
 //!
 //! ## What this is
@@ -26,6 +14,19 @@
 //! - Any name outside `*.editor.land`: `REFUSED` — Mist forwards nothing.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations,
+	clippy::single_match
+)]
 
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr},

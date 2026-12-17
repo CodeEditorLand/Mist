@@ -70,7 +70,7 @@ mod Test;
 /// use Mist::dns_port;
 /// let port = dns_port();
 /// ```
-pub static DNS_PORT:OnceCell<u16> = OnceCell::new();
+pub static DNSPort:OnceCell<u16> = OnceCell::new();
 
 /// Returns the DNS port number.
 ///
@@ -92,7 +92,7 @@ pub static DNS_PORT:OnceCell<u16> = OnceCell::new();
 /// 	println!("DNS server has not been started");
 /// }
 /// ```
-pub fn dns_port() -> u16 { *DNS_PORT.get().unwrap_or(&0) }
+pub fn dns_port() -> u16 { *DNSPort.get().unwrap_or(&0) }
 
 /// Delivers a startup report to the caller blocked in [`start`].
 ///
@@ -135,7 +135,7 @@ fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 /// 2. Builds the DNS catalog with the `editor.land` zone
 /// 3. Spawns the DNS server as a background task and waits for it to report the
 ///    port it actually bound
-/// 4. Sets the `DNS_PORT` global variable to that real port
+/// 4. Sets the `DNSPort` global variable to that real port
 /// 5. Returns the real bound port
 ///
 /// The DNS server runs in the background and can be stopped by dropping
@@ -169,7 +169,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 	// A second bind would leave two servers fighting over the one global
 	// port. Refuse early so the caller can fall back instead of getting a
 	// port that no server actually owns.
-	match DNS_PORT.get() {
+	match DNSPort.get() {
 		Some(_) => {
 			eprintln!(
 				"warn: [Mist] DNS server already started; refusing a second \
@@ -376,7 +376,7 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 	// success on an unbound server, and never let the panic reach the caller.
 	match Receiver.recv() {
 		Ok(Ok(BoundPort)) => {
-			match DNS_PORT.set(BoundPort) {
+			match DNSPort.set(BoundPort) {
 				Ok(_) => Ok(BoundPort),
 
 				Err(_) => Err(anyhow::anyhow!("DNS port has already been set")),

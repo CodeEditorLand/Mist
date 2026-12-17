@@ -7,7 +7,8 @@
 	unused_variables,
 	unused_assignments,
 	clippy::tabs_in_doc_comments,
-	clippy::unnecessary_lazy_evaluations
+	clippy::unnecessary_lazy_evaluations,
+	clippy::single_match
 )]
 //! # Mist: Private DNS for Local-First Networking
 //!

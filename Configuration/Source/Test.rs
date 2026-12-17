@@ -1,4 +1,4 @@
-//! # Mist::Tests: the DNS startup tests
+//! # Mist::Test: the DNS startup tests
 //!
 //! ## What this is
 //!

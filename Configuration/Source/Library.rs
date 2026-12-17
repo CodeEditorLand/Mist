@@ -90,7 +90,7 @@ pub mod ForwardSecurity;
 pub mod WebSocket;
 
 #[cfg(test)]
-mod Tests;
+mod Test;
 
 /// Global DNS port number.
 ///

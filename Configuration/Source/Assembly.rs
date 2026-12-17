@@ -17,12 +17,18 @@
 
 Backplane::Element_Assembly! {
 	Name: "Mist",
+
 	Materials: [
 		("Zone", Exchange, "Route", "name", "address"),
+
 		("Resolver", Exchange, "Deliver", "query", "answer"),
+
 		("WebSocket", Exchange, "Stream", "message", "stream"),
+
 		("ForwardSecurity", Custody, "Isolate", "name", "verdict")
 	],
+
 	Requires: ["clock", "socket"],
+
 	Provides: ["dns"],
 }

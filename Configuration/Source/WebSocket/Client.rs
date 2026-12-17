@@ -154,9 +154,11 @@ impl Struct {
 											Some(Sender) => {
 												if Sender
 													.send(
-														match Envelope
-															.get("error")
-														{
+														match M!(
+															Envelope
+																|> Key("error")
+																|> Clone
+														) {
 															Some(
 																ErrorValue,
 															) => {

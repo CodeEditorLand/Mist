@@ -34,34 +34,32 @@ pub(crate) fn Fn(
 
 	ExpectedHex:&str,
 ) -> Result<Response, ErrorResponse> {
-	let HeaderMatch = RequestValue
-		.headers()
-		.get("X-Land-Secret")
-		.and_then(|V| V.to_str().ok())
-		.map(|V| Credential::Fn(V, ExpectedHex))
-		.unwrap_or(false);
+	let HeaderMatch = M!(
+		Header_Text(RequestValue.headers(), "X-Land-Secret")
+			|> Map(|V| Credential::Fn(V, ExpectedHex))
+			|> Or(false)
+	);
 
-	let QueryMatch = RequestValue
-		.uri()
-		.query()
-		.map(|Query| {
-			Query.split('&').any(|Pair| {
-				Pair.strip_prefix("secret=")
-					.map(|V| Credential::Fn(V, ExpectedHex))
-					.unwrap_or(false)
+	let QueryMatch = M!(
+		Query_Option(RequestValue)
+			|> Map(|Query| {
+				Query.split('&').any(|Pair| {
+					Pair.strip_prefix("secret=")
+						.map(|V| Credential::Fn(V, ExpectedHex))
+						.unwrap_or(false)
+				})
 			})
-		})
-		.unwrap_or(false);
+			|> Or(false)
+	);
 
-	let ProtocolMatch = RequestValue
-		.headers()
-		.get("Sec-WebSocket-Protocol")
-		.and_then(|V| V.to_str().ok())
-		.map(|List| {
-			List.split(',')
-				.any(|Entry| Credential::Fn(Entry.trim(), ExpectedHex))
-		})
-		.unwrap_or(false);
+	let ProtocolMatch = M!(
+		Header_Text(RequestValue.headers(), "Sec-WebSocket-Protocol")
+			|> Map(|List| {
+				List.split(',')
+					.any(|Entry| Credential::Fn(Entry.trim(), ExpectedHex))
+			})
+			|> Or(false)
+	);
 
 	if !(HeaderMatch || QueryMatch || ProtocolMatch) {
 		tracing::warn!(target: "Mist::WebSocket", "upgrade rejected: missing or invalid shared secret");

@@ -1,43 +1,15 @@
-//! # DNS Forward Boundary
+//! # Mist::ForwardSecurity: the DNS forward boundary
 //!
-//! Mist does not forward DNS. The catalog built by `Server::Build::Fn`
-//! holds exactly one zone handler, for `editor.land.`, so hickory answers
-//! queries inside that zone authoritatively and answers `REFUSED` for every
-//! other name: `Catalog::lookup` returns `REFUSED` whenever no zone handler
-//! matches the query name.
+//! ## What this is
 //!
-//! That handler is built by `Zone::Authority::Fn`, which loads the
-//! SOA/NS/A records `Zone::Record::Fn` produces, so in-zone answers are
-//! authoritative and carry those records.
+//! Mist does not forward DNS: `Server::Build::Fn` holds exactly one zone handler
+//! for `editor.land.` built by `Zone::Authority::Fn` from `Zone::Record::Fn`
+//! SOA/NS/A records, so hickory answers in-zone queries authoritatively and
+//! `REFUSED` for every other name; `Server::Serve` binds UDP/TCP to loopback
+//! only and `Resolver::Loopback::Struct` short-circuits `*.editor.land` to
+//! `127.0.0.1`.
 //!
-//! ```text
-//! Query --> Inside editor.land.? --yes--> Authoritative answer (127.x.x.x)
-//!                |
-//!                no
-//!                v
-//!          REFUSED (no zone handler, no forwarder)
-//! ```
+//! ## What it refuses
 //!
-//! ## Why there is no allowlist here
-//!
-//! A list of domains that may be forwarded would have no consumer: nothing in
-//! Mist talks to an upstream resolver, so editing such a list would change no
-//! behaviour while reading like a security control. The one name the previous
-//! list authorised, `update.editor.land.`, was itself inside the
-//! authoritative zone, so it could never have been forwarded in the first
-//! place.
-//!
-//! ## Where the boundary is enforced
-//!
-//! The policy has a single owner, and adding a resolvable or forwardable
-//! domain is a one-line change there:
-//!
-//! * `Server::Build::Fn` - the only zone upsert. A name with no matching zone
-//!   handler is refused.
-//! * `Server::Serve` - binds UDP and TCP to loopback only, so the boundary
-//!   cannot be reached from the network.
-//! * `Resolver::Loopback::Struct` - `*.editor.land` short-circuits to
-//!   `127.0.0.1`; every other name falls through to the system resolver.
-//!
-//! `tests/integration.rs` pins both halves: that names outside `editor.land.`
-//! have no handler, and that this module keeps no forwarding claim.
+//! - No allowlist and no forwarder: any name outside `editor.land.` has no zone
+//!   handler and is refused; `tests/integration.rs` pins both halves.

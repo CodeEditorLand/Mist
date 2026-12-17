@@ -79,7 +79,7 @@ pub(crate) async fn Fn(
 
 				let Identifier = M!(Valued(Envelope, "id"));
 
-				let Params = M!(Envelope |> Key("params") |> Clone |> Or(Value::Array(vec![])));
+				let Params = M!(Valued_Or(Envelope, "params", Value::Array(vec![])));
 
 				if Method.is_empty() {
 					continue;

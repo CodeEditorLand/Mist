@@ -14,7 +14,7 @@ use std::sync::mpsc;
 
 use anyhow::Result;
 
-use crate::{DeliverStartupReport, Server, Zone, dns_port, start};
+use crate::{DeliverStartupReport, Port, Server, Zone, start};
 use super::*;
 
 // The DNS_PORT OnceCell is process-wide. Keeping the three assertions
@@ -22,7 +22,7 @@ use super::*;
 // execution order (Rust runs tests concurrently in one process).
 #[test]
 fn test_dns_port_lifecycle() {
-	assert_eq!(dns_port(), 0, "DNS_PORT must start unset");
+	assert_eq!(Port(), 0, "DNS_PORT must start unset");
 
 	// Use a non-standard port for testing.
 
@@ -30,7 +30,7 @@ fn test_dns_port_lifecycle() {
 
 	assert!(port >= 1024, "Port should be >= 1024");
 
-	assert_eq!(dns_port(), port, "DNS_PORT should match returned port");
+	assert_eq!(Port(), port, "DNS_PORT should match returned port");
 
 	// The global is set exactly once; a second start must be rejected.
 	assert!(start(15355).is_err(), "Second start should fail");

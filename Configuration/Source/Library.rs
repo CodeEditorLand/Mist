@@ -67,8 +67,8 @@ mod Test;
 /// # Example
 ///
 /// ```rust
-/// use Mist::dns_port;
-/// let port = dns_port();
+/// use Mist::Port;
+/// let port = Port();
 /// ```
 pub static DNSPort:OnceCell<u16> = OnceCell::new();
 
@@ -92,7 +92,7 @@ pub static DNSPort:OnceCell<u16> = OnceCell::new();
 /// 	println!("DNS server has not been started");
 /// }
 /// ```
-pub fn dns_port() -> u16 { *DNSPort.get().unwrap_or(&0) }
+pub fn Port() -> u16 { *DNSPort.get().unwrap_or(&0) }
 
 /// Delivers a startup report to the caller blocked in [`start`].
 ///

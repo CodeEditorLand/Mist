@@ -9,7 +9,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A short secret: `from_hex` rejects anything that is not exactly 32 bytes.
+//! - A short secret: `FromHex` rejects anything that is not exactly 32 bytes.
 
 use anyhow::Result;
 
@@ -21,11 +21,11 @@ impl Struct {
 	pub fn random() -> Self { Self(rand::random::<[u8; 32]>()) }
 
 	/// The secret as 64 lowercase hex characters.
-	pub fn as_hex(&self) -> String { hex::encode(self.0) }
+	pub fn AsHex(&self) -> String { hex::encode(self.0) }
 
 	/// Parses 64 hex characters back into a secret; any other length is an
 	/// error rather than a truncated key.
-	pub fn from_hex(Hex:&str) -> Result<Self> {
+	pub fn FromHex(Hex:&str) -> Result<Self> {
 		let Bytes = hex::decode(Hex)?;
 
 		if Bytes.len() != 32 {

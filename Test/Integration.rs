@@ -23,7 +23,7 @@
 
 use std::time::Duration;
 
-use Mist::{Resolver, Server, Zone, dns_port};
+use Mist::{Port, Resolver, Server, Zone};
 use hickory_proto::rr::{LowerName, Name, RData};
 use hickory_server::zone_handler::ZoneHandler;
 
@@ -34,7 +34,7 @@ async fn test_dns_server_startup() {
 	let port = Mist::start(15353).expect("Failed to start DNS server");
 
 	// Need to call start before dns_port is available
-	assert_eq!(dns_port(), port);
+	assert_eq!(Port(), port);
 
 	// Verify port is in valid range
 	assert!(port >= 1024, "Port should be >= 1024");

@@ -102,7 +102,7 @@ impl Struct {
 
 		RequestValue
 			.headers_mut()
-			.insert("X-Land-Secret", HeaderValue::from_str(&Secret.as_hex())?);
+			.insert("X-Land-Secret", HeaderValue::from_str(&Secret.AsHex())?);
 
 		let (Stream, _Response) = connect_async(RequestValue).await?;
 
@@ -377,5 +377,5 @@ impl Struct {
 	/// `Err("connection closed")` immediately. A new `Client` must be
 	/// created via [`connect`](Self::connect) to re-establish the
 	/// channel.
-	pub fn is_closed(&self) -> bool { self.Closed.load(Ordering::Relaxed) }
+	pub fn IsClosed(&self) -> bool { self.Closed.load(Ordering::Relaxed) }
 }

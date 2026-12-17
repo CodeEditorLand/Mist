@@ -39,7 +39,7 @@ pub(crate) async fn Fn(
 ) -> Result<()> {
 	let (mut Sink, mut Source) = match Secret {
 		Some(Secret) => {
-			let ExpectedHex = Secret.as_hex();
+			let ExpectedHex = Secret.AsHex();
 
 			accept_hdr_async(
 				Stream,

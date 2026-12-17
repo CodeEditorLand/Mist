@@ -10,6 +10,8 @@
 //!
 //! - A non-loopback bind: every socket is checked before it accepts a query.
 //! - A forwarder: a name with no zone handler is `REFUSED`, never forwarded.
+//!
+//! Schema index: `Server` declares its child modules.
 
 pub mod Blocking;
 

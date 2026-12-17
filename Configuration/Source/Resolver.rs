@@ -10,6 +10,8 @@
 //! ## What it refuses
 //!
 //! - A forwarder: no name outside the zone is resolved here.
+//!
+//! Schema index: `Resolver` declares its child modules.
 
 pub mod Land;
 

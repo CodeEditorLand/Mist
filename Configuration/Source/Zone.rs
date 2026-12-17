@@ -10,6 +10,8 @@
 //!
 //! - A second zone: `Server::Build::Fn` upserts exactly this handler, so a name
 //!   outside the zone is refused rather than forwarded.
+//!
+//! Schema index: `Zone` declares its child modules.
 
 pub mod Authority;
 

@@ -35,13 +35,15 @@ pub(crate) fn Fn(
 	ExpectedHex:&str,
 ) -> Result<Response, ErrorResponse> {
 	let HeaderMatch = M!(
-		Header_Text(RequestValue.headers(), "X-Land-Secret")
+		RequestValue.headers()
+			|> Header_Text("X-Land-Secret")
 			|> Map(|V| Credential::Fn(V, ExpectedHex))
 			|> Or(false)
 	);
 
 	let QueryMatch = M!(
-		Query_Option(RequestValue)
+		RequestValue
+			|> Query_Option
 			|> Map(|Query| {
 				Query.split('&').any(|Pair| {
 					Pair.strip_prefix("secret=")
@@ -53,7 +55,8 @@ pub(crate) fn Fn(
 	);
 
 	let ProtocolMatch = M!(
-		Header_Text(RequestValue.headers(), "Sec-WebSocket-Protocol")
+		RequestValue.headers()
+			|> Header_Text("Sec-WebSocket-Protocol")
 			|> Map(|List| {
 				List.split(',')
 					.any(|Entry| Credential::Fn(Entry.trim(), ExpectedHex))

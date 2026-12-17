@@ -75,11 +75,11 @@ pub(crate) async fn Fn(
 					},
 				};
 
-				let Method = M!(Texted(Envelope, "method", ""));
+				let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));
 
-				let Identifier = M!(Valued(Envelope, "id"));
+				let Identifier = M!(Envelope |> Key("id") |> Clone |> Null);
 
-				let Params = M!(Valued_Or(Envelope, "params", Value::Array(vec![])));
+				let Params = M!(Envelope |> Key("params") |> Clone |> Or(Value::Array(vec![])));
 
 				if Method.is_empty() {
 					continue;

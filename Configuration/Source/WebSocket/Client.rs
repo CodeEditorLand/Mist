@@ -168,10 +168,10 @@ impl Struct {
 															},
 
 															None => {
-																Ok(M!(Valued(
-																	Envelope,
-																	"result"
-																)))
+																Ok(M!(Envelope
+																	|> Key("result")
+																	|> Clone
+																	|> Null))
 															},
 														},
 													)

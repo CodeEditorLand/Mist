@@ -16,7 +16,7 @@
 //! - A shape whose fold fails: refused at the shape's name span.
 //! - Anything outside the declared shapes: `M!` has only these arms.
 
-use FactoryMacro::L;
+use Lexeme::L;
 
 L! {
 	local M

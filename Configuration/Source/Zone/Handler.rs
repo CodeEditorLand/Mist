@@ -53,11 +53,12 @@ pub(crate) fn Fn(
 
 		let RecordType = Record.record_type();
 
-		if !Authority.upsert_mut(Record, SOASerial) {
-			return Err(anyhow!(
+		M!(Guard(
+			Authority.upsert_mut(Record, SOASerial),
+			anyhow!(
 				"failed to insert {RecordName} {RecordType} into zone {Origin}"
-			));
-		}
+			)
+		));
 	}
 
 	Ok(Authority)

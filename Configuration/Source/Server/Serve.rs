@@ -43,13 +43,14 @@ pub async fn Fn(
 
 	match BindingIP {
 		IpAddr::V4(IP) => {
-			if !IP.is_loopback() {
-				return Err(anyhow::anyhow!(
+			M!(Guard(
+				IP.is_loopback(),
+				anyhow::anyhow!(
 					"SECURITY: DNS server attempted to bind to non-loopback \
 					 address: {}. Only 127.x.x.x addresses are allowed.",
 					IP
-				));
-			}
+				)
+			));
 		},
 
 		IpAddr::V6(IP) if IP.is_loopback() => {},
@@ -71,12 +72,13 @@ pub async fn Fn(
 	let BoundAddress = M!(UDPSocket.local_addr()
 		|> Try_Anyhow("SECURITY: Failed to retrieve bound socket address: {}"))?;
 
-	if !BoundAddress.ip().is_loopback() {
-		return Err(anyhow::anyhow!(
+	M!(Guard(
+		BoundAddress.ip().is_loopback(),
+		anyhow::anyhow!(
 			"SECURITY: UDP socket bound to non-loopback address: {}.",
 			BoundAddress.ip()
-		));
-	}
+		)
+	));
 
 	let mut Server = Server::new(Catalog);
 
@@ -90,12 +92,13 @@ pub async fn Fn(
 		"SECURITY: Failed to retrieve TCP listener bound address: {}"
 	))?;
 
-	if !TCPBoundAddress.ip().is_loopback() {
-		return Err(anyhow::anyhow!(
+	M!(Guard(
+		TCPBoundAddress.ip().is_loopback(),
+		anyhow::anyhow!(
 			"SECURITY: TCP listener bound to non-loopback address: {}.",
 			TCPBoundAddress.ip()
-		));
-	}
+		)
+	));
 
 	Server.register_listener(TCPListener, Duration::from_secs(5), Const);
 

@@ -61,15 +61,11 @@ pub async fn Fn(
 	);
 
 	loop {
-		let (Stream, Peer) = match Listener.accept().await {
-			Ok(P) => P,
+		let (Stream, Peer) = M!(Take_Ok(Listener.accept().await, P, Error, {
+			tracing::warn!(target: "Mist::WebSocket", "accept error: {}", Error);
 
-			Err(Error) => {
-				tracing::warn!(target: "Mist::WebSocket", "accept error: {}", Error);
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		let SecretClone = Secret.clone();
 

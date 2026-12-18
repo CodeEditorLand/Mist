@@ -30,7 +30,7 @@ pub(crate) fn Fn(
 
 	Records:Vec<Record>,
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
-	let SOASerial = Records
+	let SOASerial = M!(Records
 		.iter()
 		.find_map(|Record| {
 			match &Record.data {
@@ -39,7 +39,7 @@ pub(crate) fn Fn(
 				_ => None,
 			}
 		})
-		.ok_or_else(|| anyhow!("zone {Origin} must carry an SOA record"))?;
+		|> Require_Anyhow("zone {Origin} must carry an SOA record"))?;
 
 	let mut Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
 		Origin.clone(),

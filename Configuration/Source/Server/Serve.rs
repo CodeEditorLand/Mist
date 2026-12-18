@@ -65,20 +65,11 @@ pub async fn Fn(
 
 	tracing::info!("Binding DNS server to loopback address: {}", Address);
 
-	let UDPSocket = UdpSocket::bind(Address).await.map_err(|E| {
-		anyhow::anyhow!(
-			"SECURITY: Failed to bind DNS server to {}: {}.",
-			Address,
-			E
-		)
-	})?;
+	let UDPSocket = M!(UdpSocket::bind(Address).await
+		|> Try_Anyhow("SECURITY: Failed to bind DNS server to {Address}: {}."))?;
 
-	let BoundAddress = UDPSocket.local_addr().map_err(|E| {
-		anyhow::anyhow!(
-			"SECURITY: Failed to retrieve bound socket address: {}",
-			E
-		)
-	})?;
+	let BoundAddress = M!(UDPSocket.local_addr()
+		|> Try_Anyhow("SECURITY: Failed to retrieve bound socket address: {}"))?;
 
 	if !BoundAddress.ip().is_loopback() {
 		return Err(anyhow::anyhow!(
@@ -91,21 +82,13 @@ pub async fn Fn(
 
 	Server.register_socket(UDPSocket);
 
-	let TCPListener =
-		tokio::net::TcpListener::bind(Address).await.map_err(|E| {
-			anyhow::anyhow!(
-				"SECURITY: Failed to bind TCP listener to {}: {}",
-				Address,
-				E
-			)
-		})?;
+	let TCPListener = M!(tokio::net::TcpListener::bind(Address).await
+		|> Try_Anyhow("SECURITY: Failed to bind TCP listener to {Address}: {}"))?;
 
-	let TCPBoundAddress = TCPListener.local_addr().map_err(|E| {
-		anyhow::anyhow!(
-			"SECURITY: Failed to retrieve TCP listener bound address: {}",
-			E
-		)
-	})?;
+	let TCPBoundAddress = M!(TCPListener.local_addr()
+	|> Try_Anyhow(
+		"SECURITY: Failed to retrieve TCP listener bound address: {}"
+	))?;
 
 	if !TCPBoundAddress.ip().is_loopback() {
 		return Err(anyhow::anyhow!(

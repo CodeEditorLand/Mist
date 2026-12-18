@@ -21,7 +21,6 @@ pub mod Tokio;
 
 #[cfg(test)]
 mod Test {
-
 	use super::{Land, Loopback};
 
 	#[test]

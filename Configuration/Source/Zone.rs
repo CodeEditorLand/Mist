@@ -23,7 +23,6 @@ pub mod Record;
 
 #[cfg(test)]
 mod Test {
-
 	use hickory_proto::rr::RData;
 
 	use super::Record;

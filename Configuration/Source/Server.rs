@@ -21,7 +21,6 @@ pub mod Serve;
 
 #[cfg(test)]
 mod Test {
-
 	use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 	use super::Build;

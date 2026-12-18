@@ -190,22 +190,23 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 	let (Sender, Receiver) = mpsc::channel::<Result<u16>>();
 
 	thread::spawn(move || {
-		let Runtime = M!(Take_Ok(tokio::runtime::Runtime::new(), Built, Error, {
-			eprintln!(
-				"warn: [Mist] failed to build DNS runtime: {}",
-				Error
-			);
-
-			DeliverStartupReport(
-				&Sender,
-				Err(anyhow::anyhow!(
-					"failed to build DNS runtime: {}",
+		let Runtime =
+			M!(Take_Ok(tokio::runtime::Runtime::new(), Built, Error, {
+				eprintln!(
+					"warn: [Mist] failed to build DNS runtime: {}",
 					Error
-				)),
-			);
+				);
 
-			return;
-		}));
+				DeliverStartupReport(
+					&Sender,
+					Err(anyhow::anyhow!(
+						"failed to build DNS runtime: {}",
+						Error
+					)),
+				);
+
+				return;
+			}));
 
 		Runtime.block_on(async move {
 			let Loopback = IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1));
@@ -298,35 +299,37 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 
 			// UDP and TCP use separate protocol namespaces, so the same
 			// numeric port is valid for both, exactly as in Server::Serve.
-			let TCPListener = M!(Take_Ok(Listener::bind(Address).await, Bound, Error, {
-				eprintln!(
-					"warn: [Mist] failed to bind DNS TCP listener on {}: \
-					 {}",
-					Address, Error
-				);
+			let TCPListener =
+				M!(Take_Ok(Listener::bind(Address).await, Bound, Error, {
+					eprintln!(
+						"warn: [Mist] failed to bind DNS TCP listener on {}: \
+						 {}",
+						Address, Error
+					);
 
-				DeliverStartupReport(
-					&Sender,
-					Err(anyhow::anyhow!(
-						"failed to bind DNS TCP listener on {}: {}",
-						Address,
+					DeliverStartupReport(
+						&Sender,
+						Err(anyhow::anyhow!(
+							"failed to bind DNS TCP listener on {}: {}",
+							Address,
+							Error
+						)),
+					);
+
+					return;
+				}));
+
+			let mut Service =
+				Hickory::new(M!(Take_Ok(Server::Build::Fn(), Built, Error, {
+					eprintln!(
+						"warn: [Mist] failed to build DNS catalog: {}",
 						Error
-					)),
-				);
+					);
 
-				return;
-			}));
+					DeliverStartupReport(&Sender, Err(Error));
 
-			let mut Service = Hickory::new(M!(Take_Ok(Server::Build::Fn(), Built, Error, {
-				eprintln!(
-					"warn: [Mist] failed to build DNS catalog: {}",
-					Error
-				);
-
-				DeliverStartupReport(&Sender, Err(Error));
-
-				return;
-			})));
+					return;
+				})));
 
 			Service.register_socket(UDPSocket);
 

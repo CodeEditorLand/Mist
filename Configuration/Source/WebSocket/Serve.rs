@@ -52,7 +52,7 @@ pub async fn Fn(
 	// Tier inherited from the parent process (Mountain or Air, both
 	// link Mist). No-op in release / when `Capture=false`.
 
-	CommonLibrary::Telemetry::Capture::Event::Fn(
+	Common::Telemetry::Capture::Event::Fn(
 		"land:mist:server:start",
 		Some(vec![
 			("address", Address.as_str()),

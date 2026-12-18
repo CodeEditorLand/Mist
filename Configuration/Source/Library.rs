@@ -230,27 +230,23 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 							preferred_port, Error
 						);
 
-						match Socket::bind(SocketAddr::new(Loopback, 0)).await {
-							Ok(Bound) => Bound,
+						M!(Take_Ok(Socket::bind(SocketAddr::new(Loopback, 0)).await, Bound, Error, {
+							eprintln!(
+								"warn: [Mist] failed to bind DNS UDP \
+								 socket: {}",
+								Error
+							);
 
-							Err(Error) => {
-								eprintln!(
-									"warn: [Mist] failed to bind DNS UDP \
-									 socket: {}",
+							DeliverStartupReport(
+								&Sender,
+								Err(anyhow::anyhow!(
+									"failed to bind DNS UDP socket: {}",
 									Error
-								);
+								)),
+							);
 
-								DeliverStartupReport(
-									&Sender,
-									Err(anyhow::anyhow!(
-										"failed to bind DNS UDP socket: {}",
-										Error
-									)),
-								);
-
-								return;
-							},
-						}
+							return;
+						}))
 					},
 				};
 

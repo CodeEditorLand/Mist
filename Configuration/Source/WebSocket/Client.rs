@@ -134,10 +134,7 @@ impl Struct {
 
 		tokio::spawn(async move {
 			while let Some(MessageResult) = Source.next().await {
-				match match MessageResult {
-					Ok(M) => M,
-					Err(_) => break,
-				} {
+				match M!(Take_Ok_Or(MessageResult, M, _, break)) {
 					Message::Text(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
 							Ok(Envelope) => {
@@ -210,10 +207,11 @@ impl Struct {
 				});
 
 			for Identifier in Keys {
-				let Some(Sender) = SelfForReader.Pending.remove(&Identifier)
-				else {
+				let Pending = SelfForReader.Pending.remove(&Identifier);
+
+				M!(Let_Some(Pending, Sender, {
 					continue;
-				};
+				}));
 
 				if Sender.send(Err("connection closed".into())).is_err() {
 					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);

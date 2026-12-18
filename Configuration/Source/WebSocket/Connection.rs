@@ -55,25 +55,18 @@ pub(crate) async fn Fn(
 	.split();
 
 	while let Some(MessageResult) = Source.next().await {
-		match match MessageResult {
-			Ok(M) => M,
+		match M!(Take_Ok(MessageResult, M, Error, {
+			tracing::debug!(target: "Mist::WebSocket", "frame read error: {}", Error);
 
-			Err(Error) => {
-				tracing::debug!(target: "Mist::WebSocket", "frame read error: {}", Error);
-
-				break;
-			},
-		} {
+			break;
+		})) {
 			Message::Text(Text) => {
-				let Envelope:Value = match serde_json::from_str(&Text) {
-					Ok(V) => V,
-
-					Err(Error) => {
+				let Envelope:Value =
+					M!(Take_Ok(serde_json::from_str(&Text), V, Error, {
 						tracing::debug!(target: "Mist::WebSocket", "bad text frame: {}", Error);
 
 						continue;
-					},
-				};
+					}));
 
 				let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));
 

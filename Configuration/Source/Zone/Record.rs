@@ -1,13 +1,24 @@
 //! # Zone::Record: the zone's records
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the SOA, NS and A records for `editor.land.`; every `*.editor.land`
-//! name resolves to `127.x.x.x`.
+//! - `Fn() -> Result<Vec<Record>>`: builds the SOA, NS and A records for
+//!   `editor.land.` (TTL 300, serial 2025010100, NS `ns1.editor.land.`, A
+//!   records for `ns1`, `editor`, `www`, `localhost`, `sidecar`, `cocoon` and
+//!   the apex).
+//! - `MUST` resolve every A record to loopback: each address is `127.0.0.1` or
+//!   `127.0.(Index / 255).(Index % 255)` (mechanism: literal `A::new(127, 0,
+//!   ..)`).
+//! - Refuses nothing at runtime: returns `Ok` unconditionally; every
+//!   `Name::from_ascii` unwraps a fixed literal (mechanism: `unwrap` on
+//!   constants).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-loopback address: the whole zone is a loopback assertion.
+//! - No DNSSEC signing: the records are plain rdata and no RRSIG or DNSKEY is
+//!   produced.
+//! - The zone is fixed: names and addresses are literals in `Fn`, not
+//!   parameters.
 
 use anyhow::Result;
 use hickory_proto::rr::{
@@ -17,6 +28,7 @@ use hickory_proto::rr::{
 	rdata::{A, NS, SOA},
 };
 
+/// Builds the SOA, NS and loopback A records for `editor.land.`.
 pub fn Fn() -> Result<Vec<Record>> {
 	let mut Records = Vec::new();
 

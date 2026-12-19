@@ -1,19 +1,37 @@
 //! # WebSocket::Client: the client side of the bridge
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the write half of an established WebSocket and the map of pending
-//! requests keyed by identifier. `Connect` dials plain, `ConnectWithSecret`
-//! dials with the per-spawn secret on the upgrade, and `FromStream` wraps a
-//! stream that is already open.
+//! - `Struct`: the write half of an established WebSocket, the pending-request
+//!   map, the identifier counter and the closed flag.
+//! - `Connect(<Address>) -> Result<Arc<Struct>>`: dials and spawns the reader
+//!   task; `ConnectWithSecret(<Address>, <Secret>) -> Result<Arc<Struct>>`
+//!   dials with `X-Land-Secret` on the upgrade.
+//! - `invoke(<Method>, <Params>) -> Result<Value, String>`: sends `{id, method,
+//!   params}` with a fresh id and waits for the reply or the deadline;
+//!   `notify(<Method>, <Params>) -> Result<(), String>` sends `{id: null,
+//!   ...}`; `IsClosed() -> bool` reports the closed flag.
+//! - `MUST` settle every pending request exactly once: a reply, the disconnect
+//!   drain (`Err("connection closed")`), a send failure, a cancellation and a
+//!   deadline each remove the entry from the shared map (mechanism:
+//!   `BBTreeMap::remove` + `Result`).
+//! - Refuses a call after close with `Error::Enum::ConnectionClosed`, a send
+//!   failure with `Error::Enum::SendFailed`, a dropped response channel with
+//!   `Error::Enum::Cancelled`, and a deadline with `Error::Enum::Timeout`
+//!   naming the method, identifier and millis (mechanism: `Result<Value,
+//!   String>`).
+//! - `MUST NOT` outlive its request: the deadline is local to `invoke`'s
+//!   future, so no timer survives a settled request (mechanism:
+//!   `tokio::time::timeout` dropped with the future).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A pending request that never settles: a reply, a disconnect drain, a send
-//!   failure, a cancellation and a deadline each remove the entry, and the
-//!   deadline reports `Error::Enum::Timeout` rather than leaving it pending.
-//! - A timer that outlives its request: the deadline is local to `invoke`'s
-//!   future, so the wire format is unchanged.
+//! - A timed-out request may still run on the peer: a late reply is warned
+//!   about and dropped.
+//! - No reconnect, retry or backoff: once closed, a new `Struct` must be
+//!   created.
+//! - The reader task ignores malformed frames and frames whose `id` is not a
+//!   number.
 
 use std::sync::{
 	Arc,
@@ -46,17 +64,22 @@ use super::{Error, Pending, Secret, Timeout};
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
 pub struct Struct {
-	// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
-	// (the TLS wrapper is a no-op when the URL is `ws://` rather than
-	// `wss://`, but the type still has to thread through).
+	/// Write half of the WebSocket stream.
+	///
+	/// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
+	/// (the TLS wrapper is a no-op when the URL is `ws://` rather than
+	/// `wss://`, but the type still has to thread through).
 	Sink: Arc<
 		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
 	>,
 
+	/// In-flight requests keyed by request identifier.
 	Pending:Pending::Type,
 
+	/// Counter for the next request identifier.
 	NextIdentifier:AtomicU64,
 
+	/// Set once the reader task ends.
 	Closed:AtomicBool,
 }
 
@@ -72,7 +95,7 @@ impl Struct {
 	///
 	/// # Returns
 	///
-	/// A new `Client` instance wrapped in `Arc`.
+	/// A new `Struct` wrapped in `Arc`.
 	pub async fn Connect(Address:&str) -> Result<Arc<Self>> {
 		let (Stream, _Response) = connect_async(Address).await?;
 
@@ -81,7 +104,7 @@ impl Struct {
 
 	/// Connects with the per-spawn shared secret attached as the
 	/// `X-Land-Secret` upgrade header. Native clients (Grove, Cocoon)
-	/// use this against a secret-enforcing [`ServeLocal`] server;
+	/// use this against a secret-enforcing `Serve::Fn` server;
 	/// browser clients use the query-parameter/subprotocol forms
 	/// instead since they cannot set upgrade headers.
 	///
@@ -92,7 +115,7 @@ impl Struct {
 	///
 	/// # Returns
 	///
-	/// A new `Client` instance wrapped in `Arc`.
+	/// A new `Struct` wrapped in `Arc`.
 	pub async fn ConnectWithSecret(
 		Address:&str,
 
@@ -109,7 +132,7 @@ impl Struct {
 		Ok(Self::FromStream(Stream))
 	}
 
-	/// Wraps an established WebSocket stream in a `Client`: splits the
+	/// Wraps an established WebSocket stream in a `Struct`: splits the
 	/// stream, spawns the reader task, and wires the pending-request
 	/// map.
 	fn FromStream(
@@ -230,7 +253,7 @@ impl Struct {
 	/// are tracked by identifier. A reply resolves the request; a
 	/// disconnect drain yields `Err("connection closed")`. If the peer
 	/// stays connected but silent, the request times out after
-	/// [`Timeout::Const`] with a typed [`Error::Enum::Timeout`] message
+	/// `Timeout::Const` with a typed [`Error::Enum::Timeout`] message
 	/// instead of remaining pending forever.
 	///
 	/// # Parameters
@@ -374,8 +397,8 @@ impl Struct {
 	///
 	/// Once closed, further [`invoke`](Self::invoke) and
 	/// [`notify`](Self::notify) calls return
-	/// `Err("connection closed")` immediately. A new `Client` must be
-	/// created via [`connect`](Self::connect) to re-establish the
+	/// `Err("connection closed")` immediately. A new `Struct` must be
+	/// created via [`Connect`](Self::Connect) to re-establish the
 	/// channel.
 	pub fn IsClosed(&self) -> bool { self.Closed.load(Ordering::Relaxed) }
 }

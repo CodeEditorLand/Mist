@@ -1,15 +1,25 @@
 //! # WebSocket::Registry: the method dispatch table
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maps a method name to its handler, plus the optional fallback. Lookups are
-//! read-dominated - one per inbound frame - so the handler table is a
-//! concurrent `BBTreeMap`: concurrent connections never serialise on dispatch.
+//! - `Struct`: a `BBTreeMap<String, Handler::Type>` of handlers plus an
+//!   `RwLock<Option<Fallback::Type>>` fallback.
+//! - `New() -> Arc<Struct>`: an empty registry with no methods and no fallback;
+//!   `Register(<Method>, <Handler>)` inserts a handler;
+//!   `RegisterDefault(<Handler>)` sets the fallback; `Lookup(<Method>) ->
+//!   Option<Handler::Type>` and `LookupDefault() -> Option<Fallback::Type>`
+//!   read them.
+//! - `MUST` hold one handler per method name: registering a name twice replaces
+//!   the earlier handler (mechanism: `BBTreeMap::insert`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A duplicate method: registering a name twice replaces the earlier handler,
-//!   so the table holds one handler per name by construction.
+//! - No fallback is installed by `New`: with none registered, `Connection::Fn`
+//!   answers `Unknown method`.
+//!
+//! Because: lookups are read-dominated, one per inbound frame, so the handler
+//! table is a concurrent `BBTreeMap` and concurrent connections never serialise
+//! on dispatch.
 
 use std::sync::Arc;
 
@@ -18,10 +28,13 @@ use tokio::sync::RwLock;
 
 use super::{Fallback, Handler};
 
+/// Method dispatch table mapping JSON-RPC method names to handlers.
 #[derive(Default)]
 pub struct Struct {
+	/// Registered handlers keyed by method name.
 	Handlers:BBTreeMap<String, Handler::Type>,
 
+	/// Optional fallback for methods with no registration.
 	DefaultHandler:RwLock<Option<Fallback::Type>>,
 }
 

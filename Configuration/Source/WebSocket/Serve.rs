@@ -1,15 +1,25 @@
 //! # WebSocket::Serve: the loopback listener
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Binds `127.0.0.1:<Port>` and spawns a task per accepted connection. Emits
-//! one `land:mist:server:start` telemetry event per bind.
+//! - `Fn(<Port>, <Secret>, <Registry>) -> Result<()>`: binds
+//!   `127.0.0.1:<Port>`, emits one `land:mist:server:start` telemetry event,
+//!   then loops accepting connections and spawning `Connection::Fn` per
+//!   connection.
+//! - `Secret:Some` enforces upgrade-time auth (header, query parameter or
+//!   subprotocol); `Secret:None` accepts every loopback connection unchecked
+//!   (mechanism: `Option`).
+//! - Refuses a bind failure as `Err`: it is the only error this function
+//!   returns (mechanism: `Result` from `TcpListener::bind` + `?`).
+//! - `MUST NOT` let a bad client kill the listener: per-connection errors are
+//!   logged and the accept loop continues; an accept error warns and continues
+//!   (mechanism: `match` arms).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A bind failure that is swallowed: it is the only error this returns.
-//! - A bad client that kills the listener: per-connection errors are logged and
-//!   the loop keeps accepting.
+//! - Never returns while serving: the accept loop runs forever and there is no
+//!   shutdown path.
+//! - The telemetry event is a no-op in release or when capture is off.
 
 use std::sync::Arc;
 

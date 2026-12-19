@@ -1,16 +1,27 @@
 //! # WebSocket::Connection: one accepted connection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Accepts the upgrade (with the authorizer when a secret is configured), then
-//! reads frames until the peer closes: each text frame is a JSON envelope whose
-//! method is dispatched through the registry, and a request with a non-null id
-//! is answered. Notifications are not answered.
+//! - `Fn(<Stream>, <Secret>, <Registry>) -> Result<()>`: accepts the upgrade
+//!   (`accept_hdr_async` with `Authorize::Fn` when `Secret` is `Some`, else
+//!   `accept_async`), then reads frames until close.
+//! - `MUST NOT` answer a notification: an envelope with a null `id` is
+//!   dispatched but no frame is sent (mechanism: `if Identifier.is_null() {
+//!   continue }`).
+//! - Dispatches `method` through `Registry::Lookup`, then
+//!   `Registry::LookupDefault`, and otherwise answers `{"error": "Unknown
+//!   method: <Method>", "id": <Identifier>}` (mechanism: `match`).
+//! - Refuses a rejected upgrade as `Err` from `accept_hdr_async` (mechanism:
+//!   `Result`).
+//! - `MUST NOT` die on a bad frame: a parse error is logged and the next frame
+//!   is read; binary frames are ignored; a read or send error ends the loop
+//!   (mechanism: `match` arms).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A bad frame that kills the connection: a parse error is logged and the
-//!   next frame is read.
+//! - A notification's handler still runs; its result is discarded.
+//! - Binary frames carry no method dispatch: they are logged at trace and
+//!   skipped.
 
 use std::sync::Arc;
 
@@ -30,6 +41,12 @@ use tokio_tungstenite::{
 
 use super::{Authorize, Registry, Secret};
 
+/// Accepts one WebSocket connection, dispatches its JSON-RPC frames and
+/// returns when the connection closes.
+///
+/// # Errors
+///
+/// Returns `Err` when the upgrade handshake fails.
 pub(crate) async fn Fn(
 	Stream:TcpStream,
 

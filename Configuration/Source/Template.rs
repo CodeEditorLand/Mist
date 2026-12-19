@@ -1,20 +1,23 @@
 //! # Template: Mist's local lexemes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The local `M!` lexicon for Mist's HTTP header reads. The WebSocket upgrade
-//! gate reads `http::HeaderMap` values (`HeaderValue::to_str`), not
-//! `serde_json::Value`, so the shared `Texted` atom cannot name them.
+//! - `L!` local `M!` lexicon with two shapes: `Header_Text(<Value>, <Key>)`
+//!   yielding `HeaderMap::get(<Key>).and_then(HeaderValue::to_str)` and
+//!   `Query_Option(<Value>)` yielding `uri().query()`.
+//! - `MUST` be declared before its consumers: `Library.rs` mounts it with
+//!   `#[macro_use] pub mod Template`.
+//! - Refuses anything outside the two declared shapes: `M!` has only these arms
+//!   (mechanism: `L!` shape table).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Both the `X-Land-Secret` and `Sec-WebSocket-Protocol` gates apply the same
-//! header-to-string step; one shape keeps that rule in one place.
+//! - No JSON accessor: the shared `Texted` atom reads `serde_json::Value`,
+//!   while these shapes read `http::HeaderMap` values, so the two cannot
+//!   substitute for each other.
 //!
-//! ## What it refuses
-//!
-//! - A shape whose fold fails: refused at the shape's name span.
-//! - Anything outside the declared shapes: `M!` has only these arms.
+//! Because: both the `X-Land-Secret` and `Sec-WebSocket-Protocol` gates apply
+//! the same header-to-string step, and one shape keeps that rule in one place.
 
 use Lexeme::L;
 

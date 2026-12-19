@@ -1,21 +1,34 @@
 //! # WebSocket::Error: typed invoke failures
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The failures `WebSocket::Client::invoke` can report. `invoke` keeps its
-//! `Result<Value, String>` signature for transport compatibility; each variant
-//! owns the canonical message, so a timeout is a distinct typed error rather
-//! than an ambiguous string.
+//! - `Enum`: the failures `invoke` can report: `Timeout { Method, Identifier,
+//!   Millis }`, `Cancelled`, `ConnectionClosed` and `SendFailed`.
+//! - `Display`: each variant owns its message; `Timeout` names the method, the
+//!   identifier and the elapsed millis (mechanism: `match`).
+//! - `MUST NOT` report a timeout silently: the variant carries the method, the
+//!   identifier and the deadline that elapsed (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent timeout: the variant carries the method, the identifier and the
-//!   deadline that elapsed, so the message names all three.
+//! - `invoke` keeps its `Result<Value, String>` signature for transport
+//!   compatibility, so the typed variant is flattened to its `Display` text at
+//!   that boundary.
 
+/// Typed failures that `invoke` can report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
 	/// Peer stayed connected but produced no reply before the deadline.
-	Timeout { Method:String, Identifier:u64, Millis:u64 },
+	Timeout {
+		/// The JSON-RPC method that timed out.
+		Method:String,
+
+		/// The request identifier that timed out.
+		Identifier:u64,
+
+		/// The deadline that elapsed, in milliseconds.
+		Millis:u64,
+	},
 
 	/// The response oneshot was dropped without a value.
 	Cancelled,

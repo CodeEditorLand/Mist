@@ -1,28 +1,36 @@
 //! # Server::Build: the catalog
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds the DNS catalog for the private network: one authoritative zone for
-//! `editor.land`, resolving every in-zone name to loopback.
+//! - `Fn() -> Result<Catalog>`: builds a catalog holding one authoritative
+//!   `editor.land.` handler from `Zone::Authority::Fn`.
+//! - `MUST NOT` accept a port: a catalog maps zone names to handlers, and the
+//!   records it serves are `127.0.0.1` addresses that carry none; the bind port
+//!   belongs to `Server::Serve::Fn` and `start` (mechanism: the function takes
+//!   no arguments).
+//! - Refuses a zone handler that fails to build: `Err` from
+//!   `Zone::Authority::Fn()?` (mechanism: `Result`).
 //!
-//! `Catalog::lookup` answers `REFUSED` for any name without a matching handler,
-//! so this single upsert is the whole forward policy: there is no upstream
-//! forwarder and no separate allowlist that could drift from it. A new
-//! resolvable or forwardable domain is added here, in one place.
+//! ## Limits
 //!
-//! ## What it refuses
+//! - Forward policy is the single upsert: a name with no matching handler gets
+//!   `REFUSED` from `Catalog::lookup`; no allowlist or upstream forwarder is
+//!   configured here.
 //!
-//! - A port: a catalog maps zone names to handlers, and the records it serves
-//!   are `127.0.0.1` addresses that carry no port. The port the server binds is
-//!   owned by `Server::Serve` and by `start` in the crate root. An earlier
-//!   signature accepted a port here and ignored it, so a caller could believe
-//!   it had configured the bind.
+//! Because: a port argument here would be ignored - a catalog maps zone names
+//! to handlers and the bind port belongs to `Server::Serve::Fn` and `start` -
+//! so a caller could believe it had configured the bind.
 
 use std::sync::Arc;
 
 use anyhow::Result;
 use hickory_server::zone_handler::Catalog;
 
+/// Builds the DNS catalog with one authoritative `editor.land.` zone handler.
+///
+/// # Errors
+///
+/// Returns `Err` when `Zone::Authority::Fn` fails to build the zone handler.
 pub fn Fn() -> Result<Catalog> {
 	let mut Catalog = Catalog::new();
 

@@ -1,16 +1,22 @@
 //! # WebSocket::Authorize: the upgrade gate
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Accepts an upgrade when the hex secret arrives as an `X-Land-Secret` header,
-//! a `?secret=<hex>` query parameter, or a `Sec-WebSocket-Protocol` entry - the
-//! three forms native and browser clients can each produce. A matched
-//! subprotocol is echoed back, as RFC 6455 requires for the browser to keep the
-//! connection.
+//! - `Fn(<Request>, <Response>, <ExpectedHex>) -> Result<Response,
+//!   ErrorResponse>`: accepts the upgrade when the hex secret matches through
+//!   `X-Land-Secret`, `?secret=<hex>`, or a `Sec-WebSocket-Protocol` entry
+//!   (mechanism: `Credential::Fn`).
+//! - `MUST` refuse an unauthenticated upgrade: none of the three forms matching
+//!   returns `403 Forbidden` (mechanism: `Result` `Err(ErrorResponse)`).
+//! - `MUST` echo `Sec-WebSocket-Protocol: <ExpectedHex>` when the subprotocol
+//!   matched and the value is a valid header; an invalid header value is
+//!   skipped (mechanism: `HeaderValue::from_str` `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unauthenticated upgrade: none of the three forms is `403 Forbidden`.
+//! - Records a rejection only as a `tracing::warn!`; no rate limit or lockout.
+//! - The comparison is `Credential::Fn`'s; the gate adds no nonce, timestamp or
+//!   replay window.
 
 use tokio_tungstenite::tungstenite::{
 	handshake::server::{ErrorResponse, Request, Response},

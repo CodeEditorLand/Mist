@@ -1,13 +1,28 @@
 //! # Mist::Test::Integration: DNS server integration tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Verifies DNS server startup, resolution, the authoritative `editor.land.`
-//! zone, the forward boundary (`REFUSED` outside the zone) and DNSSEC
-//! functionality against a live server on a random port.
+//! - Tests the library API: `Mist::start` startup and port range,
+//!   `Server::Build::Fn`, `Zone::Record::Fn`, `Zone::Authority::Fn`,
+//!   `Zone::Custom::Fn`, the resolver stubs and the catalog zone boundary.
+//! - `MUST` refuse every name outside `editor.land.` at the catalog:
+//!   `Catalog::find` returns `Some` for in-zone names and `None` for
+//!   `example.com.`, `update.example.com.`, `editor.land.example.com.` and
+//!   `noteditor.land.` (mechanism: `assert!`).
+//! - `MUST NOT` carry a forward allowlist claim:
+//!   `test_no_forward_allowlist_claim` asserts `ForwardSecurity.rs` contains
+//!   `REFUSED` and neither `DefaultForwardAllowlist` nor an upstream-forwarding
+//!   claim (mechanism: `include_str!` + `assert!`).
+//! - The zone must serve its records: `www.editor.land.` resolves to a
+//!   `127.x.x.x` A record and `Zone::Custom::Fn` serves the supplied `10.0.0.7`
+//!   (mechanism: `assert!` on `lookup` results).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
+//! - No DNS query is sent to a live server and no DNSSEC behaviour is asserted:
+//!   `start` is called in one test, and the rest inspect catalogs and zones
+//!   directly.
+//! - The resolver tests are stubs: they check construction only, not `resolve`.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -38,16 +53,16 @@ use hickory_server::zone_handler::ZoneHandler;
 /// Test DNS server startup
 #[tokio::test]
 async fn test_dns_server_startup() {
-	// Start DNS server on a random port
+	// Start DNS server, preferring port 15353
 	let port = Mist::start(15353).expect("Failed to start DNS server");
 
-	// Need to call start before dns_port is available
+	// Port is only set once start has bound the server
 	assert_eq!(Port(), port);
 
 	// Verify port is in valid range
 	assert!(port >= 1024, "Port should be >= 1024");
 
-	// Give server time to start
+	// Let the background server task run briefly
 	tokio::time::sleep(Duration::from_millis(100)).await;
 
 	println!("DNS server started successfully on port {}", port);
@@ -66,10 +81,11 @@ fn test_dns_catalog_building() {
 }
 
 /// STUB / NO-OP - does not actually test loopback binding; it only
-/// confirms `build_catalog` succeeds. A real test would start the server
-/// and assert a UDP socket is bound on 127.0.0.1 and answers a query.
-/// That cannot be asserted here yet: `start()` spawns the server on a
-/// background thread and returns before the bind is confirmed.
+/// confirms `Server::Build::Fn` succeeds. A real test would start the
+/// server and assert a UDP socket is bound on 127.0.0.1 and answers a
+/// query. That cannot be asserted here yet: `start()` binds the
+/// process-wide port once, so a second startup in the same test process
+/// is refused.
 #[test]
 fn test_dns_server_loopback_binding_stub() {
 	// Verify we can build a catalog
@@ -77,8 +93,8 @@ fn test_dns_server_loopback_binding_stub() {
 
 	let _ = catalog;
 
-	// The actual binding test would require starting the server
-	// which we can do in a separate test
+	// The actual binding test would require starting the server in its
+	// own process
 	println!("Loopback binding test passed");
 }
 
@@ -110,8 +126,8 @@ fn test_authority_creation() {
 
 /// STUB - constructs the resolver but asserts no behaviour. A real test
 /// would send a `*.editor.land` query through it and assert a loopback
-/// answer; it cannot yet because `TokioResolver` is a zero-size placeholder
-/// awaiting a real DNS client.
+/// answer; it cannot yet because `Resolver::Tokio::Struct` is a zero-size
+/// placeholder awaiting a real DNS client.
 #[test]
 fn test_resolver_creation_stub() {
 	let resolver = Resolver::Land::Fn(15400);
@@ -208,8 +224,8 @@ fn test_no_forward_allowlist_claim() {
 /// Test multiple DNS server instances
 #[test]
 fn test_multiple_dns_servers() {
-	// Two catalogs can be built independently. The port is bound by the
-	// server, not by the catalog, so this no longer varies a port.
+	// Two catalogs can be built independently; the port is bound by the
+	// server, not by the catalog, so no port is varied here.
 	let catalog1 = Server::Build::Fn().expect("Failed to build first catalog");
 
 	let catalog2 = Server::Build::Fn().expect("Failed to build second catalog");
@@ -244,11 +260,10 @@ fn test_zone_record_types() {
 
 /// The catalog's handler must serve the records `Zone::Record::Fn` builds.
 ///
-/// `Zone::Authority::Fn` used to build the zone records and drop them on the
-/// floor, so `Catalog::find` returned a handler that answered every in-zone
-/// query with an empty answer. This drives the same `Catalog::find` path the
-/// refusal test uses, then asks the handler for a name the zone function
-/// defines and requires a record back.
+/// A handler built without its records answers every in-zone query with an
+/// empty answer. This drives the same `Catalog::find` path the refusal test
+/// uses, then asks the handler for a name the zone function defines and
+/// requires a record back.
 #[tokio::test]
 async fn test_editor_land_zone_serves_its_records() {
 	use hickory_proto::rr::RecordType;
@@ -319,9 +334,9 @@ async fn test_editor_land_zone_serves_its_records() {
 
 /// `Zone::Custom::Fn` must serve the record set its caller supplies.
 ///
-/// The records parameter used to be accepted and ignored, so a caller that
-/// supplied a zone got an empty authority back. This builds an unrelated
-/// origin (`example.test.`) and requires the supplied name to answer.
+/// A handler that ignored its records parameter would return an empty
+/// authority. This builds an unrelated origin (`example.test.`) and requires
+/// the supplied name to answer.
 #[tokio::test]
 async fn test_custom_authority_serves_supplied_records() {
 	use hickory_proto::rr::{

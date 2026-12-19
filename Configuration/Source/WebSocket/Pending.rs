@@ -1,16 +1,19 @@
 //! # WebSocket::Pending: the in-flight request map
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Maps a request identifier to the oneshot that settles it. The reader task
-//! removes an entry when a reply arrives; `invoke` removes it on send failure,
-//! cancellation or deadline, so exactly one path settles each request.
+//! - `Type = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>`: maps
+//!   a request identifier to the oneshot that settles it.
+//! - `MUST` settle each request once: a reply, the disconnect drain, a send
+//!   failure, a cancellation and a deadline each remove the entry, and `remove`
+//!   returns the sender to exactly one caller (mechanism: `BBTreeMap::remove`
+//!   returning `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A double settle: every removal happens under the same lock the reader
-//!   uses, and a removal that finds nothing is warned about rather than
-//!   ignored.
+//! - Declaration only: the map holds no settle logic; `Client::Struct` and its
+//!   reader task own the removal paths, and a removal that finds nothing is
+//!   warned about by those callers.
 
 use std::sync::Arc;
 
@@ -18,4 +21,5 @@ use bbtree::BBTreeMap;
 use serde_json::Value;
 use tokio::sync::oneshot;
 
+/// In-flight request map from request identifier to its reply channel.
 pub type Type = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;

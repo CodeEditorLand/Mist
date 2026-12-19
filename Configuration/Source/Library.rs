@@ -1,19 +1,35 @@
 //! # Mist::Library: private DNS for local-first networking
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Mist gives Land its own private DNS so editor components find each other on
-//! `*.editor.land` without touching the public internet: an authoritative zone
-//! resolving to `127.0.0.1`, dynamic port allocation (portpicker), async and
-//! blocking servers, JSON-RPC over WebSocket for Sky↔Cocoon IPC, and a forward
-//! boundary that serves only `*.editor.land`; declares `Server`, `Zone`,
-//! `Resolver`, `ForwardSecurity`, `WebSocket` and `ForwardSecurity`'s policy.
+//! - Crate root: declares `Template` (`#[macro_use]`), `Assembly`, `Server`,
+//!   `Zone`, `Resolver`, `ForwardSecurity`, `WebSocket` and the `#[cfg(test)]`
+//!   module `Test`.
+//! - `start(<PreferredPort>) -> Result<u16>`: binds UDP on
+//!   `127.0.0.1:<PreferredPort>` (falls back to an OS-assigned ephemeral port),
+//!   binds TCP on the same port, builds the catalog through
+//!   `Server::Build::Fn`, spawns the server on a detached thread, sets
+//!   `DNSPort` and returns the bound port.
+//! - `Port() -> u16`: the bound port, or `0` before `start`.
+//! - `MUST NOT` start twice: a second `start` returns `Err` (mechanism: `match
+//!   DNSPort.get()` + `Result`).
+//! - `MUST` report success only after both sockets are registered: `start`
+//!   blocks on `Receiver::recv` and returns `Err` on bind failure, port `0`, a
+//!   build failure, or a sender dropped before reporting (mechanism: `mpsc`
+//!   channel + `Result`).
+//! - `DeliverStartupReport` logs an undeliverable report when the `start`
+//!   receiver is gone (mechanism: `match Sender.send`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Any name outside `*.editor.land`: `REFUSED` — Mist forwards nothing.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - `DNSPort` is process-wide and write-once; the detached server has no
+//!   shutdown handle and ends only with the process.
+//! - The preferred port is a request, not a guarantee: the OS may assign
+//!   another port, and the returned value is the bound one.
+//!
+//! Because: the server runs on a detached thread that reports the real bound
+//! port over a channel, so `start` can never advertise success for an unbound
+//! socket.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -59,7 +75,7 @@ pub mod Resolver;
 
 pub mod ForwardSecurity;
 
-// LAND-PATCH B7-S6 P1: WebSocket transport for the Sky↔Cocoon
+// WebSocket transport for the Sky↔Cocoon extension-API path
 pub mod WebSocket;
 
 #[cfg(test)]
@@ -90,8 +106,8 @@ pub static DNSPort:OnceCell<u16> = OnceCell::new();
 /// ## Example
 ///
 /// ```rust
-/// use Mist::dns_port;
-/// let port = dns_port();
+/// use Mist::Port;
+/// let port = Port();
 /// if port > 0 {
 /// 	println!("DNS server is running on port {}", port);
 /// } else {
@@ -150,12 +166,19 @@ fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 /// ## Parameters
 ///
 /// * `preferred_port` - The preferred port number to use. If this port is
-///   already in use, portpicker will find an alternative available port.
+///   already in use, the server falls back to an OS-assigned ephemeral port.
 ///
 /// ## Returns
 ///
 /// `Ok(port)` with the port number the server is listening on,
 /// or an error if the server failed to start.
+///
+/// ## Errors
+///
+/// Returns `Err` when the server was already started, when the Tokio runtime
+/// or the DNS catalog cannot be built, when the UDP or TCP socket cannot be
+/// bound, when the bound port is `0`, or when the detached server task ends
+/// before reporting a bound port.
 ///
 /// ## Example
 ///
@@ -218,7 +241,6 @@ pub fn start(preferred_port:u16) -> Result<u16> {
 			let Loopback = IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1));
 
 			// Bind once and keep the socket: this is the authoritative bind.
-			// There is no longer a throwaway probe that can disagree with it.
 			let UDPSocket =
 				match Socket::bind(SocketAddr::new(Loopback, preferred_port))
 					.await

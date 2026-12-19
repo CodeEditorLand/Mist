@@ -1,16 +1,17 @@
 //! # Mist::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Mist::Assembly` (the Mist Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Mist, "Mist")`: macro-generated test
+//!   of the `Mist::Assembly` declaration.
+//! - `MUST` fail the test when `Assembly::Graph` does not fold and validate, or
+//!   when the declaration fails `Check` with an unaddressed material
+//!   (mechanism: macro-generated assertions).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Nothing at this level: an assertion failure fails the test; the material
+//!   implementations are not exercised.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

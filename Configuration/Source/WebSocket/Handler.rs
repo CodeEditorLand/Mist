@@ -1,20 +1,24 @@
 //! # WebSocket::Handler: the per-method handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One closure per JSON-RPC method: it receives the params value and resolves
-//! to the result value or an error string.
+//! - `Type = Arc<dyn Fn(<Params>) -> BoxFuture<'static, Result<Value, String>>
+//!   + Send + Sync>`: one handler per JSON-RPC method, receiving the params
+//!   value and resolving to the result value or an error string.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A blocking handler: the return is a boxed future, so a handler that would
-//!   block the frame loop must spawn instead.
+//! - Declaration only: no dispatch or registration; `Registry` stores handlers
+//!   and `Connection::Fn` invokes them.
+//! - The return is a boxed future, so a blocking handler must spawn instead of
+//!   blocking the frame loop.
 
 use std::sync::Arc;
 
 use futures_util::future::BoxFuture;
 use serde_json::Value;
 
+/// Per-method JSON-RPC handler receiving the params value.
 pub type Type = Arc<
 	dyn Fn(Value) -> BoxFuture<'static, Result<Value, String>> + Send + Sync,
 >;

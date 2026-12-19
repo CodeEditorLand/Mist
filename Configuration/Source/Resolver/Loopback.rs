@@ -1,18 +1,24 @@
 //! # Resolver::Loopback: the in-zone short-circuit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A `reqwest` DNS resolver that answers every `*.editor.land` name with
-//! `127.0.0.1` and yields nothing for any other name, so `reqwest` falls
-//! through to the system resolver.
+//! - `Struct` implements `reqwest::dns::Resolve`.
+//! - `New(<ReservedPort>) -> Struct`: builds the resolver; the port is reserved
+//!   and unused.
+//! - `resolve(<Name>) -> Resolving`: returns `[127.0.0.1:0]` for `editor.land`
+//!   or a name ending in `.editor.land`, and an empty iterator otherwise
+//!   (mechanism: `match`).
+//! - `MUST NOT` forward an out-of-zone name: that arm yields no address, so
+//!   `reqwest` falls through to the system resolver (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A forwarded name: an out-of-zone query yields no address here.
-//! - A second constructor name: `New` is the only one.
+//! - The in-zone answer is the constant `127.0.0.1:0`: no server is consulted
+//!   and the port plays no part in the result.
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
+/// Resolver that short-circuits `editor.land` names to loopback.
 pub struct Struct;
 
 impl Struct {
@@ -22,6 +28,8 @@ impl Struct {
 }
 
 impl reqwest::dns::Resolve for Struct {
+	/// Returns `127.0.0.1:0` for `editor.land` and names ending in
+	/// `.editor.land`; yields no address for any other name.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
 		let NameString = Name.as_str().to_string();
 

@@ -1,23 +1,26 @@
 //! # Template: the Element index card for Mist
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The card `Land/Element/README.md` shows for this Element: the emoji it
-//! leads with and the link to its repository, composed with Topcoat's `view!`
-//! from the model `Template::Model::Struct`.
+//! - `Emoji: &str = "🌫️"`: the emoji the index card leads with.
+//! - `Template(<Model>) -> impl View + use<'_>`: renders `"🌫️
+//!   [**<Name>**](<URL>)"` through Topcoat's `view!` from
+//!   `Template::Model::Struct`.
+//! - `MUST` take the name and link from the model: neither is typed in this
+//!   file (mechanism: type; only `Emoji` is a literal).
+//! - `MUST` export one entry: `Template` is the single card function
+//!   (mechanism: one `pub fn` in the file).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Element owns the shape of its own entry. `Maintain Template` collects
-//! this file through `Grammar::Template!`, feeds it the model and writes
-//! the index; the Element never edits the index by hand.
+//! - Escaping is Topcoat's: interpolated name and URL are escaped by `view!`;
+//!   the literal link markup is not sanitised.
+//! - Not a module of the `Mist` library: this file is not declared in
+//!   `Library.rs` and is collected by `Maintain Template` through
+//!   `Grammar::Template!`.
 //!
-//! ## What it refuses
-//!
-//! - A hand-typed name or link: both come from the model the registry feeds.
-//! - A second card: the one exported `Template` function is the entry.
-//! - Markdown that Topcoat escapes: the literal pieces are HTML-inert, and the
-//!   interpolated values are escaped by Topcoat, which is what a name needs.
+//! Because: the Element owns the shape of its own entry, and `Maintain
+//! Template` writes the index, so the Element never edits the index by hand.
 
 use topcoat::{
 	context::Cx,

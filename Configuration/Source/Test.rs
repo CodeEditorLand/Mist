@@ -1,14 +1,19 @@
 //! # Mist::Test: the DNS startup tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers the DNS port lifecycle, building the catalog and the zone, and the
-//! startup-report helper's behaviour when its receiver has gone.
+//! - `#[cfg(test)]` module with four tests: the port lifecycle (`start` sets
+//!   `Port`, a second `start` is `Err`), `Server::Build::Fn`,
+//!   `Zone::Record::Fn`, and `DeliverStartupReport` with a dropped receiver.
+//! - `MUST NOT` ship: behind `#[cfg(test)]` (mechanism: `cfg`).
+//! - `MUST` keep the three `DNSPort` assertions in one test: the cell is
+//!   process-wide and tests run concurrently (mechanism: single
+//!   `test_dns_port_lifecycle`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the module is behind `#[cfg(test)]`, so it compiles
-//!   only under test and never enters the binary.
+//! - No socket is bound or queried here beyond `start`; the catalog and zone
+//!   tests only check that the builders succeed.
 
 use std::sync::mpsc;
 
@@ -17,7 +22,7 @@ use anyhow::Result;
 use crate::{DeliverStartupReport, Port, Server, Zone, start};
 use super::*;
 
-// The DNS_PORT OnceCell is process-wide. Keeping the three assertions
+// The DNSPort OnceCell is process-wide. Keeping the three assertions
 // that depend on its state in one test makes them independent of test
 // execution order (Rust runs tests concurrently in one process).
 #[test]

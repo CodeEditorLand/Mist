@@ -1,17 +1,24 @@
 //! # Server::Serve: bind and serve
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Binds `127.0.0.1:{Port}` for UDP and TCP, checks both sockets are loopback,
-//! and serves the catalog until shutdown.
+//! - `Fn(<Catalog>, <Port>) -> Result<()>`: binds `127.0.0.1:<Port>` for UDP
+//!   and TCP, checks both sockets are loopback, registers them on a hickory
+//!   `Server` and awaits `block_until_done`.
+//! - `MUST` refuse a non-loopback bind: the requested address, the bound UDP
+//!   socket and the bound TCP listener are each rejected unless loopback
+//!   (mechanism: `match` on `IpAddr` and `M!(Guard(..))` returning `Err`).
+//! - Refuses bind, address and server failures as `Err` (mechanism: `Result`
+//!   with `M!(Try_Anyhow(..))`).
+//! - `Const`: 65 535, the outgoing TCP response buffer capacity, read by `Fn`
+//!   alone.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A non-loopback bind: the requested address, the bound UDP socket and the
-//!   bound TCP listener are each rejected unless loopback.
-//!
-//! Implementation detail: `Const` is the outgoing TCP response buffer, read by
-//! `Fn` alone.
+//! - No shutdown handle: the function returns only when `block_until_done` ends
+//!   or fails.
+//! - The port is not verified free before binding: a conflict surfaces as an
+//!   `Err` from `UdpSocket::bind`.
 
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr},
@@ -31,6 +38,14 @@ use tokio::net::UdpSocket;
 /// `editor.land` catalog ever sees.
 const Const:usize = 65_535;
 
+/// Binds `127.0.0.1:<Port>` for UDP and TCP and serves `Catalog` until the
+/// server stops.
+///
+/// # Errors
+///
+/// Returns `Err` when the requested address is not loopback, when either
+/// socket fails to bind or report a loopback address, or when the server
+/// ends with an error.
 pub async fn Fn(
 	Catalog:hickory_server::zone_handler::Catalog,
 

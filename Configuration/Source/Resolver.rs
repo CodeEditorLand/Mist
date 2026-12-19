@@ -1,17 +1,20 @@
 //! # Mist::Resolver: DNS resolution for the private network
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Routes `*.editor.land` queries to loopback and lets every other name fall
-//! through to system resolution. The in-zone short-circuit is the security
-//! property; the tokio resolver is a placeholder for a client that does not
-//! exist yet.
+//! - Declares `Land`, `Loopback` and `Tokio`.
+//! - `Loopback::Struct` answers `*.editor.land` with `127.0.0.1` and yields no
+//!   address for any other name, so `reqwest` falls through to system
+//!   resolution (mechanism: `match` in `Resolve::resolve`).
+//! - `MUST NOT` resolve a name outside the zone here: the out-of-zone arm
+//!   returns an empty iterator (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A forwarder: no name outside the zone is resolved here.
-//!
-//! Schema index: `Resolver` declares its child modules.
+//! - `Tokio::Struct` is a declaration-only placeholder: no hickory client
+//!   exists, so nothing in this module sends a query.
+//! - Schema index: this file declares its child modules and holds no definition
+//!   of its own; `Test` is a `#[cfg(test)]` module.
 
 pub mod Land;
 

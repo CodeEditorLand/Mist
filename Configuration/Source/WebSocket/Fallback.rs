@@ -1,20 +1,27 @@
 //! # WebSocket::Fallback: the catch-all handler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One closure that receives the method name alongside the params, so a single
-//! handler can forward any unregistered method into an existing dispatcher.
+//! - `Type = Arc<dyn Fn(<Method>, <Params>) -> BoxFuture<'static, Result<Value,
+//!   String>> + Send + Sync>`: one closure that receives the method name
+//!   alongside the params.
+//! - `MUST` accept any method name, so one fallback can route unregistered
+//!   methods into an existing dispatcher (mechanism: `String` method
+//!   parameter).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent unknown method: a registry with no fallback answers the caller
-//!   with `Unknown method` rather than dropping the frame.
+//! - Declaration only: no dispatch or storage; `Registry` holds the fallback
+//!   and `Connection::Fn` invokes it.
+//! - A registry with no fallback answers `Unknown method` rather than dropping
+//!   the frame (mechanism: `Connection::Fn` `None` arm).
 
 use std::sync::Arc;
 
 use futures_util::future::BoxFuture;
 use serde_json::Value;
 
+/// Catch-all handler that receives the method name alongside the params.
 pub type Type = Arc<
 	dyn Fn(String, Value) -> BoxFuture<'static, Result<Value, String>>
 		+ Send

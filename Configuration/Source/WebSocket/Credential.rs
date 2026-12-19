@@ -1,15 +1,17 @@
 //! # WebSocket::Credential: constant-time credential check
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compares a presented credential against the expected hex secret without
-//! leaking where they differ: the loop always runs the full expected length and
-//! a length mismatch fails through the same accumulator.
+//! - `Fn(<Candidate>, <ExpectedHex>) -> bool`: compares a presented credential
+//!   against the expected hex secret.
+//! - `MUST NOT` return early on the first differing byte: the loop always runs
+//!   over the full expected length and a length mismatch folds into the same
+//!   accumulator (mechanism: `usize` XOR/OR accumulator).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An early return on the first differing byte, which would leak its
-//!   position.
+//! - Covers this function's byte loop only; no claim is made about compiler or
+//!   hardware reordering at the call site.
 
 /// Compares a presented credential against the expected hex secret
 /// in constant time.

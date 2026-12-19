@@ -1,19 +1,21 @@
 //! # Mist::Assembly: the Mist Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Mist: the materials it implements and the
-//! provider keys it requires and provides.
+//! - `Connective::Element_Assembly!` declares `Name: "Mist"` with materials
+//!   `Zone` (`Exchange::Route`), `Resolver` (`Exchange::Deliver`), `WebSocket`
+//!   (`Exchange::Stream`) and `ForwardSecurity` (`Custody::Isolate`); requires
+//!   `clock` and `socket`; provides `dns`.
+//! - `MUST` place each material's operation inside its division; a material
+//!   outside its division is refused by the assembly check (mechanism:
+//!   `Element_Assembly!` expansion, exercised by `Test/Assembly.rs`).
+//! - `MUST NOT` declare an unnamed material or a duplicate key (mechanism:
+//!   `Element_Assembly!` validation).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Mist into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Nothing at this level: declaration file; the implementations live in
+//!   `Zone`, `Resolver`, `WebSocket` and `ForwardSecurity`.
 
 Connective::Element_Assembly! {
 	Name: "Mist",

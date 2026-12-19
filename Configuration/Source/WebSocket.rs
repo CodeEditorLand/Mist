@@ -1,21 +1,29 @@
 //! # Mist::WebSocket: JSON-RPC over WebSocket
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Local-first JSON-RPC for the Sky <-> Cocoon direct path (B7-S6), removing
-//! the Tauri-invoke plus Mountain-gRPC double hop on extension-API traffic.
-//! Every text frame is a JSON envelope - `{id, method, params}` for a request,
-//! `{id, result}` or `{id, error}` for a reply - and a null id is a
-//! notification the peer must not answer.
+//! - Declares `Authorize`, `Client`, `Connection`, `Credential`, `Error`,
+//!   `Fallback`, `Handler`, `Pending`, `Registry`, `Secret`, `Serve` and
+//!   `Timeout`.
+//! - Wire format: every text frame is a JSON envelope, `{id, method, params}`
+//!   for a request and `{id, result}` or `{id, error}` for a reply; a null id
+//!   is a notification the peer must not answer.
+//! - `MUST` refuse an unauthenticated upgrade when a secret is configured: the
+//!   header, the query parameter and the subprotocol are the only three forms
+//!   accepted (mechanism: `Authorize::Fn` returns `Err(ErrorResponse)` with
+//!   `403`).
+//! - `MUST NOT` dispatch a binary frame: binary frames are logged and ignored
+//!   until phase 2 (mechanism: `match` arm in `Connection::Fn`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unauthenticated upgrade, when a secret is configured: the header, the
-//!   query parameter and the subprotocol are the only three forms accepted.
-//! - A forwarded frame: binary frames are logged and ignored until phase 2.
+//! - Nothing at this level: schema index; this file declares its children and
+//!   holds no definition of its own.
+//! - No reconnect, binary payload path or JSON-RPC batch support exists in this
+//!   module tree.
 //!
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! Because: it removes the Tauri-invoke plus Mountain-gRPC double hop on
+//! extension-API traffic for the Sky <-> Cocoon direct path.
 
 pub mod Authorize;
 

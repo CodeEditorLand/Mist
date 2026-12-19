@@ -86,7 +86,7 @@ pub(crate) async fn Fn(
 							},
 
 							Err(ErrorMessage) => {
-								serde_json::json!({ "id": Identifier, "error": ErrorMessage })
+								serde_json::json!({ "error": ErrorMessage, "id": Identifier })
 							},
 						}
 					},
@@ -101,15 +101,15 @@ pub(crate) async fn Fn(
 									},
 
 									Err(ErrorMessage) => {
-										serde_json::json!({ "id": Identifier, "error": ErrorMessage })
+										serde_json::json!({ "error": ErrorMessage, "id": Identifier })
 									},
 								}
 							},
 
 							None => {
 								serde_json::json!({
-									"id": Identifier,
 									"error": format!("Unknown method: {}", Method),
+									"id": Identifier,
 								})
 							},
 						}

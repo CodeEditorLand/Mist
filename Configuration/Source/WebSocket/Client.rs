@@ -122,10 +122,10 @@ impl Struct {
 		let Pending:Pending::Type = Arc::new(bbtree::BBTreeMap::new());
 
 		let SelfReference = Arc::new(Self {
-			Sink,
-			Pending:Pending.clone(),
-			NextIdentifier:AtomicU64::new(1),
 			Closed:AtomicBool::new(false),
+			NextIdentifier:AtomicU64::new(1),
+			Pending:Pending.clone(),
+			Sink,
 		});
 
 		// Reader task: drains incoming frames and resolves pending
@@ -325,9 +325,9 @@ impl Struct {
 				}
 
 				let Error = Error::Enum::Timeout {
-					Method:Method.to_string(),
-
 					Identifier,
+
+					Method:Method.to_string(),
 
 					Millis:Deadline.as_millis() as u64,
 				};

@@ -52,6 +52,28 @@ panic = "abort"
 opt-level = 0
 incremental = false
 
+# ---------------------------------------------------------------------------
+# Mist hot dev crates: built at -O3 in dev; every other dependency stays at
+# the template's `[profile.dev.package."*"] opt-level = 0`.
+# ---------------------------------------------------------------------------
+[profile.dev.package.hickory-server]
+opt-level = 3
+
+[profile.dev.package.hickory-proto]
+opt-level = 3
+
+[profile.dev.package.tokio]
+opt-level = 3
+
+[profile.dev.package.tokio-tungstenite]
+opt-level = 3
+
+[profile.dev.package.futures-util]
+opt-level = 3
+
+[profile.dev.package.serde_json]
+opt-level = 3
+
 [profile.release]
 opt-level = 3
 codegen-units = 1
@@ -69,53 +91,19 @@ rustflags = ["-C", "link-arg=-zstack-size=1048576"]
 # Apple: share monomorphised generics across crates (from every Element
 # configuration) plus Grove's dynamic_lookup link arguments.
 [target.x86_64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
 
 [target.aarch64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
-# ---------------------------------------------------------------------------
-# Mist hot dev crates: built at -O3 in dev; every other dependency stays at
-# the template's `[profile.dev.package."*"] opt-level = 0`.
-# ---------------------------------------------------------------------------
-[profile.dev.package.tokio]
-opt-level = 3
-
-[profile.dev.package.tokio-tungstenite]
-opt-level = 3
-
-[profile.dev.package.hickory-server]
-opt-level = 3
-
-[profile.dev.package.hickory-proto]
-opt-level = 3
-
-[profile.dev.package.ring]
-opt-level = 3
-
-[profile.dev.package.reqwest]
-opt-level = 3
-
-[profile.dev.package.serde]
-opt-level = 3
-
-[profile.dev.package.serde_json]
-opt-level = 3
-
-[profile.dev.package.futures-util]
-opt-level = 3
-
-[profile.dev.package.tracing]
-opt-level = 3
-
-[profile.dev.package.rand]
-opt-level = 3
-
-[profile.dev.package.hex]
-opt-level = 3
-
-[profile.dev.package.once_cell]
-opt-level = 3
-
-[profile.dev.package.async-trait]
-opt-level = 3
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]

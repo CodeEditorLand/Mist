@@ -39,7 +39,7 @@
 	</tr>
 </table>
 
-DNS isolation for the `editor.land` private network.
+DNS Isolation for the `editor.land` Private Network 🌫️
 
 > **Development environments that communicate over the public internet expose
 > services to unnecessary risk. DNS resolution for local services goes through
@@ -52,7 +52,8 @@ editor and the outside world."_
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Crates.io](https://img.shields.io/crates/v/Mist.svg)](https://crates.io/crates/Mist)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
-[![Rust Version](https://img.shields.io/badge/Rust-1.75+-orange.svg)](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.85.0+-orange.svg)](https://www.rust-lang.org/)
+[![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 
 **[Rust API Documentation](https://rust.documentation.mist.editor.land/)** 📖
 
@@ -61,72 +62,88 @@ editor and the outside world."_
 ## Overview 📋
 
 **Mist** provides DNS isolation and private network resolution for the **Land**
-Code Editor. It creates a secure DNS sandbox that resolves all `*.editor.land`
-domains locally to `127.0.0.1`, ensuring that all private network communication
-remains local and secure. External DNS queries are restricted to a strict
-allowlist, preventing sidecars from accessing arbitrary external hosts.
+Code Editor. It runs a local authoritative DNS server for the `editor.land`
+zone: every in-zone name resolves to loopback (`127.0.0.0/24`), every name
+outside the zone is refused, and no query ever leaves the machine.
 
 Editor components need to discover each other on the private network, but
 standard DNS resolution leaks queries to external resolvers. Mist solves this by
-running a local authoritative DNS server for the `editor.land` zone - every
-query stays on the machine, and nothing escapes to the public internet.
+answering `editor.land` itself - there is no allowlist and no forwarder, so
+there is nothing to leak.
+
+Mist also carries the direct **Sky** 🌌 ↔ **Cocoon** 🦋 path: a local-first
+`JSON`-RPC `WebSocket` transport with a per-spawn shared secret, removing the
+Tauri-invoke + `gRPC` double hop for high-frequency extension-API traffic.
 
 **Mist is engineered to:**
 
-1. **Provide Private DNS Resolution** - Operate a local DNS server authoritative
-   for the `editor.land` zone, resolving all subdomains to `127.0.0.1` for
-   secure local communication.
-2. **Enforce Forward Security** - Implement a forward allowlist that only
-   permits DNS resolution to specific, trusted external domains (e.g.,
-   `update.editor.land`).
-3. **Bridge Sky** 🌌 **and Cocoon** 🦋 **Directly** - Run a local-first
-   `JSON`-RPC `WebSocket` transport (`Source/WebSocket.rs`) with shared-secret
-   authentication, removing the Tauri-invoke + `gRPC` double hop for
-   high-frequency extension-API traffic.
-4. **Enable Sidecar Isolation** - Allow `Node.js` sidecars (like **Cocoon** 🦋)
-   to use the local DNS server via a custom DNS override, ensuring they cannot
-   access arbitrary external hosts.
+1. **Serve the Zone Authoritatively** - Hold one zone handler for `editor.land.`
+   built from the SOA/NS/A records `Zone::Record::Fn` produces, so hickory
+   answers in-zone queries authoritatively (`Zone`, `Server`).
+2. **Refuse Everything Else** - No allowlist and no forwarder: any name outside
+   `editor.land.` has no zone handler and is answered `REFUSED`
+   (`ForwardSecurity`, `Server::Build`).
+3. **Bridge Sky and Cocoon Directly** - Run a `JSON`-RPC `WebSocket` transport
+   (`Configuration/Source/WebSocket/`) with shared-secret authentication on
+   every upgrade request (`WebSocket::Authorize`, `WebSocket::Secret`).
+4. **Resolve Locally for Consumers** - Short-circuit `*.editor.land` to
+   `127.0.0.1` for a `reqwest` DNS override and keep the DNS server bound to
+   loopback only (`Resolver::Loopback`, `Server::Serve`).
 
 ---
 
-## Key Features 🔒
+## Key Features 🌫️
 
-**Private DNS Zone** - Authoritative zone for `*.editor.land` domains. All
-subdomains resolve to `127.0.0.1`, creating a fully isolated private network for
-the editor's internal services. No DNS queries ever leave the machine.
+**Authoritative Zone** - `Zone::Record::Fn` builds the `editor.land.` records
+(SOA, NS, A); `Zone::Authority::Fn` loads them into one in-memory zone handler;
+`Zone::Custom` builds a handler for an arbitrary origin and refuses a record set
+with no SOA.
 
-**Forward Security** - Allowlist-based DNS forwarding prevents sidecars from
-reaching arbitrary external hosts. Only explicitly trusted domains (such as
-`update.editor.land`) can be resolved externally. All other queries are refused
-by default.
+**Explicit Refusal** - Mist forwards nothing. `Server::Build::Fn` holds exactly
+one zone handler, so hickory answers in-zone queries authoritatively and
+`REFUSED` for every other name. `ForwardSecurity` documents the boundary and
+`Test/Integration.rs` pins both halves.
 
-**Dynamic Port Allocation** - Automatically finds available ports using
-`portpicker`, avoiding port conflicts with other services. Prefers a
-configurable starting port and falls back to system-assigned ports when needed.
+**Loopback Binding** - `Server::Serve` binds UDP and TCP to `127.0.0.1` only; no
+external host can query the private DNS server.
 
-**WebSocket Transport** - `Source/WebSocket.rs` implements a local-first
-`JSON`-RPC channel for the direct Sky↔Cocoon path, replacing the Tauri-invoke +
-`Mountain` ⛰️ `gRPC` double hop for the ~95% of `IPC` traffic that is
-extension-API calls. Every spawn gets a random 32-byte shared secret, presented
-by clients via the `X-Land-Secret` header, a `?secret=` query parameter, or a
-`Sec-WebSocket-Protocol` entry (browsers cannot set custom upgrade headers);
-connections presenting none of the three are rejected with `403 Forbidden`.
-Reconnect uses exponential backoff (100ms → 5s cap, 30s give-up).
+**Dynamic Port Allocation** - `Mist::start` binds `127.0.0.1:{preferred_port}`,
+falls back to an OS-assigned ephemeral port when that address is unavailable or
+`preferred_port` is `0`, waits for the server to report the port it actually
+bound, stores it in `DNSPort` and returns it.
 
-**Loopback Binding** - The DNS server binds exclusively to `127.0.0.1`, ensuring
-no external host can query the private DNS server. Combined with the forward
-allowlist, this creates a complete network boundary.
+**Async and Blocking Servers** - `Server` runs the async hickory server;
+`Server::Blocking` is the synchronous wrapper for callers that cannot hold a
+runtime.
+
+**WebSocket Transport** - `WebSocket` implements a local-first `JSON`-RPC
+channel for the direct Sky↔Cocoon path. Every spawn gets a random 32-byte shared
+secret (`WebSocket::Secret`); clients present it as an `X-Land-Secret` header, a
+`?secret=<hex>` query parameter, or a `Sec-WebSocket-Protocol` entry (browsers
+cannot set custom upgrade headers). Connections presenting none of the three are
+rejected with `403 Forbidden` before any message is read.
+
+**Typed Invoke Surface** - `WebSocket::Registry` is the method dispatch table,
+`Handler` the per-method handler, `Fallback` the catch-all, `Pending` the
+in-flight request map, `Timeout` the per-request deadline, `Error` the typed
+invoke failures and `Credential` the constant-time secret check.
+
+**DNS Resolver** - `Resolver::Loopback::Struct::New` short-circuits
+`*.editor.land` to `127.0.0.1` for a `reqwest` DNS override;
+`Resolver::Land::Fn` returns the zero-size `Resolver::Tokio::Struct` stub that
+stands in for the in-zone client (the reserved port is not read).
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                   | Description                                                                                                                                                     | Key Components                          |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **Network Isolation**       | All `editor.land` DNS resolution stays local. The server binds to `127.0.0.1` only, and external queries require explicit allowlisting.                         | `Server`, `ForwardSecurity`             |
-| **Authenticated Transport** | The `WebSocket` `JSON`-RPC channel requires a per-spawn shared secret on every upgrade request; connections without it are refused before any message is read.  | `WebSocket`, `SharedSecret`             |
-| **Minimal Surface**         | A flat module structure with no unnecessary abstractions. Each module has a single, well-defined responsibility with clear public APIs.                         | `Library`, `Server`, `Zone`, `Resolver` |
-| **Composability**           | Independent DNS resolver for use by other Land components. Any consumer can create a resolver pointed at the local DNS server without additional configuration. | `Resolver`, `LandDnsResolver`           |
+| Principle                   | Description                                                                                                                                                    | Key Components                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| **Network Isolation**       | All `editor.land` resolution stays local. The server binds to `127.0.0.1` only, the zone resolves to `127.0.0.0/24`, and nothing is forwarded.                 | `Server`, `Zone`, `ForwardSecurity`              |
+| **Explicit Refusal**        | Any name outside `editor.land.` has no zone handler and is answered `REFUSED`; there is no allowlist and no forwarder to fall back on.                         | `ForwardSecurity`, `Server::Build`               |
+| **Authenticated Transport** | The `WebSocket` `JSON`-RPC channel requires a per-spawn shared secret on every upgrade request; connections without it are refused before any message is read. | `WebSocket`, `Authorize`, `Secret`, `Credential` |
+| **Minimal Surface**         | A flat module structure with no unnecessary abstractions. Each module has a single, well-defined responsibility with a clear public API.                       | `Library`, `Server`, `Zone`, `Resolver`          |
+| **Composability**           | An independent resolver for other Land components: a consumer creates a resolver pointed at the local DNS server without additional configuration.             | `Resolver::Loopback`, `Resolver::Land`           |
 
 ---
 
@@ -136,65 +153,88 @@ allowlist, this creates a complete network boundary.
 graph LR
     classDef mist     fill:#e0f0ff,stroke:#2471a3,stroke-width:2px,color:#001030;
     classDef zone     fill:#d4f5d4,stroke:#27ae60,stroke-width:1px,color:#0a3a0a;
-    classDef forward  fill:#fff3c0,stroke:#f39c12,stroke-width:1px,stroke-dasharray:5 5,color:#5a3e00;
+    classDef refuse   fill:#fff3c0,stroke:#f39c12,stroke-width:1px,color:#5a3e00;
     classDef consumer fill:#f0d0ff,stroke:#9b59b6,stroke-width:1px,color:#2c0050;
     classDef external fill:#ebebeb,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#333;
 
     subgraph CONSUMERS["Land Components - DNS + WebSocket Clients"]
-        Mountain["Mountain ⛰️\nstarts Mist, reads DnsPort"]:::consumer
+        Mountain["Mountain ⛰️\nstarts Mist, reads DNSPort"]:::consumer
         Cocoon["Cocoon 🦋\nNode.js sidecar (DNS override + WebSocket peer)"]:::consumer
-        Air["Air 🪁\nHTTP client with custom DNS"]:::consumer
+        Air["Air 🪁\nHTTP client with Loopback resolver"]:::consumer
         Sky["Sky 🌌\nbrowser workbench (WebSocket peer)"]:::consumer
     end
 
     subgraph MIST["Mist 🌫️ - Local DNS + WebSocket Server (127.0.0.1:PORT)"]
         direction TB
-        Server["Server.rs - Hickory DNS\nUDP + TCP listeners"]:::mist
-        Zone["Zone.rs - Authoritative Zone\n*.editor.land → 127.0.0.1\nSOA/NS/A records"]:::zone
-        Forward["ForwardSecurity.rs - Allowlist\nupdate.editor.land only"]:::forward
-        Resolver["Resolver.rs - LandDnsResolver"]:::mist
-        WSTransport["WebSocket.rs - Sky↔Cocoon JSON-RPC\nshared-secret auth"]:::mist
+        Server["Server - Hickory DNS\nUDP + TCP listeners on loopback"]:::mist
+        Zone["Zone - Authoritative Zone\nSOA/NS/A for editor.land"]:::zone
+        Refuse["ForwardSecurity - no forwarder\nout-of-zone → REFUSED"]:::refuse
+        Resolver["Resolver - Loopback short-circuit\nLand/Tokio stub"]:::mist
+        WSTransport["WebSocket - Sky↔Cocoon JSON-RPC\nshared-secret auth"]:::mist
 
         Server --> Zone
-        Server --> Forward
+        Server --> Refuse
         Server --> Resolver
     end
 
-    subgraph INTERNET["External ☁️"]
-        UpdateServer["update.editor.land\nallowlisted only"]:::external
-    end
+    Other["Any name outside editor.land."]:::external
 
-    Mountain -- spawns + DnsPort --> Server
+    Mountain -- spawns + DNSPort --> Server
     Cocoon -- DNS queries --> Server
     Air -- DNS queries --> Resolver
     Cocoon <--> WSTransport
     Sky <--> WSTransport
-    Forward -- forwards allowed --> UpdateServer
+    Other -- no zone handler --> Refuse
 ```
 
 **Connection paths:**
 
-| Path                  | Protocol                           | Use Case                                                    |
-| --------------------- | ---------------------------------- | ----------------------------------------------------------- |
-| Mountain ⛰️ → Mist 🌫️ | Process spawn + port handoff       | Application initialization, reads `DnsPort` managed state   |
-| Cocoon 🦋 → Mist 🌫️   | DNS over UDP/TCP to `127.0.0.1`    | `Node.js` sidecar DNS resolution for `editor.land` domains  |
-| Air 🪁 → Mist 🌫️      | `LandDnsResolver` (Hickory client) | HTTP client DNS configured to use local resolver            |
-| Cocoon 🦋 ↔ Mist 🌫️   | `JSON`-RPC over `WebSocket`        | Direct Sky↔Cocoon extension-API traffic, shared-secret auth |
-| Sky 🌌 ↔ Mist 🌫️      | `JSON`-RPC over `WebSocket`        | Browser workbench side of the same direct transport         |
-| Mist 🌫️ → External    | UDP DNS (allowlisted only)         | Forwarding queries for `update.editor.land`                 |
+| Path                  | Protocol                         | Use Case                                                    |
+| --------------------- | -------------------------------- | ----------------------------------------------------------- |
+| Mountain ⛰️ → Mist 🌫️ | Process spawn + port handoff     | Application initialization, reads `DNSPort` managed state   |
+| Cocoon 🦋 → Mist 🌫️   | DNS over UDP/TCP to `127.0.0.1`  | `Node.js` sidecar DNS resolution for `editor.land` domains  |
+| Air 🪁 → Mist 🌫️      | `Resolver::Loopback` (`reqwest`) | HTTP client DNS configured to use the local resolver        |
+| Cocoon 🦋 ↔ Mist 🌫️   | `JSON`-RPC over `WebSocket`      | Direct Sky↔Cocoon extension-API traffic, shared-secret auth |
+| Sky 🌌 ↔ Mist 🌫️      | `JSON`-RPC over `WebSocket`      | Browser workbench side of the same direct transport         |
+| Mist 🌫️ → out-of-zone | DNS `REFUSED`                    | No allowlist, no forwarder: nothing is resolved externally  |
 
 ---
 
 ## Key Components 🧩
 
-| Component           | Path                        | Description                                                                                                   |
-| ------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Library Entry       | `Source/Library.rs`         | Main library entry point, exports public API and manages DNS server state.                                    |
-| DNS Server          | `Source/Server.rs`          | DNS server implementation using Hickory, handles UDP/TCP listeners and catalog management.                    |
-| Zone Configuration  | `Source/Zone.rs`            | DNS zone configuration for `editor.land`, including record (SOA/NS/A) definitions and authority creation.     |
-| DNS Resolver        | `Source/Resolver.rs`        | `LandDnsResolver` for `reqwest` DNS override, routing `*.editor.land` to loopback; `TokioResolver` is a stub. |
-| Forward Security    | `Source/ForwardSecurity.rs` | Forward allowlist management, restricts which external domains can be resolved.                               |
-| WebSocket Transport | `Source/WebSocket.rs`       | `JSON`-RPC `WebSocket` server/client for the direct Sky↔Cocoon path, with shared-secret auth and reconnect.   |
+| Component            | Path                                           | Description                                                                               |
+| -------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Library Entry        | `Configuration/Source/Library.rs`              | Module index, `Mist::start`, `Mist::Port`, `DNSPort` and the module declarations.         |
+| Assembly             | `Configuration/Source/Assembly.rs`             | The Mist Element's `Composite` assembly declaration.                                      |
+| Template             | `Configuration/Source/Template.rs`             | Mist's local lexemes.                                                                     |
+| DNS Server           | `Configuration/Source/Server.rs`               | The loopback DNS server: async hickory server over the one zone handler.                  |
+| Server Blocking      | `Configuration/Source/Server/Blocking.rs`      | The synchronous wrapper for callers without a runtime.                                    |
+| Server Build         | `Configuration/Source/Server/Build.rs`         | The catalog: one zone handler for `editor.land.`, nothing else.                           |
+| Server Serve         | `Configuration/Source/Server/Serve.rs`         | Bind UDP/TCP to loopback and serve.                                                       |
+| Zone                 | `Configuration/Source/Zone.rs`                 | The authoritative `editor.land` zone.                                                     |
+| Zone Authority       | `Configuration/Source/Zone/Authority.rs`       | The `editor.land` handler loaded from the zone records.                                   |
+| Zone Custom          | `Configuration/Source/Zone/Custom.rs`          | A handler for an arbitrary origin; refuses a record set with no SOA.                      |
+| Zone Handler         | `Configuration/Source/Zone/Handler.rs`         | Load records into a zone handler; the serial is read from the SOA.                        |
+| Zone Record          | `Configuration/Source/Zone/Record.rs`          | Builds the SOA, NS and A records for `editor.land.`.                                      |
+| Forward Security     | `Configuration/Source/ForwardSecurity.rs`      | The DNS forward boundary: no allowlist and no forwarder; out-of-zone names are refused.   |
+| DNS Resolver         | `Configuration/Source/Resolver.rs`             | DNS resolution for the private network (`Land`, `Loopback`, `Tokio`).                     |
+| Resolver Loopback    | `Configuration/Source/Resolver/Loopback.rs`    | The in-zone short-circuit: `Struct::New` resolves `*.editor.land` to `127.0.0.1`.         |
+| Resolver Land        | `Configuration/Source/Resolver/Land.rs`        | `Fn` returns the zero-size `Resolver::Tokio::Struct` stub; the reserved port is not read. |
+| Resolver Tokio       | `Configuration/Source/Resolver/Tokio.rs`       | The stub resolver.                                                                        |
+| WebSocket            | `Configuration/Source/WebSocket.rs`            | `JSON`-RPC over `WebSocket` for the direct Sky↔Cocoon path.                               |
+| WebSocket Authorize  | `Configuration/Source/WebSocket/Authorize.rs`  | The upgrade gate: header, query parameter or subprotocol; otherwise `403 Forbidden`.      |
+| WebSocket Client     | `Configuration/Source/WebSocket/Client.rs`     | The client side of the bridge; sends the `X-Land-Secret` upgrade header.                  |
+| WebSocket Connection | `Configuration/Source/WebSocket/Connection.rs` | One accepted connection.                                                                  |
+| WebSocket Credential | `Configuration/Source/WebSocket/Credential.rs` | Constant-time credential check.                                                           |
+| WebSocket Error      | `Configuration/Source/WebSocket/Error.rs`      | Typed invoke failures.                                                                    |
+| WebSocket Fallback   | `Configuration/Source/WebSocket/Fallback.rs`   | The catch-all handler.                                                                    |
+| WebSocket Handler    | `Configuration/Source/WebSocket/Handler.rs`    | The per-method handler.                                                                   |
+| WebSocket Pending    | `Configuration/Source/WebSocket/Pending.rs`    | The in-flight request map.                                                                |
+| WebSocket Registry   | `Configuration/Source/WebSocket/Registry.rs`   | The method dispatch table.                                                                |
+| WebSocket Secret     | `Configuration/Source/WebSocket/Secret.rs`     | The per-spawn shared secret (32 random bytes, hex-encoded).                               |
+| WebSocket Serve      | `Configuration/Source/WebSocket/Serve.rs`      | The loopback listener.                                                                    |
+| WebSocket Timeout    | `Configuration/Source/WebSocket/Timeout.rs`    | The per-request deadline.                                                                 |
+| Test                 | `Configuration/Source/Test.rs`                 | The DNS startup tests.                                                                    |
 
 ---
 
@@ -202,22 +242,56 @@ graph LR
 
 ```text
 Mist/
+├── Configuration/
+│   └── Source/                     # Crate root (lib)
+│       ├── Library.rs              # Module index, start, Port, DNSPort
+│       ├── Assembly.rs             # Mist's Composite assembly
+│       ├── Template.rs             # Mist's local lexemes
+│       ├── Test.rs                 # DNS startup tests
+│       ├── ForwardSecurity.rs      # The forward boundary - nothing forwarded
+│       ├── Server.rs               # Loopback DNS server
+│       ├── Server/
+│       │   ├── Blocking.rs         # Synchronous wrapper
+│       │   ├── Build.rs            # The catalog: one zone handler
+│       │   └── Serve.rs            # Bind and serve
+│       ├── Zone.rs                 # Authoritative editor.land zone
+│       ├── Zone/
+│       │   ├── Authority.rs        # The editor.land handler
+│       │   ├── Custom.rs           # Arbitrary origin handler
+│       │   ├── Handler.rs          # Load records, read the SOA serial
+│       │   └── Record.rs           # SOA/NS/A records
+│       ├── Resolver.rs             # DNS resolution for the private network
+│       ├── Resolver/
+│       │   ├── Land.rs             # Stub builder
+│       │   ├── Loopback.rs         # In-zone short-circuit
+│       │   └── Tokio.rs            # Stub resolver
+│       ├── WebSocket.rs            # JSON-RPC over WebSocket
+│       └── WebSocket/
+│           ├── Authorize.rs        # The upgrade gate
+│           ├── Client.rs           # The client side of the bridge
+│           ├── Connection.rs       # One accepted connection
+│           ├── Credential.rs       # Constant-time credential check
+│           ├── Error.rs            # Typed invoke failures
+│           ├── Fallback.rs         # The catch-all handler
+│           ├── Handler.rs          # The per-method handler
+│           ├── Pending.rs          # The in-flight request map
+│           ├── Registry.rs         # The method dispatch table
+│           ├── Secret.rs           # The per-spawn shared secret
+│           ├── Serve.rs            # The loopback listener
+│           └── Timeout.rs          # The per-request deadline
 ├── Source/
-│   ├── Library.rs              # Library root, DNS server lifecycle
-│   ├── Server.rs               # Hickory DNS server (UDP/TCP listeners)
-│   ├── Zone.rs                 # Authoritative editor.land zone (SOA/NS/A)
-│   ├── Resolver.rs             # LandDnsResolver for consumer use
-│   ├── ForwardSecurity.rs      # Allowlist-based forward DNS
-│   └── WebSocket.rs            # JSON-RPC over WebSocket transport (Sky↔Cocoon)
-├── tests/
-│   └── integration.rs          # Integration test suite
+│   └── Template.rs                 # The template source
+├── Test/
+│   ├── Integration.rs              # Integration test suite
+│   └── Assembly.rs                 # Assembly test
 ├── Documentation/
 │   ├── GitHub/
-│   │   ├── Architecture.md     # Internal module design
-│   │   └── DeepDive.md         # In-depth technical details
+│   │   ├── Architecture.md         # Internal module design
+│   │   └── DeepDive.md             # In-depth technical details
 │   └── Rust/
-│       └── doc/                # Cargo doc output
-└── Cargo.toml
+│       └── doc/                    # Cargo doc output
+├── Cargo.toml
+└── README.md
 ```
 
 ---
@@ -225,45 +299,54 @@ Mist/
 ## In the Land Project 🔌
 
 **Mist** provides the DNS isolation that secures the Land private network. All
-`*.editor.land` domains resolve to `127.0.0.1`, preventing external network
-leakage. External DNS queries are restricted to a strict allowlist.
+`*.editor.land` names resolve to loopback (`127.0.0.0/24`), every name outside
+the zone is refused, and no query leaves the machine.
 
 **Mist** is part of the networking/IPC connectivity stack alongside **Air** 🪁
-(background daemon, uses Mist's DNS resolver for its HTTP client) and
-**Vine** 🌿 (`gRPC` protocol layer).
+(background daemon, uses Mist's resolver for its HTTP client) and **Vine** 🌿
+(`gRPC` protocol layer).
 
 ### Integration 🔗
 
 | Consumer        | How Mist is Used                                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Starts the DNS server during application initialization and provides the port to other components via the `DnsPort` managed state. |
-| **Air** 🪁      | Uses the DNS server for secure HTTP requests, configuring HTTP clients to use the local DNS resolver.                              |
+| **Mountain** ⛰️ | Starts the DNS server during application initialization and provides the port to other components via the `DNSPort` managed state. |
+| **Air** 🪁      | Uses the `Resolver::Loopback` short-circuit for secure HTTP requests, configuring HTTP clients to use the local resolver.          |
 | **SideCar** 🚃  | Spawns `Node.js` sidecars with DNS override configuration, ensuring all DNS queries go through the local server.                   |
-| **Cocoon** 🦋   | The `Node.js` extension host can resolve `editor.land` domains via the local DNS server for `gRPC` communication with Mountain.    |
+| **Cocoon** 🦋   | The `Node.js` extension host resolves `editor.land` domains via the local DNS server and is a `WebSocket` `JSON`-RPC peer.         |
+| **Sky** 🌌      | Browser workbench peer on the direct `WebSocket` `JSON`-RPC path.                                                                  |
 
 ### DNS Zone Configuration ⚙️
 
-**Authoritative Zone: `editor.land`** - All subdomains of `editor.land` resolve
-to `127.0.0.1`:
+**Authoritative Zone: `editor.land.`** - `Zone::Record::Fn` builds every record
+at TTL 300:
 
-- `code.editor.land` → `127.0.0.1`
-- `api.editor.land` → `127.0.0.1`
-- `*.editor.land` → `127.0.0.1`
+| Name                     | Type | Value                                                                                                                          |
+| ------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `editor.land.`           | SOA  | `ns1.editor.land. hostmaster.editor.land.` serial `2025010100`, refresh `86400`, retry `7200`, expire `604800`, minimum `3600` |
+| `editor.land.`           | NS   | `ns1.editor.land.`                                                                                                             |
+| `ns1.editor.land.`       | A    | `127.0.0.1`                                                                                                                    |
+| `editor.editor.land.`    | A    | `127.0.0.0`                                                                                                                    |
+| `www.editor.land.`       | A    | `127.0.0.1`                                                                                                                    |
+| `localhost.editor.land.` | A    | `127.0.0.2`                                                                                                                    |
+| `sidecar.editor.land.`   | A    | `127.0.0.3`                                                                                                                    |
+| `cocoon.editor.land.`    | A    | `127.0.0.4`                                                                                                                    |
+| `editor.land.`           | A    | `127.0.0.1`                                                                                                                    |
 
-**Forward Allowlist** - Only allowlisted external domains can be resolved:
+**No Forwarding** - Mist has no allowlist and no forwarder. `Server::Build::Fn`
+holds exactly one zone handler for `editor.land.`; every other name is answered
+`REFUSED`.
 
-- `update.editor.land` - For application updates
+**WebSocket Path** - `Configuration/Source/WebSocket/` runs a `JSON`-RPC channel
+alongside the DNS server for the direct Sky↔Cocoon path:
 
-All other external queries are refused by default.
-
-**WebSocket Path** - `Source/WebSocket.rs` runs a `JSON`-RPC channel alongside
-the DNS server for the direct Sky↔Cocoon path:
-
-- Every spawn generates a random 32-byte `SharedSecret`
-- Clients authenticate via `X-Land-Secret` header, `?secret=` query parameter,
-  or `Sec-WebSocket-Protocol` entry
+- Every spawn generates a random 32-byte `SharedSecret` (`WebSocket::Secret`)
+- Clients authenticate via the `X-Land-Secret` header, a `?secret=<hex>` query
+  parameter, or a `Sec-WebSocket-Protocol` entry
 - Connections presenting none of the three are rejected with `403 Forbidden`
-- Reconnect uses exponential backoff (100ms → 5s cap, gives up after 30s)
+  before any message is read
+- `WebSocket::Serve` binds loopback only; `Timeout` bounds each request and
+  `Pending` tracks the in-flight ones
 
 ---
 
@@ -271,24 +354,27 @@ the DNS server for the direct Sky↔Cocoon path:
 
 ### Prerequisites 📦
 
-- **Rust** 1.75 or later
+- **Rust** 1.85.0 or later (edition 2024)
 - No system DNS configuration required - Mist binds to `127.0.0.1` only
 
 ### Build 📦
 
 ```bash
 cd Element/Mist
-cargo build --release
+cargo build -p Mist
 ```
 
 ### Test 🧪
 
 ```bash
 # Run all tests
-cargo test
+cargo test -p Mist
 
-# Run integration tests
-cargo test --test integration
+# Run the integration suite
+cargo test -p Mist --test Integration
+
+# Run the assembly test
+cargo test -p Mist --test Assembly
 
 # Run with logging
 RUST_LOG=debug cargo test
@@ -297,50 +383,52 @@ RUST_LOG=debug cargo test
 ### As a Library 📦
 
 ```rust
-use Mist::start;
+use Mist::Port;
 
-// Start on preferred port 5380
-let Port = Mist::start(5380)?;
+// Start on preferred port 5380; falls back to an OS-assigned port
+let Bound = Mist::start(5380)?;
 
-// Or let the system select an available port
-let Port = Mist::start(0)?;
+// Read the port later from the global (`Mist::DNSPort` is the OnceCell itself)
+let Live = Port();
 
-println!("DNS server running on 127.0.0.1:{}", Port);
+println!("DNS server running on 127.0.0.1:{}", Live);
 ```
 
 ### Creating a DNS Resolver 🔍
 
 ```rust
-use Mist::resolver::{land_resolver, LandDnsResolver};
+use Mist::Resolver::{Land, Loopback};
 
-// Simple resolver
-let Port = Mist::dns_port();
-let Resolver = land_resolver(Port);
+let Port = Mist::Port();
 
-// Or with explicit interface
-let Resolver = LandDnsResolver::new(Port);
+// In-zone short-circuit for a reqwest DNS override
+let Resolver = Loopback::Struct::New(Port);
+
+// The zero-size stub that stands in for the in-zone client
+let Stub = Land::Fn(Port);
 ```
 
 ### Key Dependencies 🧩
 
-| Crate               | Purpose                                                        |
-| ------------------- | -------------------------------------------------------------- |
-| `hickory-server`    | DNS server implementation (`dnssec-ring` feature enabled)      |
-| `hickory-proto`     | DNS protocol implementation (`dnssec-ring` feature enabled)    |
-| `hickory-client`    | DNS client for resolvers                                       |
-| `ring`              | Cryptographic primitives (available for future DNSSEC signing) |
-| `tokio`             | Async runtime                                                  |
-| `tokio-tungstenite` | `WebSocket` protocol for the Sky↔Cocoon transport              |
-| `futures-util`      | Stream/sink combinators for the `WebSocket` server             |
-| `hex`               | Hex encoding for the `WebSocket` shared secret                 |
-| `anyhow`            | Error handling                                                 |
-| `tracing`           | Logging and instrumentation                                    |
-| `once_cell`         | Thread-safe lazy initialization                                |
-| `portpicker`        | Random port selection                                          |
-| `async-trait`       | Async trait support                                            |
-| `reqwest`           | HTTP client with DNS integration                               |
-| `rand`              | Shared-secret generation                                       |
-| `Common`            | Shared workspace types (workspace-internal crate)              |
+| Crate                               | Purpose                                                        |
+| ----------------------------------- | -------------------------------------------------------------- |
+| `hickory-server`                    | DNS server implementation (`dnssec-ring` feature enabled)      |
+| `hickory-proto`                     | DNS protocol implementation (`dnssec-ring` feature enabled)    |
+| `ring`                              | Cryptographic primitives (available for future DNSSEC signing) |
+| `tokio`                             | Async runtime                                                  |
+| `tokio-tungstenite`                 | `WebSocket` protocol for the Sky↔Cocoon transport              |
+| `futures-util`                      | Stream/sink combinators for the `WebSocket` server             |
+| `serde`, `serde_json`               | `JSON`-RPC messages and rows                                   |
+| `hex`                               | Hex encoding for the `WebSocket` shared secret                 |
+| `rand`                              | Shared-secret generation                                       |
+| `anyhow`                            | Error handling                                                 |
+| `tracing`                           | Logging and instrumentation                                    |
+| `once_cell`                         | Thread-safe lazy initialization (`DNSPort`)                    |
+| `async-trait`                       | Async trait support                                            |
+| `reqwest`                           | HTTP client with DNS integration                               |
+| `Common`                            | Shared workspace types (workspace-internal crate)              |
+| `bbtree`                            | Ordered table substrate                                        |
+| `Lexeme`, `Connective`, `Composite` | Workspace substrates, connection types and the catalogue       |
 
 ---
 
@@ -350,8 +438,8 @@ Mist enforces security at multiple layers:
 
 | Layer                 | Mechanism                                                                                                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Network isolation** | All `editor.land` domains resolve to `127.0.0.1`, preventing any external network access for private services.                                                         |
-| **Forward allowlist** | External DNS queries are restricted to a trusted allowlist, preventing sidecars from accessing arbitrary external hosts.                                               |
+| **Network isolation** | All `editor.land` names resolve to `127.0.0.0/24`, preventing any external network access for private services.                                                        |
+| **Explicit refusal**  | Mist forwards nothing: there is no allowlist and no forwarder, so any name outside `editor.land.` is answered `REFUSED`.                                               |
 | **Loopback binding**  | Both the DNS server and the `WebSocket` server only bind to `127.0.0.1`/loopback, preventing external access.                                                          |
 | **WebSocket auth**    | Every spawn's `SharedSecret` (32 random bytes) is required on the upgrade request; unauthenticated connections receive `403 Forbidden` before any RPC message is read. |
 
@@ -363,8 +451,8 @@ Mist is designed to be compatible with:
 
 | Target          | Integration                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Starts the DNS server at initialization and distributes `DnsPort` via managed state                            |
-| **Air** 🪁      | Uses `LandDnsResolver` as `reqwest` DNS override for secure HTTP requests                                      |
+| **Mountain** ⛰️ | Starts the DNS server at initialization and distributes `DNSPort` via managed state                            |
+| **Air** 🪁      | Uses `Resolver::Loopback::Struct::New` as `reqwest` DNS override for secure HTTP requests                      |
 | **Cocoon** 🦋   | Resolves `editor.land` domains through the local DNS server for `gRPC` IPC; also a `WebSocket` `JSON`-RPC peer |
 | **Sky** 🌌      | Browser workbench peer on the direct `WebSocket` `JSON`-RPC path                                               |
 | **SideCar** 🚃  | Spawns `Node.js` sidecars with DNS override pointing at the local server                                       |
@@ -373,29 +461,26 @@ Mist is designed to be compatible with:
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) -
-  DNS zone, forwarding allowlist, DNSSEC and WebSocket transport
-
 - **[Rust API Documentation](https://rust.documentation.mist.editor.land/)** 📖
+- [Architecture](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) -
+  DNS zone, the refusal boundary, DNSSEC and the WebSocket transport
+- [Deep Dive](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/DeepDive.md) -
+  in-depth technical details
 
 ---
 
 ## Related Documentation 📖
 
-- [Architecture Overview](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md)
-    - Internal module structure
-- [Deep Dive](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/DeepDive.md)
-    - In-depth technical details
 - [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
-  Complete documentation index
-- **Air** 🪁 - Background daemon that consumes Mist for HTTP client DNS -
+  complete documentation index
+- [CHANGELOG](https://github.com/CodeEditorLand/Mist/tree/Current/CHANGELOG.md) -
+  version history
+- **Air** 🪁 - background daemon that consumes Mist for HTTP client DNS -
   [GitHub](https://github.com/CodeEditorLand/Air)
 - **Vine** 🌿 - `gRPC` protocol layer -
   [GitHub](https://github.com/CodeEditorLand/Vine)
-- **Mountain** ⛰️ - Main application process -
+- **Mountain** ⛰️ - main application process -
   [GitHub](https://github.com/CodeEditorLand/Mountain)
-- [CHANGELOG](https://github.com/CodeEditorLand/Mist/tree/Current/CHANGELOG.md)
-    - Version history
 
 ---
 

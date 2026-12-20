@@ -51,7 +51,6 @@ mod Test {
 
 		assert_eq!(
 			Addresses,
-
 			vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)]
 		);
 
@@ -63,7 +62,6 @@ mod Test {
 
 		assert_eq!(
 			Resolve::resolve(&Resolver, Outside).await.unwrap().count(),
-
 			0
 		);
 	}

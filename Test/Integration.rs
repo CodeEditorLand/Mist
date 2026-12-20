@@ -370,7 +370,6 @@ fn test_non_editor_land_names_are_refused() {
 
 		assert!(
 			catalog.find(&name).is_none(),
-
 			"{refused} must have no zone handler and be REFUSED"
 		);
 	}
@@ -387,26 +386,22 @@ fn test_non_editor_land_names_are_refused() {
 /// the real forwarder rather than deleting the guard.
 #[test]
 fn test_no_forward_allowlist_claim() {
-
 	let source = include_str!("../Configuration/Source/ForwardSecurity.rs");
 
 	assert!(
 		!source.contains("DefaultForwardAllowlist"),
-
 		"ForwardSecurity.rs must not expose a forward allowlist that nothing \
 		 consumes"
 	);
 
 	assert!(
 		!source.to_lowercase().contains("forward to upstream"),
-
 		"ForwardSecurity.rs must not claim upstream forwarding, which Mist \
 		 does not implement"
 	);
 
 	assert!(
 		source.contains("REFUSED"),
-
 		"ForwardSecurity.rs must document the refusal the catalog actually \
 		 returns"
 	);
@@ -415,7 +410,6 @@ fn test_no_forward_allowlist_claim() {
 /// Test multiple DNS server instances
 #[test]
 fn test_multiple_dns_servers() {
-
 	// Two catalogs can be built independently; the port is bound by the
 	// server, not by the catalog, so no port is varied here.
 	let catalog1 = Server::Build::Fn().expect("Failed to build first catalog");
@@ -430,7 +424,6 @@ fn test_multiple_dns_servers() {
 /// Test zone record types
 #[test]
 fn test_zone_record_types() {
-
 	let zone = Zone::Record::Fn().expect("Failed to create zone");
 
 	// Check for SOA record
@@ -459,9 +452,7 @@ fn test_zone_record_types() {
 /// requires a record back.
 #[tokio::test]
 async fn test_editor_land_zone_serves_its_records() {
-
 	use hickory_proto::rr::RecordType;
-
 	use hickory_server::zone_handler::{LookupControlFlow, LookupOptions};
 
 	let catalog = Server::Build::Fn().expect("Failed to build catalog");
@@ -499,7 +490,6 @@ async fn test_editor_land_zone_serves_its_records() {
 
 	assert!(
 		!records.is_empty(),
-
 		"www.editor.land. A must be served by the zone, got an empty answer"
 	);
 
@@ -515,14 +505,12 @@ async fn test_editor_land_zone_serves_its_records() {
 
 	assert!(
 		!addresses.is_empty(),
-
 		"the answer must contain an A record for www.editor.land."
 	);
 
 	for octets in addresses {
 		assert_eq!(
 			octets[0], 127,
-
 			"www.editor.land. must resolve to a loopback address, got \
 			 {}.{}.{}.{}",
 			octets[0], octets[1], octets[2], octets[3]
@@ -537,13 +525,11 @@ async fn test_editor_land_zone_serves_its_records() {
 /// the supplied name to answer.
 #[tokio::test]
 async fn test_custom_authority_serves_supplied_records() {
-
 	use hickory_proto::rr::{
 		Record,
 		RecordType,
 		rdata::{A, SOA},
 	};
-
 	use hickory_server::zone_handler::{LookupControlFlow, LookupOptions};
 
 	let origin = Name::from_ascii("example.test.").unwrap();
@@ -551,31 +537,20 @@ async fn test_custom_authority_serves_supplied_records() {
 	let supplied = vec![
 		Record::from_rdata(
 			origin.clone(),
-
 			60,
-
 			RData::SOA(SOA::new(
 				Name::from_ascii("ns1.example.test.").unwrap(),
-
 				Name::from_ascii("hostmaster.example.test.").unwrap(),
-
 				1,
-
 				3600,
-
 				600,
-
 				86400,
-
 				60,
 			)),
 		),
-
 		Record::from_rdata(
 			Name::from_ascii("host.example.test.").unwrap(),
-
 			60,
-
 			RData::A(A::new(10, 0, 0, 7)),
 		),
 	];
@@ -619,9 +594,7 @@ async fn test_custom_authority_serves_supplied_records() {
 
 	assert_eq!(
 		addresses,
-
 		vec![[10, 0, 0, 7]],
-
 		"CustomAuthority must serve the A record its caller supplied"
 	);
 }
@@ -629,7 +602,6 @@ async fn test_custom_authority_serves_supplied_records() {
 /// Test loopback resolution
 #[test]
 fn test_loopback_resolution() {
-
 	let zone = Zone::Record::Fn().expect("Failed to create zone");
 
 	// Check that all A records resolve to 127.x.x.x
@@ -640,7 +612,6 @@ fn test_loopback_resolution() {
 
 				assert_eq!(
 					octets[0], 127,
-
 					"A record for {} should resolve to 127.x.x.x, got \
 					 {}.{}.{}.{}",
 					record.name, octets[0], octets[1], octets[2], octets[3]

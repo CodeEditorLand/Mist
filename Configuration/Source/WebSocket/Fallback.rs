@@ -19,7 +19,6 @@
 use std::sync::Arc;
 
 use futures_util::future::BoxFuture;
-
 use serde_json::Value;
 
 /// Catch-all handler that receives the method name alongside the params.
@@ -27,5 +26,4 @@ pub type Type = Arc<
 	dyn Fn(String, Value) -> BoxFuture<'static, Result<Value, String>>
 		+ Send
 		+ Sync,
-
 >;

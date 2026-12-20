@@ -30,12 +30,10 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::{
 	op::{Message, Query, ResponseCode},
 	rr::{Name, RData, RecordType},
 };
-
 use tokio::{net::UdpSocket, time::timeout};
 
 /// Maximum DNS message size accepted from the loopback server.
@@ -47,13 +45,11 @@ const QueryTimeout:Duration = Duration::from_secs(2);
 /// Loopback DNS resolver targeting Mist's own server on `127.0.0.1:<Port>`.
 #[derive(Clone, Debug)]
 pub struct Struct {
-
 	/// Port Mist's DNS server is listening on.
 	Port:u16,
 }
 
 impl Struct {
-
 	/// Builds a resolver for the loopback DNS server on `Port`.
 	pub fn New(Port:u16) -> Self { Self { Port } }
 
@@ -93,7 +89,6 @@ impl Struct {
 
 		let Socket = UdpSocket::bind(SocketAddr::new(
 			IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
-
 			0,
 		))
 		.await?;
@@ -122,7 +117,6 @@ impl Struct {
 				"DNS response for {NameText} has mismatched id: expected \
 				 {}, got {}",
 				Request.metadata.id,
-
 				Response.metadata.id
 			));
 		}
@@ -136,7 +130,6 @@ impl Struct {
 						RData::A(Address) => {
 							Addresses.push(SocketAddr::new(
 								IpAddr::V4(Address.0),
-
 								0,
 							));
 						},
@@ -144,7 +137,6 @@ impl Struct {
 						RData::AAAA(Address) => {
 							Addresses.push(SocketAddr::new(
 								IpAddr::V6(Address.0),
-
 								0,
 							));
 						},
@@ -168,7 +160,6 @@ impl Struct {
 }
 
 impl reqwest::dns::Resolve for Struct {
-
 	/// Resolves `Name` through the loopback DNS server.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
 		let NameString = Name.as_str().to_string();

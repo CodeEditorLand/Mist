@@ -40,7 +40,6 @@ pub(crate) fn Fn(
 
 	ExpectedHex:&str,
 ) -> Result<Response, ErrorResponse> {
-
 	let HeaderMatch = M!(
 		RequestValue.headers()
 			|> Header_Text("X-Land-Secret")

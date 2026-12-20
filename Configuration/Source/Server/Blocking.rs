@@ -15,6 +15,7 @@
 //!   stop it from this wrapper.
 
 use anyhow::Result;
+
 use hickory_server::zone_handler::Catalog;
 
 /// Runs `Server::Serve::Fn` on a temporary Tokio runtime, blocking the
@@ -25,6 +26,7 @@ use hickory_server::zone_handler::Catalog;
 /// Returns `Err` when the Tokio runtime cannot be built or when
 /// `Server::Serve::Fn` fails to bind or serve.
 pub fn Fn(Catalog:Catalog, Port:u16) -> Result<()> {
+
 	tokio::runtime::Runtime::new()?
 		.block_on(super::Serve::Fn(Catalog, Port))?;
 

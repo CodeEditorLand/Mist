@@ -197,10 +197,10 @@ graph LR
 | Path                  | Protocol                         | Use Case                                                    |
 | --------------------- | -------------------------------- | ----------------------------------------------------------- |
 | Mountain ⛰️ → Mist 🌫️ | Process spawn + port handoff     | Application initialization, reads `DNSPort` managed state   |
-| Cocoon 🦋 → Mist 🌫️   | DNS over UDP/TCP to `127.0.0.1`  | `Node.js` sidecar DNS resolution for `editor.land` domains  |
-| Air 🪁 → Mist 🌫️      | `Resolver::Loopback` (`reqwest`) | HTTP client DNS configured to use the local resolver        |
-| Cocoon 🦋 ↔ Mist 🌫️   | `JSON`-RPC over `WebSocket`      | Direct Sky↔Cocoon extension-API traffic, shared-secret auth |
-| Sky 🌌 ↔ Mist 🌫️      | `JSON`-RPC over `WebSocket`      | Browser workbench side of the same direct transport         |
+| Cocoon 🦋 → Mist 🌫️    | DNS over UDP/TCP to `127.0.0.1`  | `Node.js` sidecar DNS resolution for `editor.land` domains  |
+| Air 🪁 → Mist 🌫️       | `Resolver::Loopback` (`reqwest`) | HTTP client DNS configured to use the local resolver        |
+| Cocoon 🦋 ↔ Mist 🌫️    | `JSON`-RPC over `WebSocket`      | Direct Sky↔Cocoon extension-API traffic, shared-secret auth |
+| Sky 🌌 ↔ Mist 🌫️       | `JSON`-RPC over `WebSocket`      | Browser workbench side of the same direct transport         |
 | Mist 🌫️ → out-of-zone | DNS `REFUSED`                    | No allowlist, no forwarder: nothing is resolved externally  |
 
 ---
@@ -316,10 +316,10 @@ the zone is refused, and no query leaves the machine.
 | Consumer        | How Mist is Used                                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Starts the DNS server during application initialization and provides the port to other components via the `DNSPort` managed state. |
-| **Air** 🪁      | Uses the `Resolver::Loopback` short-circuit for secure HTTP requests, configuring HTTP clients to use the local resolver.          |
-| **SideCar** 🚃  | Spawns `Node.js` sidecars with DNS override configuration, ensuring all DNS queries go through the local server.                   |
-| **Cocoon** 🦋   | The `Node.js` extension host resolves `editor.land` domains via the local DNS server and is a `WebSocket` `JSON`-RPC peer.         |
-| **Sky** 🌌      | Browser workbench peer on the direct `WebSocket` `JSON`-RPC path.                                                                  |
+| **Air** 🪁       | Uses the `Resolver::Loopback` short-circuit for secure HTTP requests, configuring HTTP clients to use the local resolver.          |
+| **SideCar** 🚃   | Spawns `Node.js` sidecars with DNS override configuration, ensuring all DNS queries go through the local server.                   |
+| **Cocoon** 🦋    | The `Node.js` extension host resolves `editor.land` domains via the local DNS server and is a `WebSocket` `JSON`-RPC peer.         |
+| **Sky** 🌌       | Browser workbench peer on the direct `WebSocket` `JSON`-RPC path.                                                                  |
 
 ### DNS Zone Configuration ⚙️
 
@@ -457,10 +457,10 @@ Mist is designed to be compatible with:
 | Target          | Integration                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Starts the DNS server at initialization and distributes `DNSPort` via managed state                            |
-| **Air** 🪁      | Uses `Resolver::Loopback::Struct::New` as `reqwest` DNS override for secure HTTP requests                      |
-| **Cocoon** 🦋   | Resolves `editor.land` domains through the local DNS server for `gRPC` IPC; also a `WebSocket` `JSON`-RPC peer |
-| **Sky** 🌌      | Browser workbench peer on the direct `WebSocket` `JSON`-RPC path                                               |
-| **SideCar** 🚃  | Spawns `Node.js` sidecars with DNS override pointing at the local server                                       |
+| **Air** 🪁       | Uses `Resolver::Loopback::Struct::New` as `reqwest` DNS override for secure HTTP requests                      |
+| **Cocoon** 🦋    | Resolves `editor.land` domains through the local DNS server for `gRPC` IPC; also a `WebSocket` `JSON`-RPC peer |
+| **Sky** 🌌       | Browser workbench peer on the direct `WebSocket` `JSON`-RPC path                                               |
+| **SideCar** 🚃   | Spawns `Node.js` sidecars with DNS override pointing at the local server                                       |
 
 ---
 

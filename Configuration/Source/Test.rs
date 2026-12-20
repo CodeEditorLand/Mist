@@ -23,6 +23,7 @@ use std::sync::mpsc;
 use anyhow::Result;
 
 use crate::{DeliverStartupReport, Port, Server, Zone, start};
+
 use super::*;
 
 // The DNSPort OnceCell is process-wide. Keeping the three assertions
@@ -30,6 +31,7 @@ use super::*;
 // execution order (Rust runs tests concurrently in one process).
 #[test]
 fn test_dns_port_lifecycle() {
+
 	assert_eq!(Port(), 0, "DNS_PORT must start unset");
 
 	// Use a non-standard port for testing.
@@ -46,6 +48,7 @@ fn test_dns_port_lifecycle() {
 
 #[test]
 fn test_build_catalog_api() {
+
 	assert!(Server::Build::Fn().is_ok(), "Should be able to build catalog");
 }
 
@@ -54,18 +57,21 @@ fn test_build_catalog_api() {
 // error and no signal at all.
 #[test]
 fn test_deliver_startup_report_without_receiver() {
+
 	let (Sender, Receiver) = mpsc::channel::<Result<u16>>();
 
 	drop(Receiver);
 
 	DeliverStartupReport(
 		&Sender,
+
 		Err(anyhow::anyhow!("deliberate test failure")),
 	);
 }
 
 #[test]
 fn test_build_zone_api() {
+
 	assert!(Zone::Record::Fn().is_ok(), "Should be able to build zone");
 }
 
@@ -73,6 +79,7 @@ fn test_build_zone_api() {
 // the origin and a SOA below the apex are both refused before any insert.
 #[test]
 fn test_custom_zone_refuses_records_outside_the_origin() {
+
 	use hickory_proto::rr::{
 		Name,
 		RData,
@@ -85,15 +92,23 @@ fn test_custom_zone_refuses_records_outside_the_origin() {
 	let Soa = |At:&str| {
 		Record::from_rdata(
 			Name::from_ascii(At).expect("a name"),
+
 			60,
+
 			RData::SOA(SOA::new(
 				Name::from_ascii("ns1.example.test.").expect("a primary name"),
+
 				Name::from_ascii("hostmaster.example.test.")
 					.expect("a mailbox"),
+
 				1,
+
 				3600,
+
 				600,
+
 				86400,
+
 				60,
 			)),
 		)
@@ -101,22 +116,27 @@ fn test_custom_zone_refuses_records_outside_the_origin() {
 
 	let Outside = Record::from_rdata(
 		Name::from_ascii("host.other.test.").expect("a foreign name"),
+
 		60,
+
 		RData::A(A::new(127, 0, 0, 1)),
 	);
 
 	assert!(
 		Zone::Custom::Fn(&Origin, vec![Soa("example.test."), Outside]).is_err(),
+
 		"a record outside the origin must be refused"
 	);
 
 	assert!(
 		Zone::Custom::Fn(&Origin, vec![Soa("sub.example.test.")]).is_err(),
+
 		"a SOA below the apex must be refused"
 	);
 
 	assert!(
 		Zone::Custom::Fn(&Origin, vec![Soa("example.test.")]).is_ok(),
+
 		"an apex SOA alone is a valid zone"
 	);
 }

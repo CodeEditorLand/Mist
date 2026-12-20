@@ -16,9 +16,11 @@
 use std::sync::Arc;
 
 use futures_util::future::BoxFuture;
+
 use serde_json::Value;
 
 /// Per-method JSON-RPC handler receiving the params value.
 pub type Type = Arc<
 	dyn Fn(Value) -> BoxFuture<'static, Result<Value, String>> + Send + Sync,
+
 >;

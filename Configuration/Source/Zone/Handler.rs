@@ -25,7 +25,9 @@
 //! `Vec<Record>` input goes straight to `upsert_mut` on an `empty` handler.
 
 use anyhow::{Result, anyhow};
+
 use hickory_proto::rr::{Name, RData, Record};
+
 use hickory_server::{
 	net::runtime::TokioRuntimeProvider,
 	store::in_memory::InMemoryZoneHandler,
@@ -44,6 +46,7 @@ pub(crate) fn Fn(
 
 	Records:Vec<Record>,
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+
 	// Every record must belong to the zone it is loaded into: a record for
 	// another name would be upserted under an owner the zone never answers,
 	// and a SOA below the apex would shadow the zone's own serial. Refuse
@@ -52,7 +55,9 @@ pub(crate) fn Fn(
 		if !Origin.zone_of(&Record.name) {
 			return Err(anyhow!(
 				"record {} {} is outside zone {Origin}",
+
 				Record.name,
+
 				Record.record_type()
 			));
 		}
@@ -61,6 +66,7 @@ pub(crate) fn Fn(
 			RData::SOA(_) if Record.name != Origin => {
 				return Err(anyhow!(
 					"SOA record {} is not at the apex of zone {Origin}",
+
 					Record.name
 				));
 			},
@@ -82,8 +88,11 @@ pub(crate) fn Fn(
 
 	let mut Authority = InMemoryZoneHandler::<TokioRuntimeProvider>::empty(
 		Origin.clone(),
+
 		ZoneType::Primary,
+
 		AxfrPolicy::Deny,
+
 		None,
 	);
 
@@ -94,6 +103,7 @@ pub(crate) fn Fn(
 
 		M!(Guard(
 			Authority.upsert_mut(Record, SOASerial),
+
 			anyhow!(
 				"failed to insert {RecordName} {RecordType} into zone {Origin}"
 			)

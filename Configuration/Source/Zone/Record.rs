@@ -21,6 +21,7 @@
 //!   parameters.
 
 use anyhow::Result;
+
 use hickory_proto::rr::{
 	Name,
 	RData,
@@ -30,6 +31,7 @@ use hickory_proto::rr::{
 
 /// Builds the SOA, NS and loopback A records for `editor.land.`.
 pub fn Fn() -> Result<Vec<Record>> {
+
 	let mut Records = Vec::new();
 
 	let Origin = Name::from_ascii("editor.land.").unwrap();
@@ -46,27 +48,39 @@ pub fn Fn() -> Result<Vec<Record>> {
 
 	Records.push(Record::from_rdata(
 		Origin.clone(),
+
 		TTL,
+
 		RData::SOA(SOA::new(
 			Name::from_ascii("ns1.editor.land.").unwrap(),
+
 			Name::from_ascii("hostmaster.editor.land.").unwrap(),
+
 			2025010100u32,
+
 			Refresh,
+
 			Retry,
+
 			Expire,
+
 			Minimum,
 		)),
 	));
 
 	Records.push(Record::from_rdata(
 		Origin.clone(),
+
 		TTL,
+
 		RData::NS(NS(Name::from_ascii("ns1.editor.land.").unwrap())),
 	));
 
 	Records.push(Record::from_rdata(
 		Name::from_ascii("ns1.editor.land.").unwrap(),
+
 		TTL,
+
 		RData::A(A::new(127, 0, 0, 1)),
 	));
 
@@ -75,14 +89,18 @@ pub fn Fn() -> Result<Vec<Record>> {
 	for (Index, Subdomain) in Subdomains.iter().enumerate() {
 		Records.push(Record::from_rdata(
 			Name::from_ascii(format!("{}.editor.land.", Subdomain)).unwrap(),
+
 			TTL,
+
 			RData::A(A::new(127, 0, (Index / 255) as u8, (Index % 255) as u8)),
 		));
 	}
 
 	Records.push(Record::from_rdata(
 		Origin,
+
 		TTL,
+
 		RData::A(A::new(127, 0, 0, 1)),
 	));
 

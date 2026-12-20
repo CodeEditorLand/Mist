@@ -19,8 +19,9 @@
 //!
 //! - Nothing at this level: schema index; this file declares its children and
 //!   holds no definition of its own.
-//! - No reconnect, binary payload path or JSON-RPC batch support exists in this
-//!   module tree.
+//! - Reconnect is explicit on the client (`Client::Struct::Reconnect`); no
+//!   automatic retry/backoff, binary payload path or JSON-RPC batch support
+//!   exists in this module tree.
 //!
 //! Because: it removes the Tauri-invoke plus Mountain-gRPC double hop on
 //! extension-API traffic for the Sky <-> Cocoon direct path.

@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `#[cfg(test)]` module with four tests: the port lifecycle (`start` sets
+//! - `#[cfg(test)]` module with five tests: the port lifecycle (`start` sets
 //!   `Port`, a second `start` is `Err`), `Server::Build::Fn`,
-//!   `Zone::Record::Fn`, and `DeliverStartupReport` with a dropped receiver.
+//!   `Zone::Record::Fn`, `DeliverStartupReport` with a dropped receiver, and
+//!   the `Zone::Custom::Fn` record boundary (a record outside the origin and
+//!   a SOA below the apex are refused).
 //! - `MUST NOT` ship: behind `#[cfg(test)]` (mechanism: `cfg`).
 //! - `MUST` keep the three `DNSPort` assertions in one test: the cell is
 //!   process-wide and tests run concurrently (mechanism: single
@@ -13,7 +15,8 @@
 //! ## Limits
 //!
 //! - No socket is bound or queried here beyond `start`; the catalog and zone
-//!   tests only check that the builders succeed.
+//!   tests only check that the builders succeed, and the custom-zone test
+//!   checks the origin and apex-SOA refusals without querying a handler.
 
 use std::sync::mpsc;
 
@@ -64,4 +67,54 @@ fn test_deliver_startup_report_without_receiver() {
 #[test]
 fn test_build_zone_api() {
 	assert!(Zone::Record::Fn().is_ok(), "Should be able to build zone");
+}
+
+// A zone handler must never install a record it cannot serve: a name outside
+// the origin and a SOA below the apex are both refused before any insert.
+#[test]
+fn test_custom_zone_refuses_records_outside_the_origin() {
+	use hickory_proto::rr::{
+		Name, RData, Record,
+		rdata::{A, SOA},
+	};
+
+	let Origin = Name::from_ascii("example.test.").expect("an origin");
+
+	let Soa = |At:&str| {
+		Record::from_rdata(
+			Name::from_ascii(At).expect("a name"),
+			60,
+			RData::SOA(SOA::new(
+				Name::from_ascii("ns1.example.test.").expect("a primary name"),
+				Name::from_ascii("hostmaster.example.test.")
+					.expect("a mailbox"),
+				1,
+				3600,
+				600,
+				86400,
+				60,
+			)),
+		)
+	};
+
+	let Outside = Record::from_rdata(
+		Name::from_ascii("host.other.test.").expect("a foreign name"),
+		60,
+		RData::A(A::new(127, 0, 0, 1)),
+	);
+
+	assert!(
+		Zone::Custom::Fn(&Origin, vec![Soa("example.test."), Outside]).is_err(),
+		"a record outside the origin must be refused"
+	);
+
+	assert!(
+		Zone::Custom::Fn(&Origin, vec![Soa("sub.example.test.")]).is_err(),
+		"a SOA below the apex must be refused"
+	);
+
+	assert!(
+		Zone::Custom::Fn(&Origin, vec![Soa("example.test.")]).is_ok(),
+		"an apex SOA alone is a valid zone"
+	);
 }

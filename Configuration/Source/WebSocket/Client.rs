@@ -11,6 +11,10 @@
 //!   params}` with a fresh id and waits for the reply or the deadline;
 //!   `notify(<Method>, <Params>) -> Result<(), String>` sends `{id: null,
 //!   ...}`; `IsClosed() -> bool` reports the closed flag.
+//! - `Reconnect(self: &Arc<Self>) -> Result<()>`: re-dials the stored address
+//!   (re-sending `X-Land-Secret` when one was used), swaps the write half,
+//!   clears the closed flag and spawns a fresh reader task; refuses while the
+//!   connection is still open.
 //! - `MUST` settle every pending request exactly once: a reply, the disconnect
 //!   drain (`Err("connection closed")`), a send failure, a cancellation and a
 //!   deadline each remove the entry from the shared map (mechanism:
@@ -28,8 +32,8 @@
 //!
 //! - A timed-out request may still run on the peer: a late reply is warned
 //!   about and dropped.
-//! - No reconnect, retry or backoff: once closed, a new `Struct` must be
-//!   created.
+//! - Reconnect is explicit (`Reconnect`), not automatic: a closed client stays
+//!   closed until the caller reconnects or creates a new `Struct`.
 //! - The reader task ignores malformed frames and frames whose `id` is not a
 //!   number.
 
@@ -39,7 +43,10 @@ use std::sync::{
 };
 
 use anyhow::Result;
-use futures_util::{SinkExt, StreamExt, stream::SplitSink};
+use futures_util::{
+	SinkExt, StreamExt,
+	stream::{SplitSink, SplitStream},
+};
 use serde_json::Value;
 use tokio::{
 	net::TcpStream,
@@ -81,6 +88,12 @@ pub struct Struct {
 
 	/// Set once the reader task ends.
 	Closed:AtomicBool,
+
+	/// Address this client dialled, kept for `Reconnect`.
+	Address:String,
+
+	/// Secret hex used on the upgrade (if any), kept for `Reconnect`.
+	Secret:Option<String>,
 }
 
 impl Struct {
@@ -99,7 +112,7 @@ impl Struct {
 	pub async fn Connect(Address:&str) -> Result<Arc<Self>> {
 		let (Stream, _Response) = connect_async(Address).await?;
 
-		Ok(Self::FromStream(Stream))
+		Ok(Self::FromStream(Stream, Address.to_string(), None))
 	}
 
 	/// Connects with the per-spawn shared secret attached as the
@@ -129,7 +142,47 @@ impl Struct {
 
 		let (Stream, _Response) = connect_async(RequestValue).await?;
 
-		Ok(Self::FromStream(Stream))
+		Ok(Self::FromStream(
+			Stream,
+			Address.to_string(),
+			Some(Secret.AsHex()),
+		))
+	}
+
+	/// Re-dials the address this client was created with (and re-sends the
+	/// same `X-Land-Secret` when one was used), swaps the write half and
+	/// spawns a new reader task.
+	///
+	/// Refuses while the connection is still open.
+	pub async fn Reconnect(self:&Arc<Self>) -> Result<()> {
+		if !self.Closed.load(Ordering::Relaxed) {
+			return Err(anyhow::anyhow!("connection is still open"));
+		}
+
+		let (Stream, _Response) = match &self.Secret {
+			Some(Hex) => {
+				let mut RequestValue =
+					self.Address.as_str().into_client_request()?;
+
+				RequestValue
+					.headers_mut()
+					.insert("X-Land-Secret", HeaderValue::from_str(Hex)?);
+
+				connect_async(RequestValue).await?
+			},
+
+			None => connect_async(self.Address.as_str()).await?,
+		};
+
+		let (Sink, Source) = Stream.split();
+
+		*self.Sink.lock().await = Sink;
+
+		self.Closed.store(false, Ordering::Relaxed);
+
+		self.SpawnReader(Source);
+
+		Ok(())
 	}
 
 	/// Wraps an established WebSocket stream in a `Struct`: splits the
@@ -137,23 +190,40 @@ impl Struct {
 	/// map.
 	fn FromStream(
 		Stream:WebSocketStream<MaybeTlsStream<TcpStream>>,
+
+		Address:String,
+
+		Secret:Option<String>,
 	) -> Arc<Self> {
-		let (Sink, mut Source) = Stream.split();
+		let (Sink, Source) = Stream.split();
 
 		let Sink = Arc::new(Mutex::new(Sink));
 
 		let Pending:Pending::Type = Arc::new(bbtree::BBTreeMap::new());
 
 		let SelfReference = Arc::new(Self {
+			Address,
 			Closed:AtomicBool::new(false),
 			NextIdentifier:AtomicU64::new(1),
 			Pending:Pending.clone(),
+			Secret,
 			Sink,
 		});
 
-		// Reader task: drains incoming frames and resolves pending
-		// request senders by id.
-		let SelfForReader = SelfReference.clone();
+		SelfReference.SpawnReader(Source);
+
+		SelfReference
+	}
+
+	/// Spawns the reader task: drains incoming frames and resolves pending
+	/// request senders by id; marks the client closed and drains pending
+	/// requests when the stream ends.
+	fn SpawnReader(
+		self:&Arc<Self>,
+
+		mut Source:SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>,
+	) {
+		let SelfForReader = Arc::clone(self);
 
 		tokio::spawn(async move {
 			while let Some(MessageResult) = Source.next().await {
@@ -243,8 +313,6 @@ impl Struct {
 				}
 			}
 		});
-
-		SelfReference
 	}
 
 	/// Invokes a remote method.

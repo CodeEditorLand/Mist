@@ -8,11 +8,14 @@
 //!   `Zone::Handler::Fn`.
 //! - Refuses a record set with no SOA for the origin: `Err` rather than an
 //!   empty zone (mechanism: `Zone::Handler::Fn` `Require_Anyhow` + `Result`).
+//! - Refuses a record whose name is outside `Origin` and a SOA that is not at
+//!   the apex `Origin` (mechanism: `Zone::Handler::Fn` `Name::zone_of`).
 //!
 //! ## Limits
 //!
-//! - Records are inserted as supplied: no loopback filter and no origin check
-//!   is applied here beyond the SOA lookup.
+//! - Records are inserted as supplied: no loopback filter is applied to
+//!   addresses, so a custom origin may answer any address its caller supplies.
+//!   The origin and apex-SOA checks are `Zone::Handler::Fn`'s.
 
 use anyhow::Result;
 use hickory_proto::rr::{Name, Record};

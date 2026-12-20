@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> Duration`: returns `LAND_MIST_WS_TIMEOUT_MS` (milliseconds) when
-//!   it parses to a positive number, else `Const` (30 s); a zero value falls
-//!   back to one second with a `tracing::warn!`.
+//!   it parses to a positive number; a zero value falls back to one second with
+//!   a `tracing::warn!`; a missing or unparsable value returns `Const` (30 s).
 //! - `Const: Duration`: the default deadline, read by `Fn` alone.
 //! - `MUST NOT` return a zero deadline: a zero degrades to one second rather
 //!   than cancelling every invoke immediately.
@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - The override is read from the environment on each call; an unparsable or
-//!   zero value is ignored (the fallback is one second rather than the
-//!   configured value).
+//!   missing value uses `Const` (30 s), and a zero uses the one-second fallback
+//!   with a warning.
 //!
 //! Because: the guard keeps a future edit from silently turning every invoke
 //! into an immediate-cancel loop.
@@ -24,24 +24,24 @@ use std::time::Duration;
 const Const:Duration = Duration::from_secs(30);
 
 /// Returns the per-request deadline: `LAND_MIST_WS_TIMEOUT_MS` when positive,
-/// else `Const`, falling back to one second when the result is zero.
+/// one second with a warning when zero, else `Const`.
 pub fn Fn() -> Duration {
-	let Configured = std::env::var("LAND_MIST_WS_TIMEOUT_MS")
+	match std::env::var("LAND_MIST_WS_TIMEOUT_MS")
 		.ok()
-		.and_then(|Value| Value.parse::<u64>().ok())
-		.filter(|Millis| *Millis > 0)
-		.map(Duration::from_millis)
-		.unwrap_or(Const);
+		.map(|Value| Value.parse::<u64>())
+	{
+		Some(Ok(0)) => {
+			tracing::warn!(
+				target:"Mist::WebSocket",
 
-	if Configured.is_zero() {
-		tracing::warn!(
-			target:"Mist::WebSocket",
+				"invalid zero request timeout; using 1 s fallback"
+			);
 
-			"invalid zero request timeout; using 1 s fallback"
-		);
+			Duration::from_secs(1)
+		},
 
-		return Duration::from_secs(1);
+		Some(Ok(Millis)) => Duration::from_millis(Millis),
+
+		_ => Const,
 	}
-
-	Configured
 }

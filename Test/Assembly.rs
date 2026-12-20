@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(Mist, "Mist")`: macro-generated test
+//! - `Compositional::Element_Assembly_Test!(Mist, "Mist")`: macro-generated test
 //!   of the `Mist::Assembly` declaration.
 //! - `MUST` fail the test when `Assembly::Graph` does not fold and validate, or
 //!   when the declaration fails `Check` with an unaddressed material
@@ -32,4 +32,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Mist, "Mist");
+Compositional::Element_Assembly_Test!(Mist, "Mist");

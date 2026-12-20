@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly!` declares `Name: "Mist"` with materials
+//! - `Compositional::Element_Assembly!` declares `Name: "Mist"` with materials
 //!   `Zone` (`Exchange::Route`), `Resolver` (`Exchange::Deliver`), `WebSocket`
 //!   (`Exchange::Stream`) and `ForwardSecurity` (`Custody::Isolate`); requires
 //!   `clock` and `socket`; provides `dns`.
@@ -17,7 +17,7 @@
 //! - Nothing at this level: declaration file; the implementations live in
 //!   `Zone`, `Resolver`, `WebSocket` and `ForwardSecurity`.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "Mist",
 
 	Materials: [

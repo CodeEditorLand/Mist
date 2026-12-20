@@ -14,8 +14,8 @@ path = "Configuration/Source/Library.rs"
 
 [dependencies]
 Lexeme = { workspace = true }
-
 Connective = { workspace = true }
+Compositional = { workspace = true }
 Composite = { workspace = true }
 
 hickory-server = { workspace = true, features = ["dnssec-ring"] }

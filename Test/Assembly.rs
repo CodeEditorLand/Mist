@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Compositional::Element_Assembly_Test!(Mist, "Mist")`: macro-generated test
-//!   of the `Mist::Assembly` declaration.
+//! - `Compositional::Element_Assembly_Test!(Mist, "Mist")`: macro-generated
+//!   test of the `Mist::Assembly` declaration.
 //! - `MUST` fail the test when `Assembly::Graph` does not fold and validate, or
 //!   when the declaration fails `Check` with an unaddressed material
 //!   (mechanism: macro-generated assertions).

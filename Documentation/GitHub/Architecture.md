@@ -165,8 +165,6 @@ sidecar processes may resolve:
 | ------------------------------ | ------------------------------ | ------------------- |
 | `marketplace.visualstudio.com` | Extension downloads            | Allowlisted         |
 | `update.editor.land`           | Application update server      | Allowlisted         |
-| `api.posthog.com`              | Telemetry (when enabled)       | Allowlisted         |
-| `www.google-analytics.com`     | Usage analytics (when enabled) | Allowlisted         |
 | All unlisted domains           | Blocked                        | `NXDOMAIN` response |
 
 The allowlist is loaded from a configuration file at startup and can be updated

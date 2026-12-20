@@ -161,11 +161,11 @@ All `*.editor.land` subdomains resolve to `127.0.0.1`:
 `Mist` maintains a configurable allowlist of trusted external domains that
 sidecar processes may resolve:
 
-| Domain                         | Purpose                        | Status              |
-| ------------------------------ | ------------------------------ | ------------------- |
-| `marketplace.visualstudio.com` | Extension downloads            | Allowlisted         |
-| `update.editor.land`           | Application update server      | Allowlisted         |
-| All unlisted domains           | Blocked                        | `NXDOMAIN` response |
+| Domain                         | Purpose                   | Status              |
+| ------------------------------ | ------------------------- | ------------------- |
+| `marketplace.visualstudio.com` | Extension downloads       | Allowlisted         |
+| `update.editor.land`           | Application update server | Allowlisted         |
+| All unlisted domains           | Blocked                   | `NXDOMAIN` response |
 
 The allowlist is loaded from a configuration file at startup and can be updated
 at runtime.

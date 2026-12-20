@@ -13,6 +13,7 @@ name = "Mist"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
+Store = { workspace = true }
 Lexeme = { workspace = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
@@ -49,3 +50,7 @@ path = "Test/Integration.rs"
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"

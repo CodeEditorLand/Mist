@@ -128,6 +128,7 @@ pub(crate) async fn Fn(
 /// other value is a single envelope. Returns `None` when nothing must be sent.
 async fn Process(
 	Envelope:Value,
+
 	Registry:&Arc<Registry::Struct>,
 ) -> Option<Value> {
 	match Envelope {
@@ -165,6 +166,7 @@ async fn Process(
 /// missing method; the handler still runs for a notification.
 async fn Dispatch(
 	Envelope:Value,
+
 	Registry:&Arc<Registry::Struct>,
 ) -> Option<Value> {
 	let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));

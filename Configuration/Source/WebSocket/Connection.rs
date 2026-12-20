@@ -17,12 +17,11 @@
 //!   is read; binary frames are ignored; a read or send error ends the loop
 //!   (mechanism: `match` arms).
 //! - A text frame that parses as a JSON array is a JSON-RPC 2.0 batch
-//!   (mechanism: `Value::Array` arm in `Process`): every element is
-//!   dispatched, and the reply is a JSON array of the non-notification
-//!   responses. A batch of notifications alone sends nothing; an empty array
-//!   answers one `Invalid Request` (`-32600`, null `id`); a non-object element
-//!   answers one `Invalid Request` of its own. A single envelope is handled
-//!   unchanged.
+//!   (mechanism: `Value::Array` arm in `Process`): every element is dispatched,
+//!   and the reply is a JSON array of the non-notification responses. A batch
+//!   of notifications alone sends nothing; an empty array answers one `Invalid
+//!   Request` (`-32600`, null `id`); a non-object element answers one `Invalid
+//!   Request` of its own. A single envelope is handled unchanged.
 //!
 //! ## Limits
 //!
@@ -127,7 +126,10 @@ pub(crate) async fn Fn(
 
 /// Answers one parsed text frame: a JSON array is a JSON-RPC 2.0 batch, any
 /// other value is a single envelope. Returns `None` when nothing must be sent.
-async fn Process(Envelope:Value, Registry:&Arc<Registry::Struct>) -> Option<Value> {
+async fn Process(
+	Envelope:Value,
+	Registry:&Arc<Registry::Struct>,
+) -> Option<Value> {
 	match Envelope {
 		Value::Array(Items) => {
 			if Items.is_empty() {
@@ -161,12 +163,16 @@ async fn Process(Envelope:Value, Registry:&Arc<Registry::Struct>) -> Option<Valu
 
 /// Dispatches one JSON-RPC envelope. Returns `None` for a notification or a
 /// missing method; the handler still runs for a notification.
-async fn Dispatch(Envelope:Value, Registry:&Arc<Registry::Struct>) -> Option<Value> {
+async fn Dispatch(
+	Envelope:Value,
+	Registry:&Arc<Registry::Struct>,
+) -> Option<Value> {
 	let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));
 
 	let Identifier = M!(Envelope |> Key("id") |> Clone |> Null);
 
-	let Params = M!(Envelope |> Key("params") |> Clone |> Or(Value::Array(vec![])));
+	let Params =
+		M!(Envelope |> Key("params") |> Clone |> Or(Value::Array(vec![])));
 
 	if Method.is_empty() {
 		return None;
@@ -247,16 +253,21 @@ mod Tests {
 
 			let Envelope = serde_json::json!([
 				{ "id": 1, "method": "Echo", "params": "a" },
+
 				{ "id": 2, "method": "Echo", "params": "b" },
+
 				{ "method": "Echo", "params": "c" },
 			]);
 
-			let Response = Process(Envelope, &Registry).await.expect("batch reply");
+			let Response =
+				Process(Envelope, &Registry).await.expect("batch reply");
 
 			let Items = Response.as_array().expect("array reply");
 
 			assert_eq!(Items.len(), 2);
+
 			assert_eq!(Items[0], serde_json::json!({ "id": 1, "result": "a" }));
+
 			assert_eq!(Items[1], serde_json::json!({ "id": 2, "result": "b" }));
 		});
 	}
@@ -268,6 +279,7 @@ mod Tests {
 
 			let Envelope = serde_json::json!([
 				{ "method": "Echo", "params": "a" },
+
 				{ "method": "Echo", "params": "b" },
 			]);
 
@@ -285,7 +297,9 @@ mod Tests {
 				.expect("invalid request reply");
 
 			assert_eq!(Response["id"], Value::Null);
+
 			assert_eq!(Response["error"]["code"], -32600);
+
 			assert_eq!(Response["error"]["message"], "Invalid Request");
 		});
 	}
@@ -297,9 +311,13 @@ mod Tests {
 
 			let Envelope = serde_json::json!({ "id": 7, "method": "Echo", "params": "hi" });
 
-			let Response = Process(Envelope, &Registry).await.expect("single reply");
+			let Response =
+				Process(Envelope, &Registry).await.expect("single reply");
 
-			assert_eq!(Response, serde_json::json!({ "id": 7, "result": "hi" }));
+			assert_eq!(
+				Response,
+				serde_json::json!({ "id": 7, "result": "hi" })
+			);
 		});
 	}
 }

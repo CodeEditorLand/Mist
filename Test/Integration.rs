@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Tests the library API: `Mist::start` startup and port range,
-//!   `Server::Build::Fn`, `Zone::Record::Fn`, `Zone::Authority::Fn`,
-//!   `Zone::Custom::Fn`, the resolver stubs and the catalog zone boundary.
+//!   `Server::Build::Fn`, `Server::Serve::Fn` loopback binding,
+//!   `Zone::Record::Fn`, `Zone::Authority::Fn`, `Zone::Custom::Fn`, the
+//!   loopback and Tokio resolvers and the catalog zone boundary.
 //! - `MUST` refuse every name outside `editor.land.` at the catalog:
 //!   `Catalog::find` returns `Some` for in-zone names and `None` for
 //!   `example.com.`, `update.example.com.`, `editor.land.example.com.` and
@@ -16,13 +17,17 @@
 //! - The zone must serve its records: `www.editor.land.` resolves to a
 //!   `127.x.x.x` A record and `Zone::Custom::Fn` serves the supplied `10.0.0.7`
 //!   (mechanism: `assert!` on `lookup` results).
+//! - `MUST` prove real loopback resolution: `test_dns_server_startup` queries
+//!   the started server through `Resolver::Land::Fn`; the binding and resolver
+//!   tests spawn a loopback server on an ephemeral port and assert a UDP query
+//!   answers with a loopback address (mechanism: `ResolveName` + `assert!`).
 //!
 //! ## Limits
 //!
-//! - No DNS query is sent to a live server and no DNSSEC behaviour is asserted:
-//!   `start` is called in one test, and the rest inspect catalogs and zones
-//!   directly.
-//! - The resolver tests are stubs: they check construction only, not `resolve`.
+//! - `start` is called in one test because `DNSPort` is process-wide; the
+//!   remaining live-server tests bind their own loopback server on an ephemeral
+//!   port. No DNSSEC behaviour is asserted.
+//! - Queries are A-record UDP only; the tests do not assert TCP DNS framing.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -44,11 +49,72 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::time::Duration;
+use std::{
+	net::{IpAddr, Ipv4Addr, SocketAddr},
+	time::Duration,
+};
 
 use Mist::{Port, Resolver, Server, Zone};
 use hickory_proto::rr::{LowerName, Name, RData};
 use hickory_server::zone_handler::ZoneHandler;
+
+/// Finds a loopback port free for both UDP and TCP.
+fn free_loopback_port() -> u16 {
+	for _ in 0..64 {
+		let Udp = std::net::UdpSocket::bind(("127.0.0.1", 0))
+			.expect("Failed to reserve a loopback UDP port");
+
+		let Port = Udp.local_addr().expect("UDP local address").port();
+
+		if let Ok(Tcp) = std::net::TcpListener::bind(("127.0.0.1", Port)) {
+			drop(Tcp);
+
+			drop(Udp);
+
+			return Port;
+		}
+	}
+
+	panic!("Could not find a loopback port free for UDP and TCP");
+}
+
+/// Spawns `Server::Serve::Fn` on a fresh loopback port and waits until both
+/// sockets accept connections.
+async fn spawn_loopback_server()
+-> (u16, tokio::task::JoinHandle<anyhow::Result<()>>) {
+	let Port = free_loopback_port();
+
+	let Catalog = Server::Build::Fn().expect("Failed to build catalog");
+
+	let Handle =
+		tokio::spawn(async move { Server::Serve::Fn(Catalog, Port).await });
+
+	let mut Ready = false;
+
+	for _ in 0..100 {
+		if Handle.is_finished() {
+			let Result = Handle.await;
+
+			panic!("loopback server ended before becoming ready: {Result:?}");
+		}
+
+		if tokio::net::TcpStream::connect(("127.0.0.1", Port)).await.is_ok() {
+			Ready = true;
+
+			break;
+		}
+
+		tokio::time::sleep(Duration::from_millis(20)).await;
+	}
+
+	if !Ready {
+		Handle.abort();
+
+		panic!("loopback server did not become ready on port {Port}");
+	}
+
+	(Port, Handle)
+}
 
 /// Test DNS server startup
 #[tokio::test]
@@ -65,6 +131,30 @@ async fn test_dns_server_startup() {
 	// Let the background server task run briefly
 	tokio::time::sleep(Duration::from_millis(100)).await;
 
+	// A real query through the loopback resolver proves the server is bound
+	// on 127.0.0.1 and serving the editor.land zone.
+	let resolver = Resolver::Land::Fn(port);
+
+	let addresses = resolver
+		.ResolveName("www.editor.land")
+		.await
+		.expect("www.editor.land should resolve through the started server");
+
+	assert!(
+		addresses.iter().any(|address| address.ip().is_loopback()),
+		"www.editor.land must resolve to a loopback address, got {addresses:?}"
+	);
+
+	let outside = resolver
+		.ResolveName("example.com")
+		.await
+		.expect("out-of-zone query should yield an empty answer, not fail");
+
+	assert!(
+		outside.is_empty(),
+		"example.com must not resolve through the editor.land server, got {outside:?}"
+	);
+
 	println!("DNS server started successfully on port {}", port);
 }
 
@@ -80,22 +170,43 @@ fn test_dns_catalog_building() {
 	println!("DNS catalog built successfully");
 }
 
-/// STUB / NO-OP - does not actually test loopback binding; it only
-/// confirms `Server::Build::Fn` succeeds. A real test would start the
-/// server and assert a UDP socket is bound on 127.0.0.1 and answers a
-/// query. That cannot be asserted here yet: `start()` binds the
-/// process-wide port once, so a second startup in the same test process
-/// is refused.
-#[test]
-fn test_dns_server_loopback_binding_stub() {
-	// Verify we can build a catalog
-	let catalog = Server::Build::Fn().expect("Failed to build catalog");
+/// Binds a real hickory server on a loopback ephemeral port and asserts that
+/// both sockets are reachable on `127.0.0.1` and that a UDP DNS query is
+/// answered with the zone's loopback A record.
+#[tokio::test]
+async fn test_dns_server_loopback_binding() {
+	let (port, server) = spawn_loopback_server().await;
 
-	let _ = catalog;
+	// The TCP listener must be bound on loopback at the chosen port.
+	let stream = tokio::net::TcpStream::connect(("127.0.0.1", port))
+		.await
+		.expect("TCP listener should accept on 127.0.0.1");
 
-	// The actual binding test would require starting the server in its
-	// own process
-	println!("Loopback binding test passed");
+	let peer = stream.peer_addr().expect("TCP peer address");
+
+	assert!(
+		peer.ip().is_loopback(),
+		"TCP listener must be bound on loopback, got {peer}"
+	);
+
+	assert_eq!(peer.port(), port);
+
+	// The UDP socket must answer a real DNS query on the same loopback port.
+	let resolver = Resolver::Land::Fn(port);
+
+	let addresses = resolver
+		.ResolveName("www.editor.land")
+		.await
+		.expect("UDP query to loopback server should be answered");
+
+	assert!(
+		addresses.iter().any(|address| address.ip().is_loopback()),
+		"www.editor.land must resolve to loopback, got {addresses:?}"
+	);
+
+	drop(stream);
+
+	server.abort();
 }
 
 /// Test zone creation
@@ -124,32 +235,107 @@ fn test_authority_creation() {
 	println!("Authority created successfully");
 }
 
-/// STUB - constructs the resolver but asserts no behaviour. A real test
-/// would send a `*.editor.land` query through it and assert a loopback
-/// answer; it cannot yet because `Resolver::Tokio::Struct` is a zero-size
-/// placeholder awaiting a real DNS client.
-#[test]
-fn test_resolver_creation_stub() {
-	let resolver = Resolver::Land::Fn(15400);
+/// `Resolver::Land::Fn` builds a real loopback DNS client: a query to a live
+/// server returns the zone's A record, an out-of-zone name returns no address,
+/// and the `reqwest::dns::Resolve` adapter exposes the same answers.
+#[tokio::test]
+async fn test_resolver_queries_loopback_server() {
+	use reqwest::dns::Resolve;
 
-	// Just verify creation works - the resolver is a stub
-	let _ = resolver;
+	let (port, server) = spawn_loopback_server().await;
 
-	println!("Resolver created successfully");
+	let resolver = Resolver::Land::Fn(port);
+
+	assert_eq!(resolver.Port(), port);
+
+	let addresses = resolver
+		.ResolveName("www.editor.land")
+		.await
+		.expect("www.editor.land should resolve");
+
+	assert_eq!(
+		addresses,
+		vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)],
+		"www.editor.land must resolve to 127.0.0.1 from the live server"
+	);
+
+	let outside = resolver
+		.ResolveName("example.com")
+		.await
+		.expect("out-of-zone query should yield an empty answer");
+
+	assert!(
+		outside.is_empty(),
+		"example.com must not resolve, got {outside:?}"
+	);
+
+	let name:reqwest::dns::Name = "sidecar.editor.land".parse().unwrap();
+
+	let trait_addresses:Vec<_> = Resolve::resolve(&resolver, name)
+		.await
+		.expect("reqwest Resolve adapter should succeed")
+		.collect();
+
+	assert!(
+		trait_addresses.iter().any(|address| address.ip().is_loopback()),
+		"sidecar.editor.land must resolve to loopback through reqwest \
+		 adapter, got {trait_addresses:?}"
+	);
+
+	let outside_name:reqwest::dns::Name = "example.com".parse().unwrap();
+
+	let outside_addresses:Vec<_> = Resolve::resolve(&resolver, outside_name)
+		.await
+		.expect("reqwest Resolve adapter should succeed for refused names")
+		.collect();
+
+	assert!(
+		outside_addresses.is_empty(),
+		"reqwest adapter must yield no address for example.com, got \
+		 {outside_addresses:?}"
+	);
+
+	server.abort();
 }
 
-/// STUB - constructs the resolver but asserts no behaviour. A real test
-/// would call `resolve()` (via `reqwest::dns::Resolve`) and assert that an
-/// `*.editor.land` name yields 127.0.0.1 and other names yield nothing;
-/// this test only checks that construction does not panic.
-#[test]
-fn test_land_dns_resolver_creation_stub() {
+/// `Resolver::Loopback::Struct` is the in-zone short-circuit: it answers
+/// `editor.land` and `*.editor.land` with `127.0.0.1:0` and yields no address
+/// for every other name, including lookalikes.
+#[tokio::test]
+async fn test_loopback_resolver_answers_editor_land_only() {
+	use reqwest::dns::Resolve;
+
 	let resolver = Resolver::Loopback::Struct::New(15401);
 
-	// Just verify creation works - the resolver is a stub
-	let _ = resolver;
+	for in_zone in ["editor.land", "www.editor.land", "sidecar.editor.land"] {
+		let name:reqwest::dns::Name = in_zone.parse().unwrap();
 
-	println!("Land DNS resolver created successfully");
+		let addresses:Vec<_> = Resolve::resolve(&resolver, name)
+			.await
+			.expect("in-zone resolution should succeed")
+			.collect();
+
+		assert_eq!(
+			addresses,
+			vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)],
+			"{in_zone} must resolve to 127.0.0.1:0"
+		);
+	}
+
+	for outside in ["example.com", "editor.land.example.com", "noteditor.land"]
+	{
+		let name:reqwest::dns::Name = outside.parse().unwrap();
+
+		let addresses:Vec<_> = Resolve::resolve(&resolver, name)
+			.await
+			.expect("out-of-zone resolution should succeed with no address")
+			.collect();
+
+		assert!(
+			addresses.is_empty(),
+			"{outside} must yield no address, got {addresses:?}"
+		);
+	}
 }
 
 /// The zone boundary is the only forward policy Mist enforces: the catalog

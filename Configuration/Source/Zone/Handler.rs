@@ -63,9 +63,9 @@ pub(crate) fn Fn(
 					"SOA record {} is not at the apex of zone {Origin}",
 					Record.name
 				));
-			}
+			},
 
-			_ => {}
+			_ => {},
 		}
 	}
 

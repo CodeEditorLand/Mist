@@ -5,8 +5,8 @@
 //! - `#[cfg(test)]` module with five tests: the port lifecycle (`start` sets
 //!   `Port`, a second `start` is `Err`), `Server::Build::Fn`,
 //!   `Zone::Record::Fn`, `DeliverStartupReport` with a dropped receiver, and
-//!   the `Zone::Custom::Fn` record boundary (a record outside the origin and
-//!   a SOA below the apex are refused).
+//!   the `Zone::Custom::Fn` record boundary (a record outside the origin and a
+//!   SOA below the apex are refused).
 //! - `MUST NOT` ship: behind `#[cfg(test)]` (mechanism: `cfg`).
 //! - `MUST` keep the three `DNSPort` assertions in one test: the cell is
 //!   process-wide and tests run concurrently (mechanism: single
@@ -74,7 +74,9 @@ fn test_build_zone_api() {
 #[test]
 fn test_custom_zone_refuses_records_outside_the_origin() {
 	use hickory_proto::rr::{
-		Name, RData, Record,
+		Name,
+		RData,
+		Record,
 		rdata::{A, SOA},
 	};
 

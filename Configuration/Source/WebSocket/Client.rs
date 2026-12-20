@@ -44,7 +44,8 @@ use std::sync::{
 
 use anyhow::Result;
 use futures_util::{
-	SinkExt, StreamExt,
+	SinkExt,
+	StreamExt,
 	stream::{SplitSink, SplitStream},
 };
 use serde_json::Value;
@@ -142,11 +143,7 @@ impl Struct {
 
 		let (Stream, _Response) = connect_async(RequestValue).await?;
 
-		Ok(Self::FromStream(
-			Stream,
-			Address.to_string(),
-			Some(Secret.AsHex()),
-		))
+		Ok(Self::FromStream(Stream, Address.to_string(), Some(Secret.AsHex())))
 	}
 
 	/// Re-dials the address this client was created with (and re-sends the
@@ -154,7 +151,7 @@ impl Struct {
 	/// spawns a new reader task.
 	///
 	/// Refuses while the connection is still open.
-	pub async fn Reconnect(self:&Arc<Self>) -> Result<()> {
+	pub async fn Reconnect(self: &Arc<Self>) -> Result<()> {
 		if !self.Closed.load(Ordering::Relaxed) {
 			return Err(anyhow::anyhow!("connection is still open"));
 		}
@@ -219,7 +216,7 @@ impl Struct {
 	/// request senders by id; marks the client closed and drains pending
 	/// requests when the stream ends.
 	fn SpawnReader(
-		self:&Arc<Self>,
+		self: &Arc<Self>,
 
 		mut Source:SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>,
 	) {

@@ -99,14 +99,20 @@ fn test_custom_zone_refuses_records_outside_the_origin() {
 		)
 	};
 
-	let Outside = Record::from_rdata(
-		Name::from_ascii("host.other.test.").expect("a foreign name"),
-		60,
-		RData::A(A::new(127, 0, 0, 1)),
-	);
-
 	assert!(
-		Zone::Custom::Fn(&Origin, vec![Soa("example.test."), Outside]).is_err(),
+		Zone::Custom::Fn(
+			&Origin,
+			vec![
+				Soa("example.test."),
+				Record::from_rdata(
+					Name::from_ascii("host.other.test.")
+						.expect("a foreign name"),
+					60,
+					RData::A(A::new(127, 0, 0, 1)),
+				)
+			]
+		)
+		.is_err(),
 		"a record outside the origin must be refused"
 	);
 

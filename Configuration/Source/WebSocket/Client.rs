@@ -297,15 +297,16 @@ impl Struct {
 				});
 
 			for Identifier in Keys {
-				let Sender = M!(Let_Some(
+				if M!(Let_Some(
 					SelfForReader.Pending.remove(&Identifier),
 					Sender,
 					{
 						continue;
 					}
-				));
-
-				if Sender.send(Err("connection closed".into())).is_err() {
+				))
+				.send(Err("connection closed".into()))
+				.is_err()
+				{
 					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);
 				}
 			}

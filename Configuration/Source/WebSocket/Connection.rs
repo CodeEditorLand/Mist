@@ -86,14 +86,24 @@ pub(crate) async fn Fn(
 			break;
 		})) {
 			Message::Text(Text) => {
-				let Envelope:Value =
-					M!(Take_Ok(serde_json::from_str(&Text), V, Error, {
-						tracing::debug!(target: "Mist::WebSocket", "bad text frame: {}", Error);
+				let Some(Response) = Process(
+					{
+						let Eliminated:Value = M!(Take_Ok(
+							serde_json::from_str(&Text),
+							V,
+							Error,
+							{
+								tracing::debug!(target: "Mist::WebSocket", "bad text frame: {}", Error);
 
-						continue;
-					}));
-
-				let Some(Response) = Process(Envelope, &Registry).await else {
+								continue;
+							}
+						));
+						Eliminated
+					},
+					&Registry,
+				)
+				.await
+				else {
 					continue;
 				};
 
@@ -240,10 +250,13 @@ mod Tests {
 	async fn EchoRegistry() -> Arc<Registry::Struct> {
 		let Registry = Registry::Struct::New();
 
-		let Handler:super::super::Handler::Type =
-			Arc::new(|Params| Box::pin(async move { Ok(Params) }));
-
-		Registry.Register("Echo".to_string(), Handler).await;
+		Registry
+			.Register("Echo".to_string(), {
+				let Eliminated:super::super::Handler::Type =
+					Arc::new(|Params| Box::pin(async move { Ok(Params) }));
+				Eliminated
+			})
+			.await;
 
 		Registry
 	}
@@ -253,16 +266,18 @@ mod Tests {
 		tokio_test::block_on(async {
 			let Registry = EchoRegistry().await;
 
-			let Envelope = serde_json::json!([
-				{ "id": 1, "method": "Echo", "params": "a" },
+			let Response = Process(
+				serde_json::json!([
+					{ "id": 1, "method": "Echo", "params": "a" },
 
-				{ "id": 2, "method": "Echo", "params": "b" },
+					{ "id": 2, "method": "Echo", "params": "b" },
 
-				{ "method": "Echo", "params": "c" },
-			]);
-
-			let Response =
-				Process(Envelope, &Registry).await.expect("batch reply");
+					{ "method": "Echo", "params": "c" },
+				]),
+				&Registry,
+			)
+			.await
+			.expect("batch reply");
 
 			let Items = Response.as_array().expect("array reply");
 
@@ -277,15 +292,18 @@ mod Tests {
 	#[test]
 	fn NotificationOnlyBatchSendsNothing() {
 		tokio_test::block_on(async {
-			let Registry = EchoRegistry().await;
+			assert!(
+				Process(
+					serde_json::json!([
+						{ "method": "Echo", "params": "a" },
 
-			let Envelope = serde_json::json!([
-				{ "method": "Echo", "params": "a" },
-
-				{ "method": "Echo", "params": "b" },
-			]);
-
-			assert!(Process(Envelope, &Registry).await.is_none());
+						{ "method": "Echo", "params": "b" },
+					]),
+					&EchoRegistry().await
+				)
+				.await
+				.is_none()
+			);
 		});
 	}
 
@@ -309,15 +327,13 @@ mod Tests {
 	#[test]
 	fn SingleEnvelopeIsUnchanged() {
 		tokio_test::block_on(async {
-			let Registry = EchoRegistry().await;
-
-			let Envelope = serde_json::json!({ "id": 7, "method": "Echo", "params": "hi" });
-
-			let Response =
-				Process(Envelope, &Registry).await.expect("single reply");
-
 			assert_eq!(
-				Response,
+				Process(
+					serde_json::json!({ "id": 7, "method": "Echo", "params": "hi" }),
+					&EchoRegistry().await
+				)
+				.await
+				.expect("single reply"),
 				serde_json::json!({ "id": 7, "result": "hi" })
 			);
 		});

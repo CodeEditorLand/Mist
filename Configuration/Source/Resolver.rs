@@ -35,19 +35,21 @@ mod Test {
 
 	#[test]
 	fn TestResolverCreation() {
-		let Resolver = Land::Fn(15353);
-
-		assert_eq!(Resolver.Port(), 15353);
+		assert_eq!(Land::Fn(15353).Port(), 15353);
 	}
 
 	#[tokio::test]
 	async fn TestLandDNSResolverCreation() {
 		let Resolver = Loopback::Struct::New(15354);
 
-		let InZone:reqwest::dns::Name = "www.editor.land".parse().unwrap();
-
-		let Addresses:Vec<_> =
-			Resolve::resolve(&Resolver, InZone).await.unwrap().collect();
+		let Addresses:Vec<_> = Resolve::resolve(&Resolver, {
+			let Eliminated:reqwest::dns::Name =
+				"www.editor.land".parse().unwrap();
+			Eliminated
+		})
+		.await
+		.unwrap()
+		.collect();
 
 		assert_eq!(
 			Addresses,

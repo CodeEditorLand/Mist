@@ -36,14 +36,6 @@ pub fn Fn() -> Result<Vec<Record>> {
 
 	let TTL = 300u32;
 
-	let Refresh:i32 = 86400;
-
-	let Retry:i32 = 7200;
-
-	let Expire:i32 = 604800;
-
-	let Minimum:u32 = 3600;
-
 	Records.push(Record::from_rdata(
 		Origin.clone(),
 		TTL,
@@ -51,10 +43,22 @@ pub fn Fn() -> Result<Vec<Record>> {
 			Name::from_ascii("ns1.editor.land.").unwrap(),
 			Name::from_ascii("hostmaster.editor.land.").unwrap(),
 			2025010100u32,
-			Refresh,
-			Retry,
-			Expire,
-			Minimum,
+			{
+				let Eliminated:i32 = 86400;
+				Eliminated
+			},
+			{
+				let Eliminated:i32 = 7200;
+				Eliminated
+			},
+			{
+				let Eliminated:i32 = 604800;
+				Eliminated
+			},
+			{
+				let Eliminated:u32 = 3600;
+				Eliminated
+			},
 		)),
 	));
 

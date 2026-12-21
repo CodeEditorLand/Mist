@@ -248,13 +248,11 @@ async fn test_resolver_queries_loopback_server() {
 
 	assert_eq!(resolver.Port(), port);
 
-	let addresses = resolver
-		.ResolveName("www.editor.land")
-		.await
-		.expect("www.editor.land should resolve");
-
 	assert_eq!(
-		addresses,
+		resolver
+			.ResolveName("www.editor.land")
+			.await
+			.expect("www.editor.land should resolve"),
 		vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)],
 		"www.editor.land must resolve to 127.0.0.1 from the live server"
 	);
@@ -269,12 +267,14 @@ async fn test_resolver_queries_loopback_server() {
 		"example.com must not resolve, got {outside:?}"
 	);
 
-	let name:reqwest::dns::Name = "sidecar.editor.land".parse().unwrap();
-
-	let trait_addresses:Vec<_> = Resolve::resolve(&resolver, name)
-		.await
-		.expect("reqwest Resolve adapter should succeed")
-		.collect();
+	let trait_addresses:Vec<_> = Resolve::resolve(&resolver, {
+		let Eliminated:reqwest::dns::Name =
+			"sidecar.editor.land".parse().unwrap();
+		Eliminated
+	})
+	.await
+	.expect("reqwest Resolve adapter should succeed")
+	.collect();
 
 	assert!(
 		trait_addresses.iter().any(|address| address.ip().is_loopback()),
@@ -282,12 +282,13 @@ async fn test_resolver_queries_loopback_server() {
 		 adapter, got {trait_addresses:?}"
 	);
 
-	let outside_name:reqwest::dns::Name = "example.com".parse().unwrap();
-
-	let outside_addresses:Vec<_> = Resolve::resolve(&resolver, outside_name)
-		.await
-		.expect("reqwest Resolve adapter should succeed for refused names")
-		.collect();
+	let outside_addresses:Vec<_> = Resolve::resolve(&resolver, {
+		let Eliminated:reqwest::dns::Name = "example.com".parse().unwrap();
+		Eliminated
+	})
+	.await
+	.expect("reqwest Resolve adapter should succeed for refused names")
+	.collect();
 
 	assert!(
 		outside_addresses.is_empty(),
@@ -308,12 +309,13 @@ async fn test_loopback_resolver_answers_editor_land_only() {
 	let resolver = Resolver::Loopback::Struct::New(15401);
 
 	for in_zone in ["editor.land", "www.editor.land", "sidecar.editor.land"] {
-		let name:reqwest::dns::Name = in_zone.parse().unwrap();
-
-		let addresses:Vec<_> = Resolve::resolve(&resolver, name)
-			.await
-			.expect("in-zone resolution should succeed")
-			.collect();
+		let addresses:Vec<_> = Resolve::resolve(&resolver, {
+			let Eliminated:reqwest::dns::Name = in_zone.parse().unwrap();
+			Eliminated
+		})
+		.await
+		.expect("in-zone resolution should succeed")
+		.collect();
 
 		assert_eq!(
 			addresses,
@@ -324,12 +326,13 @@ async fn test_loopback_resolver_answers_editor_land_only() {
 
 	for outside in ["example.com", "editor.land.example.com", "noteditor.land"]
 	{
-		let name:reqwest::dns::Name = outside.parse().unwrap();
-
-		let addresses:Vec<_> = Resolve::resolve(&resolver, name)
-			.await
-			.expect("out-of-zone resolution should succeed with no address")
-			.collect();
+		let addresses:Vec<_> = Resolve::resolve(&resolver, {
+			let Eliminated:reqwest::dns::Name = outside.parse().unwrap();
+			Eliminated
+		})
+		.await
+		.expect("out-of-zone resolution should succeed with no address")
+		.collect();
 
 		assert!(
 			addresses.is_empty(),
@@ -352,10 +355,10 @@ fn test_non_editor_land_names_are_refused() {
 
 	for allowed in ["editor.land.", "www.editor.land.", "sidecar.editor.land."]
 	{
-		let name = LowerName::from(Name::from_ascii(allowed).unwrap());
-
 		assert!(
-			catalog.find(&name).is_some(),
+			catalog
+				.find(&LowerName::from(Name::from_ascii(allowed).unwrap()))
+				.is_some(),
 			"{allowed} must be served by the editor.land zone"
 		);
 	}
@@ -366,10 +369,10 @@ fn test_non_editor_land_names_are_refused() {
 		"editor.land.example.com.",
 		"noteditor.land.",
 	] {
-		let name = LowerName::from(Name::from_ascii(refused).unwrap());
-
 		assert!(
-			catalog.find(&name).is_none(),
+			catalog
+				.find(&LowerName::from(Name::from_ascii(refused).unwrap()))
+				.is_none(),
 			"{refused} must have no zone handler and be REFUSED"
 		);
 	}
@@ -414,9 +417,10 @@ fn test_multiple_dns_servers() {
 	// server, not by the catalog, so no port is varied here.
 	let catalog1 = Server::Build::Fn().expect("Failed to build first catalog");
 
-	let catalog2 = Server::Build::Fn().expect("Failed to build second catalog");
-
-	let _ = (catalog1, catalog2);
+	let _ = (
+		catalog1,
+		Server::Build::Fn().expect("Failed to build second catalog"),
+	);
 
 	println!("Multiple DNS servers tested successfully");
 }
@@ -464,11 +468,10 @@ async fn test_editor_land_zone_serves_its_records() {
 
 	let handler = handlers.first().expect("the zone must have a handler");
 
-	let answer = handler
+	let records = match handler
 		.lookup(&name, RecordType::A, None, LookupOptions::default())
-		.await;
-
-	let records = match answer {
+		.await
+	{
 		LookupControlFlow::Continue(Ok(records)) => records,
 
 		LookupControlFlow::Continue(Err(error)) => {
@@ -560,11 +563,10 @@ async fn test_custom_authority_serves_supplied_records() {
 
 	let name = LowerName::from(Name::from_ascii("host.example.test.").unwrap());
 
-	let answer = authority
+	let records = match authority
 		.lookup(&name, RecordType::A, None, LookupOptions::default())
-		.await;
-
-	let records = match answer {
+		.await
+	{
 		LookupControlFlow::Continue(Ok(records)) => records,
 
 		LookupControlFlow::Continue(Err(error)) => {

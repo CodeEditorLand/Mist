@@ -98,6 +98,7 @@ pub(crate) async fn Fn(
 								continue;
 							}
 						));
+
 						Eliminated
 					},
 					&Registry,
@@ -254,6 +255,7 @@ mod Tests {
 			.Register("Echo".to_string(), {
 				let Eliminated:super::super::Handler::Type =
 					Arc::new(|Params| Box::pin(async move { Ok(Params) }));
+
 				Eliminated
 			})
 			.await;

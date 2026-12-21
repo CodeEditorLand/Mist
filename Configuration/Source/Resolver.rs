@@ -45,6 +45,7 @@ mod Test {
 		let Addresses:Vec<_> = Resolve::resolve(&Resolver, {
 			let Eliminated:reqwest::dns::Name =
 				"www.editor.land".parse().unwrap();
+
 			Eliminated
 		})
 		.await

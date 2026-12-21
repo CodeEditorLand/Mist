@@ -45,18 +45,22 @@ pub fn Fn() -> Result<Vec<Record>> {
 			2025010100u32,
 			{
 				let Eliminated:i32 = 86400;
+
 				Eliminated
 			},
 			{
 				let Eliminated:i32 = 7200;
+
 				Eliminated
 			},
 			{
 				let Eliminated:i32 = 604800;
+
 				Eliminated
 			},
 			{
 				let Eliminated:u32 = 3600;
+
 				Eliminated
 			},
 		)),

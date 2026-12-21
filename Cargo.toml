@@ -1,53 +1,61 @@
-[lints]
-workspace = true
+# Mist - private DNS and local-first networking for Land.
 
 [package]
+authors.workspace = true
 build = "Configuration/Build.rs"
+description = "Mist 🌫️ - Private DNS and local-first networking for Land."
+edition.workspace = true
+license.workspace = true
 name = "Mist"
-version = "0.1.0"
-edition = "2024"
-license-file = "LICENSE"
-publish = false
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
 
 [lib]
 name = "Mist"
 path = "Configuration/Source/Library.rs"
 
 [dependencies]
-Store = { workspace = true }
-Lexeme = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
+# --- Workspace crates ---
+Common = { workspace = true }
 Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
+Lexeme = { workspace = true }
+Store = { workspace = true }
 
-hickory-server = { workspace = true, features = ["dnssec-ring"] }
-hickory-proto = { workspace = true, features = ["dnssec-ring"] }
-ring = { workspace = true }
-tokio = { workspace = true }
-tokio-tungstenite = { workspace = true }
+# --- External crates ---
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+bbtree = { workspace = true }
 futures-util = { workspace = true }
+hex = { workspace = true }
+hickory-proto = { workspace = true, features = ["dnssec-ring"] }
+hickory-server = { workspace = true, features = ["dnssec-ring"] }
+once_cell = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true }
+ring = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-hex = { workspace = true }
-rand = { workspace = true }
-anyhow = { workspace = true }
+tokio = { workspace = true }
+tokio-tungstenite = { workspace = true }
 tracing = { workspace = true }
-once_cell = { workspace = true }
-async-trait = { workspace = true }
-reqwest = { workspace = true }
-Common = { workspace = true }
-bbtree = { workspace = true }
+
+[build-dependencies]
+Identity = { workspace = true }
 
 [dev-dependencies]
-tokio-test = { workspace = true }
-tokio = { workspace = true, features = ["test-util"] }
 futures = { workspace = true }
 rand = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }
+tokio-test = { workspace = true }
 
-[[test]]
-name = "Integration"
-path = "Test/Integration.rs"
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
@@ -56,5 +64,6 @@ path = "Test/Assembly.rs"
 name = "Boundary"
 path = "Test/Boundary.rs"
 
-[build-dependencies]
-Identity = { workspace = true }
+[[test]]
+name = "Integration"
+path = "Test/Integration.rs"

@@ -57,5 +57,4 @@ name = "Boundary"
 path = "Test/Boundary.rs"
 
 [build-dependencies]
-Compositional = { workspace = true }
 Identity = { workspace = true }

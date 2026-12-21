@@ -61,15 +61,15 @@ use hickory_server::zone_handler::ZoneHandler;
 /// Finds a loopback port free for both UDP and TCP.
 fn free_loopback_port() -> u16 {
 	for _ in 0..64 {
-		let Udp = std::net::UdpSocket::bind(("127.0.0.1", 0))
+		let UDP = std::net::UdpSocket::bind(("127.0.0.1", 0))
 			.expect("Failed to reserve a loopback UDP port");
 
-		let Port = Udp.local_addr().expect("UDP local address").port();
+		let Port = UDP.local_addr().expect("UDP local address").port();
 
-		if let Ok(Tcp) = std::net::TcpListener::bind(("127.0.0.1", Port)) {
-			drop(Tcp);
+		if let Ok(TCP) = std::net::TcpListener::bind(("127.0.0.1", Port)) {
+			drop(TCP);
 
-			drop(Udp);
+			drop(UDP);
 
 			return Port;
 		}

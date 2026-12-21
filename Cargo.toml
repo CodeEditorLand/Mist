@@ -2,6 +2,7 @@
 workspace = true
 
 [package]
+build = "Configuration/Build.rs"
 name = "Mist"
 version = "0.1.0"
 edition = "2024"
@@ -54,3 +55,7 @@ path = "Test/Assembly.rs"
 [[test]]
 name = "Boundary"
 path = "Test/Boundary.rs"
+
+[build-dependencies]
+Compositional = { workspace = true }
+Identity = { workspace = true }

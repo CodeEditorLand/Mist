@@ -45,9 +45,7 @@ mod Test {
 				RData::A(IP) => {
 					assert_eq!(
 						IP.octets()[0],
-
 						127,
-
 						"A record must resolve to 127.x.x.x"
 					);
 				},

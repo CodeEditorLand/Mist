@@ -24,7 +24,6 @@
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use super::{Fallback, Handler};
@@ -32,7 +31,6 @@ use super::{Fallback, Handler};
 /// Method dispatch table mapping JSON-RPC method names to handlers.
 #[derive(Default)]
 pub struct Struct {
-
 	/// Registered handlers keyed by method name.
 	Handlers:BBTreeMap<String, Handler::Type>,
 
@@ -41,7 +39,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// An empty registry: no methods, no fallback.
 	pub fn New() -> Arc<Self> { Arc::new(Self::default()) }
 

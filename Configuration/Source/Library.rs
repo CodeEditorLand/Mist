@@ -2,15 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - Crate root: declares `Template` (`#[macro_use]`), `Assembly`, `Server`,
-//!   `Zone`, `Resolver`, `ForwardSecurity`, `WebSocket` and the `#[cfg(test)]`
-//!   module `Test`.
-//! - `start(<PreferredPort>) -> Result<u16>`: binds UDP on
+//! - Crate root: declares `Template` (`#[macro_use]`), `Assembly` and
+//!   `Boundary` always; the `DNS` feature adds `Server`, `Zone`, `Resolver`,
+//!   `ForwardSecurity`, `DNSPort`, `start` and the `#[cfg(test)]` module
+//!   `Test`; the `WebSocket` feature adds the `WebSocket` transport.
+//! - `start(<PreferredPort>) -> Result<u16>`: refuses unless `Enabled` holds
+//!   (`MistDNS=Enabled` in the runtime environment), then binds UDP on
 //!   `127.0.0.1:<PreferredPort>` (falls back to an OS-assigned ephemeral port),
 //!   binds TCP on the same port, builds the catalog through
 //!   `Server::Build::Fn`, spawns the server on a detached thread, sets
 //!   `DNSPort` and returns the bound port.
-//! - `Port() -> u16`: the bound port, or `0` before `start`.
+//! - `Port() -> u16`: the bound port, or `0` before `start` (and always `0`
+//!   without the `DNS` feature).
+//! - `Enabled() -> bool`: reads `MistDNS` (runtime env first, then the
+//!   compile-time value) and accepts `Enabled`, `1`, `true` or `On`.
 //! - `MUST NOT` start twice: a second `start` returns `Err` (mechanism: `match
 //!   DNSPort.get()` + `Result`).
 //! - `MUST` report success only after both sockets are registered: `start`
@@ -22,6 +27,9 @@
 //!
 //! ## Limits
 //!
+//! - Without the `DNS` feature no DNS server, hickory dependency or zone
+//!   handler is compiled; the feature is off by default and meant for tests
+//!   and opt-in dev runs.
 //! - `DNSPort` is process-wide and write-once; the detached server has no
 //!   shutdown handle and ends only with the process.
 //! - The preferred port is a request, not a guarantee: the OS may assign
@@ -50,15 +58,19 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[cfg(feature = "DNS")]
+use anyhow::Result;
+#[cfg(feature = "DNS")]
+use hickory_server::Server as Hickory;
+#[cfg(feature = "DNS")]
+use once_cell::sync::OnceCell;
+#[cfg(feature = "DNS")]
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr},
 	sync::mpsc,
 	thread,
 };
-
-use anyhow::Result;
-use hickory_server::Server as Hickory;
-use once_cell::sync::OnceCell;
+#[cfg(feature = "DNS")]
 use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
 
 // Public module exports (PascalCase per project convention)
@@ -70,24 +82,30 @@ pub mod Assembly;
 /// The product-plane boundary gate.
 pub mod Boundary;
 
+#[cfg(feature = "DNS")]
 pub mod Server;
 
+#[cfg(feature = "DNS")]
 pub mod Zone;
 
+#[cfg(feature = "DNS")]
 pub mod Resolver;
 
+#[cfg(feature = "DNS")]
 pub mod ForwardSecurity;
 
 // WebSocket transport for the Sky↔Cocoon extension-API path
+#[cfg(feature = "WebSocket")]
 pub mod WebSocket;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "DNS"))]
 mod Test;
 
 /// Global DNS port number.
 ///
 /// Stores the port number that the DNS server is running on.
 /// Set once when [`start`] is called and remains constant thereafter.
+/// Only compiled with the `DNS` feature.
 ///
 /// # Example
 ///
@@ -95,12 +113,14 @@ mod Test;
 /// use Mist::Port;
 /// let port = Port();
 /// ```
+#[cfg(feature = "DNS")]
 pub static DNSPort:OnceCell<u16> = OnceCell::new();
 
 /// Returns the DNS port number.
 ///
 /// Provides the port that the DNS server is listening on, or `0` if the
-/// server has not been started yet.
+/// server has not been started yet. Without the `DNS` feature it always
+/// returns `0`.
 ///
 /// ## Returns
 ///
@@ -117,7 +137,43 @@ pub static DNSPort:OnceCell<u16> = OnceCell::new();
 /// 	println!("DNS server has not been started");
 /// }
 /// ```
+#[cfg(feature = "DNS")]
 pub fn Port() -> u16 { *DNSPort.get().unwrap_or(&0) }
+
+/// Returns `0`: the `DNS` feature is off, so no server can be running.
+#[cfg(not(feature = "DNS"))]
+pub fn Port() -> u16 { 0 }
+
+/// Parses a `MistDNS` setting (`Enabled`, `1`, `true` or `On`).
+///
+/// # Example
+///
+/// ```rust
+/// use Mist::Enabled_Value;
+/// assert!(Enabled_Value("Enabled"));
+/// assert!(!Enabled_Value("Disabled"));
+/// ```
+#[cfg(feature = "DNS")]
+pub fn Enabled_Value(Value:&str) -> bool {
+	matches!(
+		Value.trim(),
+		"Enabled" | "enabled" | "1" | "true" | "On" | "on"
+	)
+}
+
+/// Returns whether the DNS server is enabled in the environment.
+///
+/// Reads `MistDNS` from the runtime environment first, then the compile-time
+/// value, and treats only `Enabled`, `1`, `true` or `On` as enabled.
+#[cfg(feature = "DNS")]
+pub fn Enabled() -> bool {
+	let Setting = std::env::var("MistDNS")
+		.ok()
+		.or_else(|| option_env!("MistDNS").map(|Value| Value.to_string()))
+		.unwrap_or_else(|| String::from("Disabled"));
+
+	Enabled_Value(&Setting)
+}
 
 /// Delivers a startup report to the caller blocked in [`start`].
 ///
@@ -133,6 +189,7 @@ pub fn Port() -> u16 { *DNSPort.get().unwrap_or(&0) }
 /// [`start`] is still blocked in `recv`, so the error normally reaches it and
 /// is returned to the application. The log only covers the case where the
 /// receiver vanished first.
+#[cfg(feature = "DNS")]
 fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 	match Sender.send(Report) {
 		Err(SendError) => {
@@ -178,10 +235,11 @@ fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 ///
 /// ## Errors
 ///
-/// Returns `Err` when the server was already started, when the Tokio runtime
-/// or the DNS catalog cannot be built, when the UDP or TCP socket cannot be
-/// bound, when the bound port is `0`, or when the detached server task ends
-/// before reporting a bound port.
+/// Returns `Err` when `MistDNS` does not enable the server (`Enabled`), when
+/// the server was already started, when the Tokio runtime or the DNS catalog
+/// cannot be built, when the UDP or TCP socket cannot be bound, when the bound
+/// port is `0`, or when the detached server task ends before reporting a bound
+/// port.
 ///
 /// ## Example
 ///
@@ -197,7 +255,14 @@ fn DeliverStartupReport(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 /// 	Ok(())
 /// }
 /// ```
+#[cfg(feature = "DNS")]
 pub fn start(preferred_port:u16) -> Result<u16> {
+	if !Enabled() {
+		return Err(anyhow::anyhow!(
+			"Mist DNS is disabled; set MistDNS=Enabled to start the server"
+		));
+	}
+
 	// A second bind would leave two servers fighting over the one global
 	// port. Refuse early so the caller can fall back instead of getting a
 	// port that no server actually owns.

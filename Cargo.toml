@@ -19,32 +19,56 @@ workspace = true
 name = "Mist"
 path = "Configuration/Source/Library.rs"
 
+[features]
+default = []
+# Hickory-backed authoritative DNS server for `editor.land` (`Server`, `Zone`,
+# `Resolver`, `start`). Off by default: production builds compile none of it;
+# tests and dev enable it explicitly with `--features DNS`. Starting the
+# server additionally requires `MistDNS=Enabled` in the runtime environment.
+DNS = [
+	"dep:anyhow",
+	"dep:hickory-proto",
+	"dep:hickory-server",
+	"dep:once_cell",
+	"dep:reqwest",
+	"dep:tokio",
+	"dep:tracing",
+]
+# Local-first JSON-RPC WebSocket transport for the Sky↔Cocoon path. Off by
+# default; Mountain/Grove enable it only for their opt-in transport features.
+WebSocket = [
+	"dep:anyhow",
+	"dep:bbtree",
+	"dep:futures-util",
+	"dep:hex",
+	"dep:rand",
+	"dep:serde_json",
+	"dep:tokio",
+	"dep:tokio-tungstenite",
+	"dep:tracing",
+]
+
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Lexeme = { workspace = true }
-Store = { workspace = true }
 
 # --- External crates ---
-anyhow = { workspace = true }
-async-trait = { workspace = true }
-bbtree = { workspace = true }
-futures-util = { workspace = true }
-hex = { workspace = true }
-hickory-proto = { workspace = true, features = ["dnssec-ring"] }
-hickory-server = { workspace = true, features = ["dnssec-ring"] }
-once_cell = { workspace = true }
-rand = { workspace = true }
-reqwest = { workspace = true }
-ring = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-tokio = { workspace = true }
-tokio-tungstenite = { workspace = true }
-tracing = { workspace = true }
+anyhow = { workspace = true, optional = true }
+bbtree = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+hex = { workspace = true, optional = true }
+hickory-proto = { workspace = true, optional = true }
+hickory-server = { workspace = true, optional = true }
+once_cell = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+tokio-tungstenite = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
 
 [build-dependencies]
 Identity = { workspace = true }
@@ -67,3 +91,4 @@ path = "Test/Boundary.rs"
 [[test]]
 name = "Integration"
 path = "Test/Integration.rs"
+required-features = ["DNS"]

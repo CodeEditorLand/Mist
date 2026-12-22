@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Blocking`, `Build` and `Serve`.
+//! - Declares `Build` and `Serve`.
 //! - `MUST` bind only loopback: every socket is checked before it accepts a
 //!   query (mechanism: `Server::Serve::Fn` `match` on `IpAddr::is_loopback` and
 //!   `M!(Guard(..))` returning `Err`).
@@ -14,10 +14,8 @@
 //!
 //! - Schema index: this file declares its child modules and holds no definition
 //!   of its own; `Test` is a `#[cfg(test)]` module.
-//! - Nothing at this level: `Build` owns the catalog, `Serve` owns the sockets
-//!   and `Blocking` owns the synchronous wrapper.
-
-pub mod Blocking;
+//! - Nothing at this level: `Build` owns the catalog and `Serve` owns the
+//!   sockets.
 
 pub mod Build;
 

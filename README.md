@@ -76,6 +76,14 @@ standard DNS resolution leaks queries to external resolvers. Mist solves this by
 answering `editor.land` itself - there is no allowlist and no forwarder, so
 there is nothing to leak.
 
+The DNS server is opt-in and test-focused: the `DNS` Cargo feature (off by
+default) compiles the Hickory-backed server, zone and resolvers, and
+`Mist::start` refuses unless `MistDNS=Enabled` is set in the runtime
+environment. Without the feature `Mist::Port()` returns `0` and no hickory
+dependency is built. The `WebSocket` feature (also off by default) compiles the
+JSON-RPC transport; without either feature only `Template`, `Assembly` and
+`Boundary` are built.
+
 Mist also carries the direct **Sky** 🌌 ↔ **Cocoon** 🦋 path: a local-first
 `JSON`-RPC `WebSocket` transport with a per-spawn shared secret, removing the
 Tauri-invoke + `gRPC` double hop for high-frequency extension-API traffic.
@@ -117,9 +125,8 @@ falls back to an OS-assigned ephemeral port when that address is unavailable or
 `preferred_port` is `0`, waits for the server to report the port it actually
 bound, stores it in `DNSPort` and returns it.
 
-**Async and Blocking Servers** - `Server` runs the async hickory server;
-`Server::Blocking` is the synchronous wrapper for callers that cannot hold a
-runtime.
+**Async Server** - `Server` runs the async hickory server over the loopback
+UDP and TCP listeners.
 
 **WebSocket Transport** - `WebSocket` implements a local-first `JSON`-RPC
 channel for the direct Sky↔Cocoon path. Every spawn gets a random 32-byte shared
@@ -212,8 +219,7 @@ graph LR
 | Library Entry        | `Configuration/Source/Library.rs`              | Module index, `Mist::start`, `Mist::Port`, `DNSPort` and the module declarations.         |
 | Assembly             | `Configuration/Source/Assembly.rs`             | The Mist Element's `Composite` assembly declaration.                                      |
 | Template             | `Configuration/Source/Template.rs`             | Mist's local lexemes.                                                                     |
-| DNS Server           | `Configuration/Source/Server.rs`               | The loopback DNS server: async hickory server over the one zone handler.                  |
-| Server Blocking      | `Configuration/Source/Server/Blocking.rs`      | The synchronous wrapper for callers without a runtime.                                    |
+| DNS Server           | `Configuration/Source/Server.rs`               | The loopback DNS server: async hickory server over the one zone handler (`DNS` feature). |
 | Server Build         | `Configuration/Source/Server/Build.rs`         | The catalog: one zone handler for `editor.land.`, nothing else.                           |
 | Server Serve         | `Configuration/Source/Server/Serve.rs`         | Bind UDP/TCP to loopback and serve.                                                       |
 | Zone                 | `Configuration/Source/Zone.rs`                 | The authoritative `editor.land` zone.                                                     |
@@ -256,7 +262,6 @@ Mist/
 │       ├── ForwardSecurity.rs      # The forward boundary - nothing forwarded
 │       ├── Server.rs               # Loopback DNS server
 │       ├── Server/
-│       │   ├── Blocking.rs         # Synchronous wrapper
 │       │   ├── Build.rs            # The catalog: one zone handler
 │       │   └── Serve.rs            # Bind and serve
 │       ├── Zone.rs                 # Authoritative editor.land zone
@@ -366,17 +371,23 @@ alongside the DNS server for the direct Sky↔Cocoon path:
 
 ```bash
 cd Element/Mist
-cargo build -p Mist
+cargo build -p Mist              # no DNS server or WebSocket; hickory not compiled
+cargo build -p Mist --features DNS
+cargo build -p Mist --features WebSocket
+cargo build -p Mist --all-features
 ```
 
 ### Test 🧪
 
 ```bash
-# Run all tests
+# Run all tests (Assembly + Boundary; DNS suites are feature-gated)
 cargo test -p Mist
 
-# Run the integration suite
-cargo test -p Mist --test Integration
+# Run the DNS unit tests and integration suite
+cargo test -p Mist --features DNS
+
+# Run the integration suite alone (requires the DNS feature)
+cargo test -p Mist --features DNS --test Integration
 
 # Run the assembly test
 cargo test -p Mist --test Assembly
@@ -390,7 +401,8 @@ RUST_LOG=debug cargo test
 ```rust
 use Mist::Port;
 
-// Start on preferred port 5380; falls back to an OS-assigned port
+// Start on preferred port 5380; falls back to an OS-assigned port.
+// Requires the `DNS` feature and `MistDNS=Enabled` in the environment.
 let Bound = Mist::start(5380)?;
 
 // Read the port later from the global (`Mist::DNSPort` is the OnceCell itself)
@@ -417,23 +429,21 @@ let Stub = Land::Fn(Port);
 
 | Crate                               | Purpose                                                        |
 | ----------------------------------- | -------------------------------------------------------------- |
-| `hickory-server`                    | DNS server implementation (`dnssec-ring` feature enabled)      |
-| `hickory-proto`                     | DNS protocol implementation (`dnssec-ring` feature enabled)    |
-| `ring`                              | Cryptographic primitives (available for future DNSSEC signing) |
-| `tokio`                             | Async runtime                                                  |
-| `tokio-tungstenite`                 | `WebSocket` protocol for the Sky↔Cocoon transport              |
-| `futures-util`                      | Stream/sink combinators for the `WebSocket` server             |
-| `serde`, `serde_json`               | `JSON`-RPC messages and rows                                   |
-| `hex`                               | Hex encoding for the `WebSocket` shared secret                 |
-| `rand`                              | Shared-secret generation                                       |
-| `anyhow`                            | Error handling                                                 |
-| `tracing`                           | Logging and instrumentation                                    |
-| `once_cell`                         | Thread-safe lazy initialization (`DNSPort`)                    |
-| `async-trait`                       | Async trait support                                            |
-| `reqwest`                           | HTTP client with DNS integration                               |
+| `hickory-server`                    | DNS server implementation (optional, `DNS` feature only)       |
+| `hickory-proto`                     | DNS protocol implementation (optional, `DNS` feature only)     |
+| `tokio`                             | Async runtime (`DNS` or `WebSocket` feature)                   |
+| `tokio-tungstenite`                 | `WebSocket` protocol for the Sky↔Cocoon transport (optional, `WebSocket` feature) |
+| `futures-util`                      | Stream/sink combinators for the `WebSocket` server (optional, `WebSocket` feature) |
+| `serde_json`                        | `JSON`-RPC messages and rows (optional, `WebSocket` feature)   |
+| `hex`                               | Hex encoding for the `WebSocket` shared secret (optional, `WebSocket` feature) |
+| `rand`                              | Shared-secret generation (optional, `WebSocket` feature)       |
+| `anyhow`                            | Error handling (`DNS` or `WebSocket` feature)                  |
+| `tracing`                           | Logging and instrumentation (`DNS` or `WebSocket` feature)     |
+| `once_cell`                         | Thread-safe lazy initialization (`DNSPort`, `DNS` feature only)|
+| `reqwest`                           | HTTP client with DNS integration (optional, `DNS` feature only)|
 | `Common`                            | Shared workspace types (workspace-internal crate)              |
-| `bbtree`                            | Ordered table substrate                                        |
-| `Lexeme`, `Connective`, `Composite` | Workspace substrates, connection types and the catalogue       |
+| `bbtree`                            | Ordered table substrate (optional, `WebSocket` feature)        |
+| `Lexeme`, `Compositional`, `Composite` | Workspace substrates, macros and the catalogue             |
 
 ---
 

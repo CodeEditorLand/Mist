@@ -84,7 +84,6 @@ pub(crate) fn Fn(
 		Origin.clone(),
 		ZoneType::Primary,
 		AxfrPolicy::Deny,
-		None,
 	);
 
 	for Record in Records {

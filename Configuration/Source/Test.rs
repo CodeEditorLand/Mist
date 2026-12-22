@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `#[cfg(test)]` module with five tests: the port lifecycle (`start` sets
-//!   `Port`, a second `start` is `Err`), `Server::Build::Fn`,
-//!   `Zone::Record::Fn`, `DeliverStartupReport` with a dropped receiver, and
-//!   the `Zone::Custom::Fn` record boundary (a record outside the origin and a
-//!   SOA below the apex are refused).
+//! - `#[cfg(test)]` module with six tests: the port lifecycle (`start` with
+//!   `MistDNS=Enabled` sets `Port`, a second `start` is `Err`),
+//!   `Server::Build::Fn`, `Zone::Record::Fn`, `DeliverStartupReport` with a
+//!   dropped receiver, the `Zone::Custom::Fn` record boundary (a record
+//!   outside the origin and a SOA below the apex are refused), and
+//!   `Enabled_Value` parsing.
 //! - `MUST NOT` ship: behind `#[cfg(test)]` (mechanism: `cfg`).
 //! - `MUST` keep the three `DNSPort` assertions in one test: the cell is
 //!   process-wide and tests run concurrently (mechanism: single
@@ -22,8 +23,22 @@ use std::sync::mpsc;
 
 use anyhow::Result;
 
-use crate::{DeliverStartupReport, Port, Server, Zone, start};
+use crate::{DeliverStartupReport, Enabled_Value, Port, Server, Zone, start};
 use super::*;
+
+#[test]
+fn test_enabled_value_parsing() {
+	for Value in ["Enabled", "enabled", "1", "true", "On", "on"] {
+		assert!(Enabled_Value(Value), "{Value} must enable the DNS server");
+	}
+
+	for Value in ["", "Disabled", "disabled", "0", "false", "Off", "Mist"] {
+		assert!(
+			!Enabled_Value(Value),
+			"{Value:?} must not enable the DNS server"
+		);
+	}
+}
 
 // The DNSPort OnceCell is process-wide. Keeping the three assertions
 // that depend on its state in one test makes them independent of test
@@ -31,6 +46,11 @@ use super::*;
 #[test]
 fn test_dns_port_lifecycle() {
 	assert_eq!(Port(), 0, "DNS_PORT must start unset");
+
+	// The server refuses to start unless MistDNS enables it.
+	unsafe {
+		std::env::set_var("MistDNS", "Enabled");
+	}
 
 	// Use a non-standard port for testing.
 

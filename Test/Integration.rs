@@ -119,6 +119,11 @@ async fn spawn_loopback_server()
 /// Test DNS server startup
 #[tokio::test]
 async fn test_dns_server_startup() {
+	// The server refuses to start unless MistDNS enables it.
+	unsafe {
+		std::env::set_var("MistDNS", "Enabled");
+	}
+
 	// Start DNS server, preferring port 15353
 	let port = Mist::start(15353).expect("Failed to start DNS server");
 

@@ -16,7 +16,9 @@
 //!   `Zone::Custom::Fn`.
 
 use anyhow::Result;
+
 use hickory_proto::rr::Name;
+
 use hickory_server::{
 	net::runtime::TokioRuntimeProvider,
 	store::in_memory::InMemoryZoneHandler,
@@ -30,5 +32,6 @@ use super::{Handler, Record};
 ///
 /// Returns `Err` when the zone records cannot be built or loaded.
 pub fn Fn() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+
 	Handler::Fn(Name::from_ascii("editor.land.").unwrap(), Record::Fn()?)
 }

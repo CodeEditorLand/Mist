@@ -18,6 +18,7 @@
 /// Typed failures that `invoke` can report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Peer stayed connected but produced no reply before the deadline.
 	Timeout {
 		/// The JSON-RPC method that timed out.
@@ -41,11 +42,13 @@ pub enum Enum {
 }
 
 impl std::fmt::Display for Enum {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Timeout { Method, Identifier, Millis } => {
 				write!(
 					Formatter,
+
 					"request timed out after {} ms: {}/{} (peer connected but \
 					 silent)",
 					Millis, Method, Identifier

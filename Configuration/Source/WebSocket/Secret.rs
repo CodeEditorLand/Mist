@@ -27,6 +27,7 @@ pub struct Struct(
 );
 
 impl Struct {
+
 	/// Fills the secret from the thread-local RNG.
 	pub fn random() -> Self { Self(rand::random::<[u8; 32]>()) }
 
@@ -41,6 +42,7 @@ impl Struct {
 		if Bytes.len() != 32 {
 			anyhow::bail!(
 				"shared secret must be 32 bytes (got {})",
+
 				Bytes.len()
 			);
 		}

@@ -43,16 +43,20 @@ use std::sync::{
 };
 
 use anyhow::Result;
+
 use futures_util::{
 	SinkExt,
 	StreamExt,
 	stream::{SplitSink, SplitStream},
 };
+
 use serde_json::Value;
+
 use tokio::{
 	net::TcpStream,
 	sync::{Mutex, oneshot},
 };
+
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,
@@ -72,6 +76,7 @@ use super::{Error, Pending, Secret, Timeout};
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
 pub struct Struct {
+
 	/// Write half of the WebSocket stream.
 	///
 	/// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
@@ -79,6 +84,7 @@ pub struct Struct {
 	/// `wss://`, but the type still has to thread through).
 	Sink: Arc<
 		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
+
 	>,
 
 	/// In-flight requests keyed by request identifier.
@@ -98,6 +104,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Connects to a Mist WebSocket server at `Address`
 	/// (e.g. `ws://127.0.0.1:5051`). Spawns a background reader
 	/// task that drains incoming frames and resolves pending
@@ -263,6 +270,7 @@ impl Struct {
 														},
 													)
 													.is_err()
+
 												{
 													tracing::warn!(target:"Mist::WebSocket", "reader: reply channel closed for request {} (late reply after timeout/cancel)", Identifier);
 												}
@@ -299,13 +307,16 @@ impl Struct {
 			for Identifier in Keys {
 				if M!(Let_Some(
 					SelfForReader.Pending.remove(&Identifier),
+
 					Sender,
+
 					{
 						continue;
 					}
 				))
 				.send(Err("connection closed".into()))
 				.is_err()
+
 				{
 					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);
 				}

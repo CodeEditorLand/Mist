@@ -34,9 +34,13 @@
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use futures_util::{SinkExt, StreamExt};
+
 use serde_json::Value;
+
 use tokio::net::TcpStream;
+
 use tokio_tungstenite::{
 	accept_async,
 	accept_hdr_async,
@@ -62,12 +66,14 @@ pub(crate) async fn Fn(
 
 	Registry:Arc<Registry::Struct>,
 ) -> Result<()> {
+
 	let (mut Sink, mut Source) = match Secret {
 		Some(Secret) => {
 			let ExpectedHex = Secret.AsHex();
 
 			accept_hdr_async(
 				Stream,
+
 				move |RequestValue:&Request, ResponseValue:Response| {
 					Authorize::Fn(RequestValue, ResponseValue, &ExpectedHex)
 				},
@@ -90,8 +96,11 @@ pub(crate) async fn Fn(
 					{
 						let Eliminated:Value = M!(Take_Ok(
 							serde_json::from_str(&Text),
+
 							V,
+
 							Error,
+
 							{
 								tracing::debug!(target: "Mist::WebSocket", "bad text frame: {}", Error);
 
@@ -101,6 +110,7 @@ pub(crate) async fn Fn(
 
 						Eliminated
 					},
+
 					&Registry,
 				)
 				.await
@@ -142,6 +152,7 @@ async fn Process(
 
 	Registry:&Arc<Registry::Struct>,
 ) -> Option<Value> {
+
 	match Envelope {
 		Value::Array(Items) => {
 			if Items.is_empty() {
@@ -180,6 +191,7 @@ async fn Dispatch(
 
 	Registry:&Arc<Registry::Struct>,
 ) -> Option<Value> {
+
 	let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));
 
 	let Identifier = M!(Envelope |> Key("id") |> Clone |> Null);
@@ -238,6 +250,7 @@ async fn Dispatch(
 
 /// The JSON-RPC 2.0 `Invalid Request` error response (`-32600`, null id).
 fn InvalidRequest() -> Value {
+
 	serde_json::json!({
 		"error": { "code": -32600, "message": "Invalid Request" },
 		"id": null,
@@ -276,6 +289,7 @@ mod Tests {
 
 					{ "method": "Echo", "params": "c" },
 				]),
+
 				&Registry,
 			)
 			.await
@@ -301,6 +315,7 @@ mod Tests {
 
 						{ "method": "Echo", "params": "b" },
 					]),
+
 					&EchoRegistry().await
 				)
 				.await
@@ -332,10 +347,12 @@ mod Tests {
 			assert_eq!(
 				Process(
 					serde_json::json!({ "id": 7, "method": "Echo", "params": "hi" }),
+
 					&EchoRegistry().await
 				)
 				.await
 				.expect("single reply"),
+
 				serde_json::json!({ "id": 7, "result": "hi" })
 			);
 		});

@@ -17,6 +17,8 @@
 //!   state one.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+	println!("cargo:rerun-if-env-changed=MistDNS");
+
 	Identity::Emit::Standard()?;
 
 	Ok(())

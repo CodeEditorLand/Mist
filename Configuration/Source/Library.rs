@@ -28,8 +28,8 @@
 //! ## Limits
 //!
 //! - Without the `DNS` feature no DNS server, hickory dependency or zone
-//!   handler is compiled; the feature is off by default and meant for tests
-//!   and opt-in dev runs.
+//!   handler is compiled; the feature is off by default and meant for tests and
+//!   opt-in dev runs.
 //! - `DNSPort` is process-wide and write-once; the detached server has no
 //!   shutdown handle and ends only with the process.
 //! - The preferred port is a request, not a guarantee: the OS may assign
@@ -59,17 +59,18 @@
 )]
 
 #[cfg(feature = "DNS")]
-use anyhow::Result;
-#[cfg(feature = "DNS")]
-use hickory_server::Server as Hickory;
-#[cfg(feature = "DNS")]
-use once_cell::sync::OnceCell;
-#[cfg(feature = "DNS")]
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr},
 	sync::mpsc,
 	thread,
 };
+
+#[cfg(feature = "DNS")]
+use anyhow::Result;
+#[cfg(feature = "DNS")]
+use hickory_server::Server as Hickory;
+#[cfg(feature = "DNS")]
+use once_cell::sync::OnceCell;
 #[cfg(feature = "DNS")]
 use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
 
@@ -155,10 +156,7 @@ pub fn Port() -> u16 { 0 }
 /// ```
 #[cfg(feature = "DNS")]
 pub fn Enabled_Value(Value:&str) -> bool {
-	matches!(
-		Value.trim(),
-		"Enabled" | "enabled" | "1" | "true" | "On" | "on"
-	)
+	matches!(Value.trim(), "Enabled" | "enabled" | "1" | "true" | "On" | "on")
 }
 
 /// Returns whether the DNS server is enabled in the environment.

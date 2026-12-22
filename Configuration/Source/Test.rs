@@ -5,9 +5,9 @@
 //! - `#[cfg(test)]` module with six tests: the port lifecycle (`start` with
 //!   `MistDNS=Enabled` sets `Port`, a second `start` is `Err`),
 //!   `Server::Build::Fn`, `Zone::Record::Fn`, `DeliverStartupReport` with a
-//!   dropped receiver, the `Zone::Custom::Fn` record boundary (a record
-//!   outside the origin and a SOA below the apex are refused), and
-//!   `Enabled_Value` parsing.
+//!   dropped receiver, the `Zone::Custom::Fn` record boundary (a record outside
+//!   the origin and a SOA below the apex are refused), and `Enabled_Value`
+//!   parsing.
 //! - `MUST NOT` ship: behind `#[cfg(test)]` (mechanism: `cfg`).
 //! - `MUST` keep the three `DNSPort` assertions in one test: the cell is
 //!   process-wide and tests run concurrently (mechanism: single

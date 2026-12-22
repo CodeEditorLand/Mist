@@ -125,8 +125,8 @@ falls back to an OS-assigned ephemeral port when that address is unavailable or
 `preferred_port` is `0`, waits for the server to report the port it actually
 bound, stores it in `DNSPort` and returns it.
 
-**Async Server** - `Server` runs the async hickory server over the loopback
-UDP and TCP listeners.
+**Async Server** - `Server` runs the async hickory server over the loopback UDP
+and TCP listeners.
 
 **WebSocket Transport** - `WebSocket` implements a local-first `JSON`-RPC
 channel for the direct Sky↔Cocoon path. Every spawn gets a random 32-byte shared
@@ -219,7 +219,7 @@ graph LR
 | Library Entry        | `Configuration/Source/Library.rs`              | Module index, `Mist::start`, `Mist::Port`, `DNSPort` and the module declarations.         |
 | Assembly             | `Configuration/Source/Assembly.rs`             | The Mist Element's `Composite` assembly declaration.                                      |
 | Template             | `Configuration/Source/Template.rs`             | Mist's local lexemes.                                                                     |
-| DNS Server           | `Configuration/Source/Server.rs`               | The loopback DNS server: async hickory server over the one zone handler (`DNS` feature). |
+| DNS Server           | `Configuration/Source/Server.rs`               | The loopback DNS server: async hickory server over the one zone handler (`DNS` feature).  |
 | Server Build         | `Configuration/Source/Server/Build.rs`         | The catalog: one zone handler for `editor.land.`, nothing else.                           |
 | Server Serve         | `Configuration/Source/Server/Serve.rs`         | Bind UDP/TCP to loopback and serve.                                                       |
 | Zone                 | `Configuration/Source/Zone.rs`                 | The authoritative `editor.land` zone.                                                     |
@@ -427,23 +427,23 @@ let Stub = Land::Fn(Port);
 
 ### Key Dependencies 🧩
 
-| Crate                               | Purpose                                                        |
-| ----------------------------------- | -------------------------------------------------------------- |
-| `hickory-server`                    | DNS server implementation (optional, `DNS` feature only)       |
-| `hickory-proto`                     | DNS protocol implementation (optional, `DNS` feature only)     |
-| `tokio`                             | Async runtime (`DNS` or `WebSocket` feature)                   |
-| `tokio-tungstenite`                 | `WebSocket` protocol for the Sky↔Cocoon transport (optional, `WebSocket` feature) |
-| `futures-util`                      | Stream/sink combinators for the `WebSocket` server (optional, `WebSocket` feature) |
-| `serde_json`                        | `JSON`-RPC messages and rows (optional, `WebSocket` feature)   |
-| `hex`                               | Hex encoding for the `WebSocket` shared secret (optional, `WebSocket` feature) |
-| `rand`                              | Shared-secret generation (optional, `WebSocket` feature)       |
-| `anyhow`                            | Error handling (`DNS` or `WebSocket` feature)                  |
-| `tracing`                           | Logging and instrumentation (`DNS` or `WebSocket` feature)     |
-| `once_cell`                         | Thread-safe lazy initialization (`DNSPort`, `DNS` feature only)|
-| `reqwest`                           | HTTP client with DNS integration (optional, `DNS` feature only)|
-| `Common`                            | Shared workspace types (workspace-internal crate)              |
-| `bbtree`                            | Ordered table substrate (optional, `WebSocket` feature)        |
-| `Lexeme`, `Compositional`, `Composite` | Workspace substrates, macros and the catalogue             |
+| Crate                                  | Purpose                                                                            |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `hickory-server`                       | DNS server implementation (optional, `DNS` feature only)                           |
+| `hickory-proto`                        | DNS protocol implementation (optional, `DNS` feature only)                         |
+| `tokio`                                | Async runtime (`DNS` or `WebSocket` feature)                                       |
+| `tokio-tungstenite`                    | `WebSocket` protocol for the Sky↔Cocoon transport (optional, `WebSocket` feature)  |
+| `futures-util`                         | Stream/sink combinators for the `WebSocket` server (optional, `WebSocket` feature) |
+| `serde_json`                           | `JSON`-RPC messages and rows (optional, `WebSocket` feature)                       |
+| `hex`                                  | Hex encoding for the `WebSocket` shared secret (optional, `WebSocket` feature)     |
+| `rand`                                 | Shared-secret generation (optional, `WebSocket` feature)                           |
+| `anyhow`                               | Error handling (`DNS` or `WebSocket` feature)                                      |
+| `tracing`                              | Logging and instrumentation (`DNS` or `WebSocket` feature)                         |
+| `once_cell`                            | Thread-safe lazy initialization (`DNSPort`, `DNS` feature only)                    |
+| `reqwest`                              | HTTP client with DNS integration (optional, `DNS` feature only)                    |
+| `Common`                               | Shared workspace types (workspace-internal crate)                                  |
+| `bbtree`                               | Ordered table substrate (optional, `WebSocket` feature)                            |
+| `Lexeme`, `Compositional`, `Composite` | Workspace substrates, macros and the catalogue                                     |
 
 ---
 

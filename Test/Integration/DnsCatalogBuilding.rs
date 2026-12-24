@@ -1,7 +1,5 @@
 //! # Integration::DnsCatalogBuilding: the catalog builder succeeds
 
-use Mist::Server;
-
 /// Test DNS catalog building
 #[test]
 fn Fn() {
@@ -13,3 +11,5 @@ fn Fn() {
 
 	println!("DNS catalog built successfully");
 }
+
+use Mist::Server;

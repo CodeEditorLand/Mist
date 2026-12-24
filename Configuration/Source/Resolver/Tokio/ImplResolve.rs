@@ -10,10 +10,6 @@
 //!
 //! - Inherits `ResolveName`'s A-record UDP-only, fixed-timeout behaviour.
 
-use std::net::SocketAddr;
-
-use super::Struct;
-
 impl reqwest::dns::Resolve for Struct {
 	/// Resolves `Name` through the loopback DNS server.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
@@ -33,3 +29,7 @@ impl reqwest::dns::Resolve for Struct {
 		})
 	}
 }
+
+use std::net::SocketAddr;
+
+use super::Struct;

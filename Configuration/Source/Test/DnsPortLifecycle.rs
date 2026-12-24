@@ -1,7 +1,5 @@
 //! # Test::DnsPortLifecycle: the process-wide port cell is set once and refuses a second start
 
-use crate::Function::{Port, Start};
-
 // The DNSPort OnceCell is process-wide. Keeping the three assertions
 // that depend on its state in one test makes them independent of test
 // execution order (Rust runs tests concurrently in one process).
@@ -25,3 +23,5 @@ fn Fn() {
 	// The global is set exactly once; a second start must be rejected.
 	assert!(Start::Fn(15355).is_err(), "Second start should fail");
 }
+
+use crate::Function::{Port, Start};

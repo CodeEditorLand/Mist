@@ -1,7 +1,5 @@
 //! # Server::Test::SocketAddressIsLoopback: a loopback socket address reports loopback
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-
 #[test]
 fn Fn() {
 	let Address:SocketAddr =
@@ -9,3 +7,5 @@ fn Fn() {
 
 	assert!(Address.ip().is_loopback());
 }
+
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};

@@ -1,8 +1,5 @@
 //! # Connection::Tests::SingleEnvelopeIsUnchanged: a single envelope is handled unchanged
 
-use super::super::Process;
-use super::EchoRegistry;
-
 #[test]
 fn Fn() {
 	tokio_test::block_on(async {
@@ -17,3 +14,6 @@ fn Fn() {
 		);
 	});
 }
+
+use super::super::Process;
+use super::EchoRegistry;

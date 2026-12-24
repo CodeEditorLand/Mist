@@ -8,9 +8,9 @@
 //!
 //! - Randomness is whatever `rand::random` provides.
 
-use super::Struct;
-
 impl Struct {
 	/// Fills the secret from the thread-local RNG.
 	pub fn random() -> Self { Self(rand::random::<[u8; 32]>()) }
 }
+
+use super::Struct;

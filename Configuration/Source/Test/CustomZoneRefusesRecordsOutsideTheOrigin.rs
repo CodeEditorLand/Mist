@@ -1,14 +1,5 @@
 //! # Test::CustomZoneRefusesRecordsOutsideTheOrigin: `Zone::Custom::Fn` refuses out-of-origin records and below-apex SOAs
 
-use hickory_proto::rr::{
-	Name,
-	RData,
-	Record,
-	rdata::{A, SOA},
-};
-
-use crate::Zone;
-
 // A zone handler must never install a record it cannot serve: a name outside
 // the origin and a SOA below the apex are both refused before any insert.
 #[test]
@@ -59,3 +50,12 @@ fn Fn() {
 		"an apex SOA alone is a valid zone"
 	);
 }
+
+use hickory_proto::rr::{
+	Name,
+	RData,
+	Record,
+	rdata::{A, SOA},
+};
+
+use crate::Zone;

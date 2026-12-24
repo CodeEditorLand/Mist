@@ -1,8 +1,5 @@
 //! # Integration::ZoneRecordTypes: the zone carries SOA, NS and A records
 
-use Mist::Zone;
-use hickory_proto::rr::RData;
-
 /// Test zone record types
 #[test]
 fn Fn() {
@@ -25,3 +22,6 @@ fn Fn() {
 
 	println!("Zone record types verified successfully");
 }
+
+use Mist::Zone;
+use hickory_proto::rr::RData;

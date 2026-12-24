@@ -32,26 +32,6 @@
 //! - Batch entries run sequentially in frame order, and a malformed element
 //!   does not stop the remaining entries.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use futures_util::{SinkExt, StreamExt};
-use serde_json::Value;
-use tokio::net::TcpStream;
-use tokio_tungstenite::{
-	accept_async,
-	accept_hdr_async,
-	tungstenite::{
-		Message,
-		Utf8Bytes,
-		handshake::server::{Request, Response},
-	},
-};
-
-use super::Secret;
-
-use super::super::Dispatch::{Authorize, Registry};
-
 mod Dispatch;
 
 mod InvalidRequest;
@@ -146,3 +126,23 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use futures_util::{SinkExt, StreamExt};
+use serde_json::Value;
+use tokio::net::TcpStream;
+use tokio_tungstenite::{
+	accept_async,
+	accept_hdr_async,
+	tungstenite::{
+		Message,
+		Utf8Bytes,
+		handshake::server::{Request, Response},
+	},
+};
+
+use super::Secret;
+
+use super::super::Dispatch::{Authorize, Registry};

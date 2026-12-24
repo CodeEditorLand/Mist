@@ -10,8 +10,6 @@
 //! - The message is the flattened text `invoke` returns in its
 //!   `Result<Value, String>` signature.
 
-use super::Enum;
-
 impl std::fmt::Display for Enum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
@@ -32,3 +30,5 @@ impl std::fmt::Display for Enum {
 		}
 	}
 }
+
+use super::Enum;

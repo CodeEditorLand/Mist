@@ -1,12 +1,5 @@
 //! # Integration::ResolverQueriesLoopbackServer: the resolver answers from the live server
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-
-use reqwest::dns::Resolve;
-
-use Mist::Resolver;
-use super::SpawnLoopbackServer;
-
 /// `Resolver::Land::Fn` builds a real loopback DNS client: a query to a live
 /// server returns the zone's A record, an out-of-zone name returns no address,
 /// and the `reqwest::dns::Resolve` adapter exposes the same answers.
@@ -68,3 +61,10 @@ async fn Fn() {
 
 	server.abort();
 }
+
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+use reqwest::dns::Resolve;
+
+use Mist::Resolver;
+use super::SpawnLoopbackServer;

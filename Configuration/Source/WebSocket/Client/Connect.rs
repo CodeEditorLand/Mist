@@ -9,13 +9,6 @@
 //!
 //! - The TLS wrapper is a no-op for `ws://`; no retry or backoff.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use tokio_tungstenite::connect_async;
-
-use super::Struct;
-
 impl Struct {
 	/// Connects to a Mist WebSocket server at `Address`
 	/// (e.g. `ws://127.0.0.1:5051`). Spawns a background reader
@@ -35,3 +28,10 @@ impl Struct {
 		Ok(Self::FromStream(Stream, Address.to_string(), None))
 	}
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use tokio_tungstenite::connect_async;
+
+use super::Struct;

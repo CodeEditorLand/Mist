@@ -1,7 +1,5 @@
 //! # Integration::MultipleDnsServers: two catalogs can be built independently
 
-use Mist::Server;
-
 /// Test multiple DNS server instances
 #[test]
 fn Fn() {
@@ -16,3 +14,5 @@ fn Fn() {
 
 	println!("Multiple DNS servers tested successfully");
 }
+
+use Mist::Server;

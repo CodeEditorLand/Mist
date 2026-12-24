@@ -9,9 +9,9 @@
 //!
 //! - Returns the stored port only; it does not verify the server is listening.
 
-use super::Struct;
-
 impl Struct {
 	/// Returns the loopback DNS server port this resolver queries.
 	pub fn Port(&self) -> u16 { self.Port }
 }
+
+use super::Struct;

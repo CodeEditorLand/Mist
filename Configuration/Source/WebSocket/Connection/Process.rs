@@ -14,14 +14,6 @@
 //! - Batch entries run sequentially in frame order, and a malformed element
 //!   does not stop the remaining entries.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::super::super::Dispatch::Registry;
-use super::Dispatch;
-use super::InvalidRequest;
-
 /// Answers one parsed text frame: a JSON array is a JSON-RPC 2.0 batch, any
 /// other value is a single envelope. Returns `None` when nothing must be sent.
 pub(super) async fn Fn(
@@ -59,3 +51,11 @@ pub(super) async fn Fn(
 		Other => Dispatch::Fn(Other, Registry).await,
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::super::super::Dispatch::Registry;
+use super::Dispatch;
+use super::InvalidRequest;

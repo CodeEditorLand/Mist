@@ -1,8 +1,5 @@
 //! # Integration::NonEditorLandNamesAreRefused: the catalog holds exactly the editor.land zone
 
-use Mist::Server;
-use hickory_proto::rr::{LowerName, Name};
-
 /// The zone boundary is the only forward policy Mist enforces: the catalog
 /// holds exactly one handler, for `editor.land.`, so `Catalog::find` - the
 /// decision point `Catalog::lookup` uses to answer or `REFUSED` - resolves
@@ -39,3 +36,6 @@ fn Fn() {
 		);
 	}
 }
+
+use Mist::Server;
+use hickory_proto::rr::{LowerName, Name};

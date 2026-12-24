@@ -8,6 +8,6 @@
 //!
 //! - No source chain or backtrace; `Display` owns the message.
 
-use super::Enum;
-
 impl std::error::Error for Enum {}
+
+use super::Enum;

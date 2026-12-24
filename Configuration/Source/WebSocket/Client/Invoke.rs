@@ -20,16 +20,6 @@
 //! - `MUST NOT` outlive its request: the deadline is local to `invoke`'s
 //!   future, so no timer survives a settled request.
 
-use std::sync::atomic::Ordering;
-
-use futures_util::SinkExt;
-use serde_json::Value;
-use tokio::sync::oneshot;
-use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
-
-use super::super::{Error, Timeout};
-use super::Struct;
-
 impl Struct {
 	/// Invokes a remote method.
 	///
@@ -146,3 +136,13 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use futures_util::SinkExt;
+use serde_json::Value;
+use tokio::sync::oneshot;
+use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
+
+use super::super::{Error, Timeout};
+use super::Struct;

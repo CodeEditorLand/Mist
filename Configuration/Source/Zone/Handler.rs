@@ -24,14 +24,6 @@
 //! `BTreeMap<RrKey, RecordSet>` and calls `upsert_mut` internally, so flat
 //! `Vec<Record>` input goes straight to `upsert_mut` on an `empty` handler.
 
-use anyhow::{Result, anyhow};
-use hickory_proto::rr::{Name, RData, Record};
-use hickory_server::{
-	net::runtime::TokioRuntimeProvider,
-	store::in_memory::InMemoryZoneHandler,
-	zone_handler::{AxfrPolicy, ZoneType},
-};
-
 /// Loads `Records` into an empty primary zone handler for `Origin`.
 ///
 /// # Errors
@@ -101,3 +93,11 @@ pub(crate) fn Fn(
 
 	Ok(Authority)
 }
+
+use anyhow::{Result, anyhow};
+use hickory_proto::rr::{Name, RData, Record};
+use hickory_server::{
+	net::runtime::TokioRuntimeProvider,
+	store::in_memory::InMemoryZoneHandler,
+	zone_handler::{AxfrPolicy, ZoneType},
+};

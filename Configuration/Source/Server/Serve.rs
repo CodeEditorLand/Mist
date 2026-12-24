@@ -20,15 +20,6 @@
 //! - The port is not verified free before binding: a conflict surfaces as an
 //!   `Err` from `UdpSocket::bind`.
 
-use std::{
-	net::{IpAddr, Ipv4Addr, SocketAddr},
-	time::Duration,
-};
-
-use anyhow::Result;
-use hickory_server::Server;
-use tokio::net::UdpSocket;
-
 mod Const;
 
 /// Binds `127.0.0.1:<Port>` for UDP and TCP and serves `Catalog` until the
@@ -132,3 +123,12 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::{
+	net::{IpAddr, Ipv4Addr, SocketAddr},
+	time::Duration,
+};
+
+use anyhow::Result;
+use hickory_server::Server;
+use tokio::net::UdpSocket;

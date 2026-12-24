@@ -14,17 +14,6 @@
 //!
 //! - A-record UDP only; fixed 2 s timeout; no retry or DNSSEC validation.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-
-use anyhow::{Result, anyhow};
-use hickory_proto::{
-	op::{Message, Query, ResponseCode},
-	rr::{Name, RData, RecordType},
-};
-use tokio::{net::UdpSocket, time::timeout};
-
-use super::{MaxResponse, QueryTimeout, Struct};
-
 impl Struct {
 	/// Queries the loopback server for `NameText` and returns the resolved
 	/// `A`/`AAAA` addresses with port `0`.
@@ -128,3 +117,14 @@ impl Struct {
 		}
 	}
 }
+
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+use anyhow::{Result, anyhow};
+use hickory_proto::{
+	op::{Message, Query, ResponseCode},
+	rr::{Name, RData, RecordType},
+};
+use tokio::{net::UdpSocket, time::timeout};
+
+use super::{MaxResponse, QueryTimeout, Struct};

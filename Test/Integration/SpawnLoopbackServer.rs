@@ -10,11 +10,6 @@
 //! - Panics when the server ends early or does not become ready within 100
 //!   probes; the caller must abort the returned handle.
 
-use std::time::Duration;
-
-use Mist::Server;
-use super::FreeLoopbackPort;
-
 /// Spawns `Server::Serve::Fn` on a fresh loopback port and waits until both
 /// sockets accept connections.
 pub(super) async fn Fn()
@@ -52,3 +47,8 @@ pub(super) async fn Fn()
 
 	(Port, Handle)
 }
+
+use std::time::Duration;
+
+use Mist::Server;
+use super::FreeLoopbackPort;

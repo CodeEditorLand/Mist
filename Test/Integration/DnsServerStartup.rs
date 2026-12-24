@@ -10,11 +10,6 @@
 //!
 //! - Calls `Function::Start::Fn` once because the port cell is process-wide.
 
-use std::time::Duration;
-
-use Mist::Function::{Port, Start};
-use Mist::Resolver;
-
 /// Test DNS server startup
 #[tokio::test]
 async fn Fn() {
@@ -61,3 +56,8 @@ async fn Fn() {
 
 	println!("DNS server started successfully on port {}", port);
 }
+
+use std::time::Duration;
+
+use Mist::Function::{Port, Start};
+use Mist::Resolver;

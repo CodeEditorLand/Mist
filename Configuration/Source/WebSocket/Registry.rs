@@ -22,11 +22,6 @@
 //! table is a concurrent `BBTreeMap` and concurrent connections never serialise
 //! on dispatch.
 
-use bbtree::BBTreeMap;
-use tokio::sync::RwLock;
-
-use super::{Fallback, Handler};
-
 mod Lookup;
 
 mod LookupDefault;
@@ -46,3 +41,8 @@ pub struct Struct {
 	/// Optional fallback for methods with no registration.
 	DefaultHandler:RwLock<Option<Fallback::Type>>,
 }
+
+use bbtree::BBTreeMap;
+use tokio::sync::RwLock;
+
+use super::{Fallback, Handler};

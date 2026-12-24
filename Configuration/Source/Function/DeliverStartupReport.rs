@@ -12,10 +12,6 @@
 //! - Only called from the detached server thread; it cannot return the failure
 //!   to the caller, so it logs the payload it could not deliver.
 
-use std::sync::mpsc;
-
-use anyhow::Result;
-
 /// Delivers a startup report to the caller blocked in [`Start::Fn`](super::Start::Fn).
 ///
 /// The send can only fail once the receiving end is gone, which means
@@ -48,3 +44,7 @@ pub(crate) fn Fn(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 		Ok(_) => {},
 	}
 }
+
+use std::sync::mpsc;
+
+use anyhow::Result;

@@ -15,11 +15,11 @@
 //!   reader task own the removal paths, and a removal that finds nothing is
 //!   warned about by those callers.
 
+/// In-flight request map from request identifier to its reply channel.
+pub type Type = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;
+
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
 use serde_json::Value;
 use tokio::sync::oneshot;
-
-/// In-flight request map from request identifier to its reply channel.
-pub type Type = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;

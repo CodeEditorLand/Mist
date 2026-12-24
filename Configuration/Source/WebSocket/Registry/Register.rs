@@ -9,12 +9,12 @@
 //!
 //! - No duplicate check: a second registration replaces the first.
 
-use super::super::Handler;
-use super::Struct;
-
 impl Struct {
 	/// Registers a handler for one method name, replacing any earlier one.
 	pub async fn Register(&self, Method:String, Handler:Handler::Type) {
 		let _ = self.Handlers.insert(Method, Handler);
 	}
 }
+
+use super::super::Handler;
+use super::Struct;

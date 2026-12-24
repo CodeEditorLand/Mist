@@ -19,8 +19,6 @@
 //! let _cell = &DNSPort::Const;
 //! ```
 
-use once_cell::sync::OnceCell;
-
 /// Global DNS port number.
 ///
 /// Stores the port number that the DNS server is running on.
@@ -28,3 +26,5 @@ use once_cell::sync::OnceCell;
 /// thereafter. Only compiled with the `DNS` feature.
 #[cfg(feature = "DNS")]
 pub static Const:OnceCell<u16> = OnceCell::new();
+
+use once_cell::sync::OnceCell;

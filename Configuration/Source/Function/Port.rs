@@ -10,9 +10,6 @@
 //! - Reads the process-wide [`DNSPort::Const`](super::DNSPort::Const); a second
 //!   server cannot be advertised because the cell is write-once.
 
-#[cfg(feature = "DNS")]
-use super::DNSPort;
-
 /// Returns the DNS port number.
 ///
 /// Provides the port that the DNS server is listening on, or `0` if the
@@ -40,3 +37,6 @@ pub fn Fn() -> u16 { *DNSPort::Const.get().unwrap_or(&0) }
 /// Returns `0`: the `DNS` feature is off, so no server can be running.
 #[cfg(not(feature = "DNS"))]
 pub fn Fn() -> u16 { 0 }
+
+#[cfg(feature = "DNS")]
+use super::DNSPort;

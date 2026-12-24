@@ -1,8 +1,5 @@
 //! # Integration::DnsServerLoopbackBinding: the live server binds both sockets on loopback
 
-use Mist::Resolver;
-use super::SpawnLoopbackServer;
-
 /// Binds a real hickory server on a loopback ephemeral port and asserts that
 /// both sockets are reachable on `127.0.0.1` and that a UDP DNS query is
 /// answered with the zone's loopback A record.
@@ -41,3 +38,6 @@ async fn Fn() {
 
 	server.abort();
 }
+
+use Mist::Resolver;
+use super::SpawnLoopbackServer;

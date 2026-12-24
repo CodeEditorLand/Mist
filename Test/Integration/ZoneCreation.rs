@@ -1,7 +1,5 @@
 //! # Integration::ZoneCreation: the zone record builder succeeds
 
-use Mist::Zone;
-
 /// Test zone creation
 #[test]
 fn Fn() {
@@ -15,3 +13,5 @@ fn Fn() {
 
 	println!("Zone created successfully with {} records", zone_records.len());
 }
+
+use Mist::Zone;

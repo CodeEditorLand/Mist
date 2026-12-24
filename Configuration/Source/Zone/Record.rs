@@ -20,14 +20,6 @@
 //! - The zone is fixed: names and addresses are literals in `Fn`, not
 //!   parameters.
 
-use anyhow::Result;
-use hickory_proto::rr::{
-	Name,
-	RData,
-	Record,
-	rdata::{A, NS, SOA},
-};
-
 /// Builds the SOA, NS and loopback A records for `editor.land.`.
 pub fn Fn() -> Result<Vec<Record>> {
 	let mut Records = Vec::new();
@@ -96,3 +88,11 @@ pub fn Fn() -> Result<Vec<Record>> {
 
 	Ok(Records)
 }
+
+use anyhow::Result;
+use hickory_proto::rr::{
+	Name,
+	RData,
+	Record,
+	rdata::{A, NS, SOA},
+};

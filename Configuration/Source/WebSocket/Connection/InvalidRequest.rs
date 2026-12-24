@@ -9,8 +9,6 @@
 //!
 //! - Fixed payload; carries no request details.
 
-use serde_json::Value;
-
 /// The JSON-RPC 2.0 `Invalid Request` error response (`-32600`, null id).
 pub(super) fn Fn() -> Value {
 	serde_json::json!({
@@ -18,3 +16,5 @@ pub(super) fn Fn() -> Value {
 		"id": null,
 	})
 }
+
+use serde_json::Value;

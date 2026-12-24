@@ -9,12 +9,12 @@
 //!
 //! - Replaces any earlier fallback.
 
-use super::super::Fallback;
-use super::Struct;
-
 impl Struct {
 	/// Registers the fallback invoked for a method with no registration.
 	pub async fn RegisterDefault(&self, Handler:Fallback::Type) {
 		*self.DefaultHandler.write().await = Some(Handler);
 	}
 }
+
+use super::super::Fallback;
+use super::Struct;

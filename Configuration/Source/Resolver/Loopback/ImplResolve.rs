@@ -9,10 +9,6 @@
 //!
 //! - The in-zone answer is the constant `127.0.0.1:0`; no server is consulted.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-
-use super::Struct;
-
 impl reqwest::dns::Resolve for Struct {
 	/// Returns `127.0.0.1:0` for `editor.land` and names ending in
 	/// `.editor.land`; yields no address for any other name.
@@ -42,3 +38,7 @@ impl reqwest::dns::Resolve for Struct {
 		})
 	}
 }
+
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+use super::Struct;

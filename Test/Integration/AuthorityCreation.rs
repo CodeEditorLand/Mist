@@ -1,7 +1,5 @@
 //! # Integration::AuthorityCreation: the authority builder succeeds
 
-use Mist::Zone;
-
 /// Test authority creation
 #[test]
 fn Fn() {
@@ -13,3 +11,5 @@ fn Fn() {
 
 	println!("Authority created successfully");
 }
+
+use Mist::Zone;

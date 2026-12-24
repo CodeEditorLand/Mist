@@ -1,8 +1,5 @@
 //! # Integration::LoopbackResolution: every zone A record resolves to loopback
 
-use Mist::Zone;
-use hickory_proto::rr::RData;
-
 /// Test loopback resolution
 #[test]
 fn Fn() {
@@ -28,3 +25,6 @@ fn Fn() {
 
 	println!("Loopback resolution verified successfully");
 }
+
+use Mist::Zone;
+use hickory_proto::rr::RData;

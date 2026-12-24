@@ -11,10 +11,6 @@
 //!
 //! - Accepts any valid hex spelling of 64 characters.
 
-use anyhow::Result;
-
-use super::Struct;
-
 impl Struct {
 	/// Parses 64 hex characters back into a secret; any other length is an
 	/// error rather than a truncated key.
@@ -35,3 +31,7 @@ impl Struct {
 		Ok(Self(Out))
 	}
 }
+
+use anyhow::Result;
+
+use super::Struct;

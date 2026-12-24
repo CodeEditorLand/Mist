@@ -21,11 +21,6 @@
 //! to handlers and the bind port belongs to `Server::Serve::Fn` and `start` -
 //! so a caller could believe it had configured the bind.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use hickory_server::zone_handler::Catalog;
-
 /// Builds the DNS catalog with one authoritative `editor.land.` zone handler.
 ///
 /// # Errors
@@ -48,3 +43,8 @@ pub fn Fn() -> Result<Catalog> {
 
 	Ok(Catalog)
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use hickory_server::zone_handler::Catalog;

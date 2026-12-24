@@ -17,15 +17,6 @@
 //!   addresses, so a custom origin may answer any address its caller supplies.
 //!   The origin and apex-SOA checks are `Zone::Handler::Fn`'s.
 
-use anyhow::Result;
-use hickory_proto::rr::{Name, Record};
-use hickory_server::{
-	net::runtime::TokioRuntimeProvider,
-	store::in_memory::InMemoryZoneHandler,
-};
-
-use super::Handler;
-
 /// Build a primary handler for `Origin` and `Records` through
 /// `Zone::Handler::Fn`.
 ///
@@ -39,3 +30,12 @@ pub fn Fn(
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
 	Handler::Fn(Origin.clone(), Records)
 }
+
+use anyhow::Result;
+use hickory_proto::rr::{Name, Record};
+use hickory_server::{
+	net::runtime::TokioRuntimeProvider,
+	store::in_memory::InMemoryZoneHandler,
+};
+
+use super::Handler;

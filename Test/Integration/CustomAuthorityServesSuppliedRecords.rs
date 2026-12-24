@@ -1,20 +1,5 @@
 //! # Integration::CustomAuthorityServesSuppliedRecords: `Zone::Custom::Fn` serves the supplied records
 
-use Mist::Zone;
-use hickory_proto::rr::{
-	LowerName,
-	Name,
-	RData,
-	Record,
-	RecordType,
-	rdata::{A, SOA},
-};
-use hickory_server::zone_handler::{
-	LookupControlFlow,
-	LookupOptions,
-	ZoneHandler,
-};
-
 /// `Zone::Custom::Fn` must serve the record set its caller supplies.
 ///
 /// A handler that ignored its records parameter would return an empty
@@ -87,3 +72,18 @@ async fn Fn() {
 		"CustomAuthority must serve the A record its caller supplied"
 	);
 }
+
+use Mist::Zone;
+use hickory_proto::rr::{
+	LowerName,
+	Name,
+	RData,
+	Record,
+	RecordType,
+	rdata::{A, SOA},
+};
+use hickory_server::zone_handler::{
+	LookupControlFlow,
+	LookupOptions,
+	ZoneHandler,
+};

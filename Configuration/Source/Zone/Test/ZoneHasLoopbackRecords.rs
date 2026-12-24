@@ -1,9 +1,5 @@
 //! # Zone::Test::ZoneHasLoopbackRecords: every A record resolves to loopback
 
-use hickory_proto::rr::RData;
-
-use super::super::Record;
-
 #[test]
 fn Fn() {
 	let Zone = Record::Fn().expect("Failed to create zone");
@@ -22,3 +18,7 @@ fn Fn() {
 		}
 	}
 }
+
+use hickory_proto::rr::RData;
+
+use super::super::Record;

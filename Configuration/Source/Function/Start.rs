@@ -18,19 +18,6 @@
 //! - The detached server has no shutdown handle and ends only with the
 //!   process; the preferred port is a request, not a guarantee.
 
-use std::{
-	net::{IpAddr, Ipv4Addr, SocketAddr},
-	sync::mpsc,
-	thread,
-};
-
-use anyhow::Result;
-use hickory_server::Server as Hickory;
-use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
-
-use super::{DNSPort, DeliverStartupReport, Enabled};
-use crate::Server;
-
 /// Starts the DNS server for the CodeEditorLand private network.
 ///
 /// Performs the following steps:
@@ -314,3 +301,16 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 		},
 	}
 }
+
+use std::{
+	net::{IpAddr, Ipv4Addr, SocketAddr},
+	sync::mpsc,
+	thread,
+};
+
+use anyhow::Result;
+use hickory_server::Server as Hickory;
+use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
+
+use super::{DNSPort, DeliverStartupReport, Enabled};
+use crate::Server;

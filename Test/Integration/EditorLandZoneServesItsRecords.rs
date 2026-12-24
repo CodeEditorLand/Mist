@@ -1,13 +1,5 @@
 //! # Integration::EditorLandZoneServesItsRecords: the catalog handler serves the zone records
 
-use Mist::Server;
-use hickory_proto::rr::{LowerName, Name, RData, RecordType};
-use hickory_server::zone_handler::{
-	LookupControlFlow,
-	LookupOptions,
-	ZoneHandler,
-};
-
 /// The catalog's handler must serve the records `Zone::Record::Fn` builds.
 ///
 /// A handler built without its records answers every in-zone query with an
@@ -77,3 +69,11 @@ async fn Fn() {
 		);
 	}
 }
+
+use Mist::Server;
+use hickory_proto::rr::{LowerName, Name, RData, RecordType};
+use hickory_server::zone_handler::{
+	LookupControlFlow,
+	LookupOptions,
+	ZoneHandler,
+};

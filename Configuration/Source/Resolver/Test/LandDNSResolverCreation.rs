@@ -1,11 +1,5 @@
 //! # Resolver::Test::LandDNSResolverCreation: `Loopback::Struct` resolves only the in-zone names
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-
-use reqwest::dns::Resolve;
-
-use super::super::Loopback;
-
 #[tokio::test]
 async fn Fn() {
 	let Resolver = Loopback::Struct::New(15354);
@@ -36,3 +30,9 @@ async fn Fn() {
 		0
 	);
 }
+
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+use reqwest::dns::Resolve;
+
+use super::super::Loopback;

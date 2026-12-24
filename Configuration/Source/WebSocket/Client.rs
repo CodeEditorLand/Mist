@@ -39,24 +39,6 @@
 //! - The reader task ignores malformed frames and frames whose `id` is not a
 //!   number.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, AtomicU64},
-};
-
-use futures_util::stream::SplitSink;
-use tokio::{
-	net::TcpStream,
-	sync::Mutex,
-};
-use tokio_tungstenite::{
-	MaybeTlsStream,
-	WebSocketStream,
-	tungstenite::Message,
-};
-
-use super::Pending;
-
 mod Connect;
 
 mod ConnectWithSecret;
@@ -102,3 +84,21 @@ pub struct Struct {
 	/// Secret hex used on the upgrade (if any), kept for `Reconnect`.
 	Secret:Option<String>,
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64},
+};
+
+use futures_util::stream::SplitSink;
+use tokio::{
+	net::TcpStream,
+	sync::Mutex,
+};
+use tokio_tungstenite::{
+	MaybeTlsStream,
+	WebSocketStream,
+	tungstenite::Message,
+};
+
+use super::Pending;

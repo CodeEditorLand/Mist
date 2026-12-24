@@ -10,22 +10,6 @@
 //!
 //! - Malformed frames and frames whose `id` is not a number are ignored.
 
-use std::sync::{
-	Arc,
-	atomic::Ordering,
-};
-
-use futures_util::{StreamExt, stream::SplitStream};
-use serde_json::Value;
-use tokio::net::TcpStream;
-use tokio_tungstenite::{
-	MaybeTlsStream,
-	WebSocketStream,
-	tungstenite::Message,
-};
-
-use super::Struct;
-
 impl Struct {
 	/// Spawns the reader task: drains incoming frames and resolves pending
 	/// request senders by id; marks the client closed and drains pending
@@ -128,3 +112,19 @@ impl Struct {
 		});
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::Ordering,
+};
+
+use futures_util::{StreamExt, stream::SplitStream};
+use serde_json::Value;
+use tokio::net::TcpStream;
+use tokio_tungstenite::{
+	MaybeTlsStream,
+	WebSocketStream,
+	tungstenite::Message,
+};
+
+use super::Struct;

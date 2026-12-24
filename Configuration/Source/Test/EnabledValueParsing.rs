@@ -1,7 +1,5 @@
 //! # Test::EnabledValueParsing: `Enabled_Value::Fn` accepts only the enable spellings
 
-use crate::Function::Enabled_Value;
-
 #[test]
 fn Fn() {
 	for Value in ["Enabled", "enabled", "1", "true", "On", "on"] {
@@ -15,3 +13,5 @@ fn Fn() {
 		);
 	}
 }
+
+use crate::Function::Enabled_Value;

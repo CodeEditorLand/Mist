@@ -1,8 +1,5 @@
 //! # Connection::Tests::BatchRepliesWithNonNotificationResponses: a batch replies with its non-notification responses
 
-use super::super::Process;
-use super::EchoRegistry;
-
 #[test]
 fn Fn() {
 	tokio_test::block_on(async {
@@ -30,3 +27,6 @@ fn Fn() {
 		assert_eq!(Items[1], serde_json::json!({ "id": 2, "result": "b" }));
 	});
 }
+
+use super::super::Process;
+use super::EchoRegistry;

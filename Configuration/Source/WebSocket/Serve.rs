@@ -21,15 +21,6 @@
 //!   shutdown path.
 //! - The telemetry event is a no-op in release or when capture is off.
 
-use std::sync::Arc;
-
-use anyhow::Result;
-use tokio::net::TcpListener;
-
-use super::{Connection, Secret};
-
-use super::super::Dispatch::Registry;
-
 /// Runs a WebSocket server on `127.0.0.1:<port>`. Loops forever
 /// accepting connections; spawns a task per connection.
 ///
@@ -94,3 +85,12 @@ pub async fn Fn(
 		});
 	}
 }
+
+use std::sync::Arc;
+
+use anyhow::Result;
+use tokio::net::TcpListener;
+
+use super::{Connection, Secret};
+
+use super::super::Dispatch::Registry;

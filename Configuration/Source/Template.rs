@@ -19,8 +19,6 @@
 //! Because: both the `X-Land-Secret` and `Sec-WebSocket-Protocol` gates apply
 //! the same header-to-string step, and one shape keeps that rule in one place.
 
-use Lexeme::L;
-
 L! {
 	local M
 
@@ -32,3 +30,5 @@ L! {
 		(#Value).uri().query()
 	};
 }
+
+use Lexeme::L;

@@ -1,8 +1,5 @@
 //! # Connection::Tests::NotificationOnlyBatchSendsNothing: an all-notification batch sends nothing
 
-use super::super::Process;
-use super::EchoRegistry;
-
 #[test]
 fn Fn() {
 	tokio_test::block_on(async {
@@ -20,3 +17,6 @@ fn Fn() {
 		);
 	});
 }
+
+use super::super::Process;
+use super::EchoRegistry;

@@ -10,21 +10,6 @@
 //! - Private helper used by `Connect` and `ConnectWithSecret`; it does not
 //!   dial anything.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, AtomicU64},
-};
-
-use futures_util::StreamExt;
-use tokio::{
-	net::TcpStream,
-	sync::Mutex,
-};
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
-
-use super::super::Pending;
-use super::Struct;
-
 impl Struct {
 	/// Wraps an established WebSocket stream in a `Struct`: splits the
 	/// stream, spawns the reader task, and wires the pending-request
@@ -56,3 +41,18 @@ impl Struct {
 		SelfReference
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64},
+};
+
+use futures_util::StreamExt;
+use tokio::{
+	net::TcpStream,
+	sync::Mutex,
+};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
+
+use super::super::Pending;
+use super::Struct;

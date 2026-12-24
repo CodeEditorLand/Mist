@@ -10,8 +10,6 @@
 //!
 //! - A missing variable falls back to `Disabled`.
 
-use super::Enabled_Value;
-
 /// Returns whether the DNS server is enabled in the environment.
 ///
 /// Reads `MistDNS` from the runtime environment first, then the compile-time
@@ -25,3 +23,5 @@ pub fn Fn() -> bool {
 
 	Enabled_Value::Fn(&Setting)
 }
+
+use super::Enabled_Value;

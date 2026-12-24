@@ -8,10 +8,6 @@
 //!
 //! - Reads the relaxed atomic flag only; it does not probe the socket.
 
-use std::sync::atomic::Ordering;
-
-use super::Struct;
-
 impl Struct {
 	/// Returns `true` if the WebSocket connection has been closed.
 	///
@@ -22,3 +18,7 @@ impl Struct {
 	/// channel.
 	pub fn IsClosed(&self) -> bool { self.Closed.load(Ordering::Relaxed) }
 }
+
+use std::sync::atomic::Ordering;
+
+use super::Struct;

@@ -18,13 +18,6 @@
 //! - The comparison is `Credential::Fn`'s; the gate adds no nonce, timestamp or
 //!   replay window.
 
-use tokio_tungstenite::tungstenite::{
-	handshake::server::{ErrorResponse, Request, Response},
-	http::{HeaderValue, StatusCode},
-};
-
-use super::Credential;
-
 /// Authorizes a WebSocket upgrade request by checking the shared
 /// secret.
 ///
@@ -96,3 +89,10 @@ pub(crate) fn Fn(
 
 	Ok(ResponseValue)
 }
+
+use tokio_tungstenite::tungstenite::{
+	handshake::server::{ErrorResponse, Request, Response},
+	http::{HeaderValue, StatusCode},
+};
+
+use super::Credential;

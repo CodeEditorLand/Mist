@@ -9,11 +9,6 @@
 //!
 //! - Test fixture only; no fallback is registered.
 
-use std::sync::Arc;
-
-use crate::WebSocket::Handler;
-use crate::WebSocket::Registry;
-
 pub(super) async fn Fn() -> Arc<Registry::Struct> {
 	let Registry = Registry::Struct::New();
 
@@ -28,3 +23,8 @@ pub(super) async fn Fn() -> Arc<Registry::Struct> {
 
 	Registry
 }
+
+use std::sync::Arc;
+
+use crate::WebSocket::Handler;
+use crate::WebSocket::Registry;

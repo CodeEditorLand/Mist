@@ -15,15 +15,6 @@
 //! - The origin is hard-coded to `editor.land.`; another origin is
 //!   `Zone::Custom::Fn`.
 
-use anyhow::Result;
-use hickory_proto::rr::Name;
-use hickory_server::{
-	net::runtime::TokioRuntimeProvider,
-	store::in_memory::InMemoryZoneHandler,
-};
-
-use super::{Handler, Record};
-
 /// Builds the authoritative handler for the `editor.land.` zone.
 ///
 /// # Errors
@@ -32,3 +23,12 @@ use super::{Handler, Record};
 pub fn Fn() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
 	Handler::Fn(Name::from_ascii("editor.land.").unwrap(), Record::Fn()?)
 }
+
+use anyhow::Result;
+use hickory_proto::rr::Name;
+use hickory_server::{
+	net::runtime::TokioRuntimeProvider,
+	store::in_memory::InMemoryZoneHandler,
+};
+
+use super::{Handler, Record};

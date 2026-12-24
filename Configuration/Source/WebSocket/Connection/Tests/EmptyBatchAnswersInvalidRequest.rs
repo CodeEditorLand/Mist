@@ -1,10 +1,5 @@
 //! # Connection::Tests::EmptyBatchAnswersInvalidRequest: an empty batch answers one Invalid Request
 
-use serde_json::Value;
-
-use super::super::Process;
-use super::EchoRegistry;
-
 #[test]
 fn Fn() {
 	tokio_test::block_on(async {
@@ -21,3 +16,8 @@ fn Fn() {
 		assert_eq!(Response["error"]["message"], "Invalid Request");
 	});
 }
+
+use serde_json::Value;
+
+use super::super::Process;
+use super::EchoRegistry;

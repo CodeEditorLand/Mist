@@ -90,11 +90,12 @@ per-spawn shared secret.
 The DNS server is opt-in and test-focused. The `DNS` Cargo feature is off by
 default and compiles the Hickory-backed server, zone and resolvers. Starting the
 server also requires `MistDNS=Enabled` in the runtime environment. Without the
-feature, `Mist::Port()` returns `0` and no hickory dependency is built.
+feature, `Mist::Function::Port::Fn()` returns `0` and no hickory dependency is
+built.
 
 The `WebSocket` feature is also off by default. It compiles the `JSON`-RPC
-transport. Without either feature, only `Template`, `Assembly` and `Boundary`
-are built.
+transport. Without either feature, only `Template`, `Assembly`, `Boundary` and
+`Function` (`Port::Fn`) are built.
 
 **Mist** also carries the direct **Sky** 🌌 ↔ **Cocoon** 🦋 path. It is a
 local-first `JSON`-RPC `WebSocket` transport with a per-spawn shared secret. It
@@ -239,7 +240,7 @@ graph LR
 
 | Component            | Path                                           | Description                                                                                |
 | -------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Library Entry        | `Configuration/Source/Library.rs`              | Module index, `Mist::start`, `Mist::Port`, `DNSPort` and the module declarations.          |
+| Library Entry        | `Configuration/Source/Library.rs`              | Module index; the crate-root API lives in `Function` (`Function::Start::Fn`, `Function::Port::Fn`, `Function::DNSPort::Const`). |
 | Assembly             | `Configuration/Source/Assembly.rs`             | The Mist Element's `Composite` assembly declaration.                                       |
 | Template             | `Configuration/Source/Template.rs`             | Mist's local lexemes.                                                                      |
 | DNS Server           | `Configuration/Source/Server.rs`               | The loopback DNS server: async hickory server over the one zone handler (`DNS` feature).   |
@@ -422,14 +423,14 @@ RUST_LOG=debug cargo test
 ### As a Library 📦
 
 ```rust
-use Mist::Port;
+use Mist::Function::{Port, Start};
 
 // Start on preferred port 5380; falls back to an OS-assigned port.
 // Requires the `DNS` feature and `MistDNS=Enabled` in the environment.
-let Bound = Mist::start(5380)?;
+let Bound = Start::Fn(5380)?;
 
-// Read the port later from the global (`Mist::DNSPort` is the OnceCell itself)
-let Live = Port();
+// Read the port later from the global (`Mist::Function::DNSPort::Const` is the OnceCell itself)
+let Live = Port::Fn();
 
 println!("DNS server running on 127.0.0.1:{}", Live);
 ```
@@ -439,7 +440,7 @@ println!("DNS server running on 127.0.0.1:{}", Live);
 ```rust
 use Mist::Resolver::{Land, Loopback};
 
-let Port = Mist::Port();
+let Port = Mist::Function::Port::Fn();
 
 // In-zone short-circuit for a reqwest DNS override
 let Resolver = Loopback::Struct::New(Port);

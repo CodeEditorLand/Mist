@@ -4,8 +4,8 @@
 //!
 //! - `Enum`: the failures `invoke` can report: `Timeout { Method, Identifier,
 //!   Millis }`, `Cancelled`, `ConnectionClosed` and `SendFailed`.
-//! - `Display`: each variant owns its message; `Timeout` names the method, the
-//!   identifier and the elapsed millis (mechanism: `match`).
+//! - `ImplDisplay`: each variant owns its message; `Timeout` names the method,
+//!   the identifier and the elapsed millis (mechanism: `match`).
 //! - `MUST NOT` report a timeout silently: the variant carries the method, the
 //!   identifier and the deadline that elapsed (mechanism: type).
 //!
@@ -14,6 +14,10 @@
 //! - `invoke` keeps its `Result<Value, String>` signature for transport
 //!   compatibility, so the typed variant is flattened to its `Display` text at
 //!   that boundary.
+
+mod ImplDisplay;
+
+mod ImplError;
 
 /// Typed failures that `invoke` can report.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,26 +43,3 @@ pub enum Enum {
 	/// The request frame could not be sent.
 	SendFailed,
 }
-
-impl std::fmt::Display for Enum {
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		match self {
-			Self::Timeout { Method, Identifier, Millis } => {
-				write!(
-					Formatter,
-					"request timed out after {} ms: {}/{} (peer connected but \
-					 silent)",
-					Millis, Method, Identifier
-				)
-			},
-
-			Self::Cancelled => Formatter.write_str("request cancelled"),
-
-			Self::ConnectionClosed => Formatter.write_str("connection closed"),
-
-			Self::SendFailed => Formatter.write_str("send failed"),
-		}
-	}
-}
-
-impl std::error::Error for Enum {}

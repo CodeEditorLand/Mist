@@ -26,7 +26,9 @@ use std::sync::Arc;
 use anyhow::Result;
 use tokio::net::TcpListener;
 
-use super::{Connection, Registry, Secret};
+use super::{Connection, Secret};
+
+use super::super::Dispatch::Registry;
 
 /// Runs a WebSocket server on `127.0.0.1:<port>`. Loops forever
 /// accepting connections; spawns a task per connection.

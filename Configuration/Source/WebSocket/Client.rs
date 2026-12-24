@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Struct`: the write half of an established WebSocket, the pending-request
-//!   map, the identifier counter and the closed flag.
+//!   map, the identifier counter and the closed flag; its methods live in
+//!   child leaves (`Connect`, `ConnectWithSecret`, `Reconnect`, `FromStream`,
+//!   `SpawnReader`, `Invoke`, `Notify`, `IsClosed`).
 //! - `Connect(<Address>) -> Result<Arc<Struct>>`: dials and spawns the reader
 //!   task; `ConnectWithSecret(<Address>, <Secret>) -> Result<Arc<Struct>>`
 //!   dials with `X-Land-Secret` on the upgrade.
@@ -39,33 +41,37 @@
 
 use std::sync::{
 	Arc,
-	atomic::{AtomicBool, AtomicU64, Ordering},
+	atomic::{AtomicBool, AtomicU64},
 };
 
-use anyhow::Result;
-use futures_util::{
-	SinkExt,
-	StreamExt,
-	stream::{SplitSink, SplitStream},
-};
-use serde_json::Value;
+use futures_util::stream::SplitSink;
 use tokio::{
 	net::TcpStream,
-	sync::{Mutex, oneshot},
+	sync::Mutex,
 };
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,
-	connect_async,
-	tungstenite::{
-		Message,
-		Utf8Bytes,
-		client::IntoClientRequest,
-		http::HeaderValue,
-	},
+	tungstenite::Message,
 };
 
-use super::{Error, Pending, Secret, Timeout};
+use super::Pending;
+
+mod Connect;
+
+mod ConnectWithSecret;
+
+mod FromStream;
+
+mod Invoke;
+
+mod IsClosed;
+
+mod Notify;
+
+mod Reconnect;
+
+mod SpawnReader;
 
 /// Client-side WebSocket connection.
 ///
@@ -95,376 +101,4 @@ pub struct Struct {
 
 	/// Secret hex used on the upgrade (if any), kept for `Reconnect`.
 	Secret:Option<String>,
-}
-
-impl Struct {
-	/// Connects to a Mist WebSocket server at `Address`
-	/// (e.g. `ws://127.0.0.1:5051`). Spawns a background reader
-	/// task that drains incoming frames and resolves pending
-	/// requests.
-	///
-	/// # Parameters
-	///
-	/// * `Address` - The WebSocket server URL (ws:// or wss:// scheme).
-	///
-	/// # Returns
-	///
-	/// A new `Struct` wrapped in `Arc`.
-	pub async fn Connect(Address:&str) -> Result<Arc<Self>> {
-		let (Stream, _Response) = connect_async(Address).await?;
-
-		Ok(Self::FromStream(Stream, Address.to_string(), None))
-	}
-
-	/// Connects with the per-spawn shared secret attached as the
-	/// `X-Land-Secret` upgrade header. Native clients (Grove, Cocoon)
-	/// use this against a secret-enforcing `Serve::Fn` server;
-	/// browser clients use the query-parameter/subprotocol forms
-	/// instead since they cannot set upgrade headers.
-	///
-	/// # Parameters
-	///
-	/// * `Address` - The WebSocket server URL (ws:// or wss:// scheme).
-	/// * `Secret` - The shared secret for upgrade-time authentication.
-	///
-	/// # Returns
-	///
-	/// A new `Struct` wrapped in `Arc`.
-	pub async fn ConnectWithSecret(
-		Address:&str,
-
-		Secret:&Secret::Struct,
-	) -> Result<Arc<Self>> {
-		let mut RequestValue = Address.into_client_request()?;
-
-		RequestValue
-			.headers_mut()
-			.insert("X-Land-Secret", HeaderValue::from_str(&Secret.AsHex())?);
-
-		let (Stream, _Response) = connect_async(RequestValue).await?;
-
-		Ok(Self::FromStream(Stream, Address.to_string(), Some(Secret.AsHex())))
-	}
-
-	/// Re-dials the address this client was created with (and re-sends the
-	/// same `X-Land-Secret` when one was used), swaps the write half and
-	/// spawns a new reader task.
-	///
-	/// Refuses while the connection is still open.
-	pub async fn Reconnect(self: &Arc<Self>) -> Result<()> {
-		if !self.Closed.load(Ordering::Relaxed) {
-			return Err(anyhow::anyhow!("connection is still open"));
-		}
-
-		let (Stream, _Response) = match &self.Secret {
-			Some(Hex) => {
-				let mut RequestValue =
-					self.Address.as_str().into_client_request()?;
-
-				RequestValue
-					.headers_mut()
-					.insert("X-Land-Secret", HeaderValue::from_str(Hex)?);
-
-				connect_async(RequestValue).await?
-			},
-
-			None => connect_async(self.Address.as_str()).await?,
-		};
-
-		let (Sink, Source) = Stream.split();
-
-		*self.Sink.lock().await = Sink;
-
-		self.Closed.store(false, Ordering::Relaxed);
-
-		self.SpawnReader(Source);
-
-		Ok(())
-	}
-
-	/// Wraps an established WebSocket stream in a `Struct`: splits the
-	/// stream, spawns the reader task, and wires the pending-request
-	/// map.
-	fn FromStream(
-		Stream:WebSocketStream<MaybeTlsStream<TcpStream>>,
-
-		Address:String,
-
-		Secret:Option<String>,
-	) -> Arc<Self> {
-		let (Sink, Source) = Stream.split();
-
-		let Sink = Arc::new(Mutex::new(Sink));
-
-		let Pending:Pending::Type = Arc::new(bbtree::BBTreeMap::new());
-
-		let SelfReference = Arc::new(Self {
-			Address,
-			Closed:AtomicBool::new(false),
-			NextIdentifier:AtomicU64::new(1),
-			Pending:Pending.clone(),
-			Secret,
-			Sink,
-		});
-
-		SelfReference.SpawnReader(Source);
-
-		SelfReference
-	}
-
-	/// Spawns the reader task: drains incoming frames and resolves pending
-	/// request senders by id; marks the client closed and drains pending
-	/// requests when the stream ends.
-	fn SpawnReader(
-		self: &Arc<Self>,
-
-		mut Source:SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>,
-	) {
-		let SelfForReader = Arc::clone(self);
-
-		tokio::spawn(async move {
-			while let Some(MessageResult) = Source.next().await {
-				match M!(Take_Ok_Or(MessageResult, M, _, break)) {
-					Message::Text(Text) => {
-						match serde_json::from_str::<Value>(&Text) {
-							Ok(Envelope) => {
-								let Identifier =
-									M!(Envelope |> Key("id") |> Numbered);
-
-								match Identifier {
-									Some(Identifier) => {
-										let Sender = SelfForReader
-											.Pending
-											.remove(&Identifier);
-
-										match Sender {
-											Some(Sender) => {
-												if Sender
-													.send(
-														match M!(
-															Envelope
-																|> Key("error")
-																|> Clone
-														) {
-															Some(
-																ErrorValue,
-															) => {
-																Err(ErrorValue
-																	.to_string(
-																	))
-															},
-
-															None => {
-																Ok(M!(Envelope
-																	|> Key("result")
-																	|> Clone
-																	|> Null))
-															},
-														},
-													)
-													.is_err()
-												{
-													tracing::warn!(target:"Mist::WebSocket", "reader: reply channel closed for request {} (late reply after timeout/cancel)", Identifier);
-												}
-											},
-
-											None => {},
-										}
-									},
-
-									None => {},
-								}
-							},
-
-							Err(_) => {},
-						}
-					},
-					Message::Close(_) => break,
-					_ => {},
-				}
-			}
-
-			SelfForReader.Closed.store(true, Ordering::Relaxed);
-
-			// Drain any remaining pending senders with disconnect errors.
-			let mut Keys:Vec<u64> = Vec::new();
-
-			let _ =
-				SelfForReader.Pending.scan::<u64, ()>(.., |Identifier, _| {
-					Keys.push(*Identifier);
-
-					std::ops::ControlFlow::Continue(())
-				});
-
-			for Identifier in Keys {
-				if M!(Let_Some(
-					SelfForReader.Pending.remove(&Identifier),
-					Sender,
-					{
-						continue;
-					}
-				))
-				.send(Err("connection closed".into()))
-				.is_err()
-				{
-					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);
-				}
-			}
-		});
-	}
-
-	/// Invokes a remote method.
-	///
-	/// Returns the result Value or an error string. Pending requests
-	/// are tracked by identifier. A reply resolves the request; a
-	/// disconnect drain yields `Err("connection closed")`. If the peer
-	/// stays connected but silent, the request times out after
-	/// `Timeout::Const` with a typed [`Error::Enum::Timeout`] message
-	/// instead of remaining pending forever.
-	///
-	/// # Parameters
-	///
-	/// * `Method` - The JSON-RPC method name.
-	/// * `Params` - The JSON parameter value.
-	///
-	/// # Returns
-	///
-	/// The result `Value` on success, or an error `String`.
-	pub async fn invoke(
-		&self,
-
-		Method:&str,
-
-		Params:Value,
-	) -> Result<Value, String> {
-		if self.Closed.load(Ordering::Relaxed) {
-			tracing::warn!(target:"Mist::WebSocket", "invoke({}) rejected: connection already closed", Method);
-
-			return Err(Error::Enum::ConnectionClosed.to_string());
-		}
-
-		let Identifier = self.NextIdentifier.fetch_add(1, Ordering::Relaxed);
-
-		let (Tx, Rx) = oneshot::channel();
-
-		let _ = self.Pending.insert(Identifier, Tx);
-
-		match self
-			.Sink
-			.lock()
-			.await
-			.send(Message::Text(Utf8Bytes::from(serde_json::json!({ "id": Identifier, "method": Method, "params": Params }).to_string())))
-			.await {
-			Err(Error) => {
-				// Defensive: drop the sender inserted above so the reader's
-				// reply path or the disconnect drain cannot settle this request
-				// a second time after the send failure.
-
-				if self.Pending.remove(&Identifier).is_none() {
-					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed but pending entry was already removed", Method, Identifier);
-				}
-
-				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed: {}", Method, Identifier, Error);
-
-				return Err(Error::Enum::SendFailed.to_string());
-			},
-
-			Ok(_) => {},
-		}
-
-		// Per-request deadline. `tokio::time::timeout` owns `Rx`; its future
-		// is dropped on every exit below, which cancels the timer:
-		//   - reply                 -> Rx ready, timeout returns, timer
-		//     dropped;
-		//   - disconnect drain/close -> reader sends `Err("connection closed")`
-		//     into Rx, same drop path;
-		//   - send failure          -> returned above, before a timer exists;
-		//   - cancellation          -> Rx resolves Err, timer dropped;
-		//   - deadline              -> elapsed, pending removed, timer dropped.
-		// No timer outlives a settled request; the wire format is unchanged
-		// because the deadline is local to this future.
-		let Deadline = Timeout::Fn();
-
-		match tokio::time::timeout(Deadline, Rx).await {
-			Ok(Ok(Result)) => Result,
-
-			Ok(Err(_)) => {
-				// The response sender was dropped without a value. Remove any
-				// lingering entry under the reader's lock and warn; never
-				// report a cancelled channel as a successful reply.
-
-				if self.Pending.remove(&Identifier).is_none() {
-					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) cancelled but pending entry was already removed", Method, Identifier);
-				}
-
-				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) request cancelled: response channel closed", Method, Identifier);
-
-				Err(Error::Enum::Cancelled.to_string())
-			},
-
-			Err(_) => {
-				// The peer stayed connected and produced no reply. Remove the
-				// pending sender under the same lock the reader uses so a late
-				// reply or the drain cannot double-settle; dropping the sender
-				// closes the channel, so a late send fails and is warned about
-				// by the reader instead of yielding a false success.
-
-				if self.Pending.remove(&Identifier).is_none() {
-					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) timed out but pending entry was already removed (settled concurrently)", Method, Identifier);
-				}
-
-				let Error = Error::Enum::Timeout {
-					Identifier,
-
-					Method:Method.to_string(),
-
-					Millis:Deadline.as_millis() as u64,
-				};
-
-				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) {}", Method, Identifier, Error);
-
-				Err(Error.to_string())
-			},
-		}
-	}
-
-	/// Sends a one-way notification (no response expected).
-	///
-	/// # Parameters
-	///
-	/// * `Method` - The JSON-RPC method name.
-	/// * `Params` - The JSON parameter value.
-	///
-	/// # Returns
-	///
-	/// `Ok(())` on success, or an error `String`.
-	pub async fn notify(
-		&self,
-
-		Method:&str,
-
-		Params:Value,
-	) -> Result<(), String> {
-		if self.Closed.load(Ordering::Relaxed) {
-			return Err("connection closed".into());
-		}
-
-		let Text = serde_json::json!({ "id": Value::Null, "method": Method, "params": Params }).to_string();
-
-		M!(self.Sink
-			.lock()
-			.await
-			.send(Message::Text(Utf8Bytes::from(Text)))
-			.await
-			|> Text)
-	}
-
-	/// Returns `true` if the WebSocket connection has been closed.
-	///
-	/// Once closed, further [`invoke`](Self::invoke) and
-	/// [`notify`](Self::notify) calls return
-	/// `Err("connection closed")` immediately. A new `Struct` must be
-	/// created via [`Connect`](Self::Connect) to re-establish the
-	/// channel.
-	pub fn IsClosed(&self) -> bool { self.Closed.load(Ordering::Relaxed) }
 }

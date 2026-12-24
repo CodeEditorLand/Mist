@@ -4,27 +4,27 @@
 //!
 //! - `Fn() -> Duration`: returns `LAND_MIST_WS_TIMEOUT_MS` (milliseconds) when
 //!   it parses to a positive number; a zero value falls back to one second with
-//!   a `tracing::warn!`; a missing or unparsable value returns `Const` (30 s).
-//! - `Const: Duration`: the default deadline, read by `Fn` alone.
+//!   a `tracing::warn!`; a missing or unparsable value returns `Const::Const`
+//!   (30 s).
+//! - `Const::Const: Duration`: the default deadline, read by `Fn` alone.
 //! - `MUST NOT` return a zero deadline: a zero degrades to one second rather
 //!   than cancelling every invoke immediately.
 //!
 //! ## Limits
 //!
 //! - The override is read from the environment on each call; an unparsable or
-//!   missing value uses `Const` (30 s), and a zero uses the one-second fallback
-//!   with a warning.
+//!   missing value uses `Const::Const` (30 s), and a zero uses the one-second
+//!   fallback with a warning.
 //!
 //! Because: the guard keeps a future edit from silently turning every invoke
 //! into an immediate-cancel loop.
 
 use std::time::Duration;
 
-/// Configured per-request deadline; read by [`Fn`] alone.
-const Const:Duration = Duration::from_secs(30);
+mod Const;
 
 /// Returns the per-request deadline: `LAND_MIST_WS_TIMEOUT_MS` when positive,
-/// one second with a warning when zero, else `Const`.
+/// one second with a warning when zero, else `Const::Const`.
 pub fn Fn() -> Duration {
 	match std::env::var("LAND_MIST_WS_TIMEOUT_MS")
 		.ok()
@@ -42,6 +42,6 @@ pub fn Fn() -> Duration {
 
 		Some(Ok(Millis)) => Duration::from_millis(Millis),
 
-		_ => Const,
+		_ => Const::Const,
 	}
 }

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: a `BBTreeMap<String, Handler::Type>` of handlers plus an
-//!   `RwLock<Option<Fallback::Type>>` fallback.
+//!   `RwLock<Option<Fallback::Type>>` fallback; its methods live in child
+//!   leaves (`New`, `Register`, `RegisterDefault`, `Lookup`, `LookupDefault`).
 //! - `New() -> Arc<Struct>`: an empty registry with no methods and no fallback;
 //!   `Register(<Method>, <Handler>)` inserts a handler;
 //!   `RegisterDefault(<Handler>)` sets the fallback; `Lookup(<Method>) ->
@@ -21,12 +22,20 @@
 //! table is a concurrent `BBTreeMap` and concurrent connections never serialise
 //! on dispatch.
 
-use std::sync::Arc;
-
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
 use super::{Fallback, Handler};
+
+mod Lookup;
+
+mod LookupDefault;
+
+mod New;
+
+mod Register;
+
+mod RegisterDefault;
 
 /// Method dispatch table mapping JSON-RPC method names to handlers.
 #[derive(Default)]
@@ -36,29 +45,4 @@ pub struct Struct {
 
 	/// Optional fallback for methods with no registration.
 	DefaultHandler:RwLock<Option<Fallback::Type>>,
-}
-
-impl Struct {
-	/// An empty registry: no methods, no fallback.
-	pub fn New() -> Arc<Self> { Arc::new(Self::default()) }
-
-	/// Registers a handler for one method name, replacing any earlier one.
-	pub async fn Register(&self, Method:String, Handler:Handler::Type) {
-		let _ = self.Handlers.insert(Method, Handler);
-	}
-
-	/// Registers the fallback invoked for a method with no registration.
-	pub async fn RegisterDefault(&self, Handler:Fallback::Type) {
-		*self.DefaultHandler.write().await = Some(Handler);
-	}
-
-	/// The handler for `Method`, if one is registered.
-	pub async fn Lookup(&self, Method:&str) -> Option<Handler::Type> {
-		self.Handlers.get_cloned(Method)
-	}
-
-	/// The fallback, if one is registered.
-	pub async fn LookupDefault(&self) -> Option<Fallback::Type> {
-		self.DefaultHandler.read().await.clone()
-	}
 }

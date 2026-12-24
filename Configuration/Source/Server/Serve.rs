@@ -10,8 +10,8 @@
 //!   (mechanism: `match` on `IpAddr` and `M!(Guard(..))` returning `Err`).
 //! - Refuses bind, address and server failures as `Err` (mechanism: `Result`
 //!   with `M!(Try_Anyhow(..))`).
-//! - `Const`: 65 535, the outgoing TCP response buffer capacity, read by `Fn`
-//!   alone.
+//! - `Const::Const`: 65 535, the outgoing TCP response buffer capacity, read
+//!   by `Fn` alone.
 //!
 //! ## Limits
 //!
@@ -29,14 +29,7 @@ use anyhow::Result;
 use hickory_server::Server;
 use tokio::net::UdpSocket;
 
-/// Buffer capacity for outgoing DNS TCP responses per connection.
-///
-/// 65 535 is the upper bound a single DNS message can reach over TCP (the
-/// 16-bit length prefix cap from RFC 1035 4.2.2). Picking the cap avoids any
-/// truncation for zone-transfer or large TXT responses while staying well
-/// within memory for the dozen-or-so concurrent connections a local
-/// `editor.land` catalog ever sees.
-const Const:usize = 65_535;
+mod Const;
 
 /// Binds `127.0.0.1:<Port>` for UDP and TCP and serves `Catalog` until the
 /// server stops.
@@ -115,7 +108,7 @@ pub async fn Fn(
 		)
 	));
 
-	Server.register_listener(TCPListener, Duration::from_secs(5), Const);
+	Server.register_listener(TCPListener, Duration::from_secs(5), Const::Const);
 
 	tracing::info!(
 		"DNS server bound to loopback: UDP={}, TCP={}",

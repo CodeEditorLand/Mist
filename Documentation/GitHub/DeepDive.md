@@ -1,126 +1,319 @@
 # Mist - Deep Dive
 
-Mist provides the technical foundation DNS isolation layer within the Land
-ecosystem. **Mist** operates a local authoritative DNS server for the
-`editor.land` zone, ensuring all private network communication stays on loopback
-and preventing sidecars from reaching unauthorized external hosts.
-
-The reset was the opposite: `editor.land` is the former domain; production
-runtime traffic now uses `editor.land`.
+Mist provides the DNS isolation and local WebSocket transport layer within the
+Land ecosystem. **Mist** serves the authoritative `editor.land` zone on
+loopback, refuses every out-of-zone name, and runs a local `JSON-RPC`
+`WebSocket` transport for the direct workbench/backend path.
 
 ---
 
-## Architecture
+## Table of Contents 📑
+
+1. [Architecture](#architecture)
+2. [Key Modules](#key-modules)
+3. [Data Flow](#data-flow)
+4. [WebSocket Protocol](#websocket-protocol)
+5. [Integration Points](#integration-points)
+6. [Configuration](#configuration)
+7. [Limits](#limits)
+
+---
+
+## Architecture 🏗️
 
 Mist is a Rust library built on Hickory DNS. It exposes a public API for
 starting the server, querying the bound port, and constructing resolvers. The
-DNS catalog contains two zones: an authoritative zone for `editor.land` and a
-restricted forward allowlist for external queries.
+DNS catalog contains one zone: an authoritative `editor.land` zone. There is no
+allowlist and no upstream forwarder.
+
+`Configuration/Source/Library.rs` declares `Template`, `Assembly`, `Boundary`,
+and `Function` always; the `DNS` feature adds `Server`, `Zone`, `Resolver`,
+`ForwardSecurity`, and the test module, and the `WebSocket` feature adds the
+`WebSocket` transport. Both features are off by default.
 
 ```mermaid
 graph TB
-    subgraph "Mist - DNS Isolation Server"
-        LibRS["lib.rs\nPublic API: start / dns_port"]
-        ServerRS["server.rs\nHickory UDP + TCP listeners"]
-        ZoneRS["zone.rs\neditor.land zone authority"]
-        ResolverRS["resolver.rs\nDNS resolver for consumers"]
-        ForwardSecurity["forward_security.rs\nExternal allowlist enforcement"]
+    subgraph "Mist - DNS + WebSocket"
+        LibRS["Configuration/Source/Library.rs\nPublic API and feature gates"]
+        FunctionRS["Configuration/Source/Function.rs\nStart / Port / Enabled / DNSPort"]
+        ServerRS["Configuration/Source/Server.rs\nHickory UDP + TCP listeners"]
+        ZoneRS["Configuration/Source/Zone.rs\neditor.land zone authority"]
+        ResolverRS["Configuration/Source/Resolver.rs\nreqwest DNS resolvers"]
+        ForwardSecurity["Configuration/Source/ForwardSecurity.rs\nNo allowlist, no forwarder"]
+        WebSocketRS["Configuration/Source/WebSocket.rs\nJSON-RPC over WebSocket"]
     end
 
     subgraph "DNS Catalog"
-        AuthZone["editor.land zone\n*.editor.land → 127.0.0.1"]
-        ForwardZone["Forward allowlist\nupdate.editor.land only"]
-        DNSSEC["DNSSEC\nECDSA P-256 zone signing"]
+        AuthZone["editor.land. zone\nSOA / NS / A records"]
     end
 
     subgraph "Consumers"
-        Mountain["Mountain\nDnsPort managed state"]
-        SideCar["SideCar\nNode.js DNS environment variable"]
-        Cocoon["Cocoon\neditor.land resolution"]
+        Mountain["Mountain\nstarts DNS + WebSocket"]
+        Air["Air\nreqwest DNS override"]
+        Grove["Grove\nMist WebSocket transport"]
+        Wind["Wind\nMist WebSocket transport"]
     end
 
-    LibRS --> ServerRS
+    LibRS --> FunctionRS
+    FunctionRS --> ServerRS
     ServerRS --> ZoneRS
     ServerRS --> ForwardSecurity
     ZoneRS --> AuthZone
-    ZoneRS --> DNSSEC
-    ForwardSecurity --> ForwardZone
     LibRS --> ResolverRS
-    Mountain --> LibRS
-    SideCar --> ResolverRS
-    Cocoon --> ResolverRS
+    LibRS --> WebSocketRS
+    Mountain --> FunctionRS
+    Mountain --> WebSocketRS
+    Air --> ResolverRS
+    Grove --> WebSocketRS
+    Wind --> WebSocketRS
 ```
 
 ---
 
-## Key Modules
+## Key Modules 🧩
 
-| Path                         | Description                                                                   |
-| :--------------------------- | :---------------------------------------------------------------------------- |
-| `Source/lib.rs`              | Public library API: `start(port)`, `dns_port()`, module re-exports            |
-| `Source/server.rs`           | Hickory DNS server: UDP/TCP socket binding, catalog wiring, async accept loop |
-| `Source/zone.rs`             | `editor.land` zone configuration: SOA, A records, wildcard resolution         |
-| `Source/resolver.rs`         | `LandDnsResolver` - DNS client pointed at the local server for consumer use   |
-| `Source/forward_security.rs` | Forward allowlist: rejects external queries not on the approved list          |
-| `tests/integration.rs`       | Integration tests: zone resolution, DNSSEC verification, forward blocking     |
+| Path                                             | Description                                                                                                                                                            |
+| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/Library.rs`                | Crate root: always declares `Template`, `Assembly`, `Boundary`, `Function`; `DNS` adds `Server`, `Zone`, `Resolver`, `ForwardSecurity`; `WebSocket` adds the transport |
+| `Configuration/Source/Function/Start.rs`         | `Start::Fn(<PreferredPort>)`: gate on `MistDNS`, bind UDP/TCP on loopback, build the catalog, spawn the detached server, report the bound port                         |
+| `Configuration/Source/Function/Port.rs`          | `Port::Fn() -> u16`: the bound port, or `0` before start and without `DNS`                                                                                             |
+| `Configuration/Source/Function/Enabled.rs`       | `Enabled::Fn() -> bool`: reads `MistDNS` from the runtime environment, then the compile-time value                                                                     |
+| `Configuration/Source/Function/Enabled_Value.rs` | `Enabled_Value::Fn`: accepts `Enabled`, `enabled`, `1`, `true`, `On`, `on`                                                                                             |
+| `Configuration/Source/Function/DNSPort.rs`       | `DNSPort::Const`: write-once `OnceCell<u16>`                                                                                                                           |
+| `Configuration/Source/Server/Build.rs`           | Builds a catalog with one `editor.land.` handler from `Zone::Authority::Fn`                                                                                            |
+| `Configuration/Source/Server/Serve.rs`           | Binds loopback UDP + TCP, checks every socket is loopback, serves the catalog                                                                                          |
+| `Configuration/Source/Zone/Authority.rs`         | Builds the `editor.land.` primary handler                                                                                                                              |
+| `Configuration/Source/Zone/Custom.rs`            | Builds a primary handler for an arbitrary origin                                                                                                                       |
+| `Configuration/Source/Zone/Handler.rs`           | Loads records into `InMemoryZoneHandler`, requires an apex SOA, denies AXFR                                                                                            |
+| `Configuration/Source/Zone/Record.rs`            | Builds the SOA, NS and A records at TTL `300`                                                                                                                          |
+| `Configuration/Source/ForwardSecurity.rs`        | Documentation-only forward boundary; no allowlist and no forwarder                                                                                                     |
+| `Configuration/Source/Resolver/Loopback.rs`      | `reqwest::dns::Resolve`: `*.editor.land` -> `127.0.0.1`, out-of-zone yields no address                                                                                 |
+| `Configuration/Source/Resolver/Land.rs`          | Builds the `Resolver::Tokio` struct for `127.0.0.1:<Port>`                                                                                                             |
+| `Configuration/Source/Resolver/Tokio.rs`         | UDP resolver: A-record queries with a fixed `2 s` timeout                                                                                                              |
+| `Configuration/Source/WebSocket/Serve.rs`        | Loopback WebSocket listener                                                                                                                                            |
+| `Configuration/Source/WebSocket/Connection.rs`   | One accepted connection: upgrade, frame loop, batches, notifications                                                                                                   |
+| `Configuration/Source/WebSocket/Authorize.rs`    | Upgrade gate: header, query parameter, or subprotocol                                                                                                                  |
+| `Configuration/Source/WebSocket/Registry.rs`     | Method dispatch table and optional fallback                                                                                                                            |
+| `Configuration/Source/WebSocket/Client.rs`       | Client: connect, invoke, notify, reconnect, pending map                                                                                                                |
+| `Configuration/Source/WebSocket/Secret.rs`       | 32-byte per-spawn shared secret                                                                                                                                        |
+| `Configuration/Source/WebSocket/Timeout.rs`      | Per-request deadline (`LAND_MIST_WS_TIMEOUT_MS`, default `30 s`)                                                                                                       |
+| `Configuration/Source/WebSocket/Error.rs`        | Typed invoke failures                                                                                                                                                  |
+| `Test/Integration.rs`                            | DNS integration suite: zone records, catalog boundary, loopback binding, resolvers, startup                                                                            |
 
 ---
 
-## Data Flow
+## Data Flow 🔄
 
 ```mermaid
 sequenceDiagram
-    participant App as Application (Wind / Cocoon)
-    participant Resolver as Land DNS Resolver
+    participant App as Application
+    participant Tokio as Resolver::Tokio
     participant MistServer as Mist DNS Server
-    participant Catalog as DNS Catalog
+    participant Catalog as Server::Build catalog
 
-    App->>Resolver: resolve("api.editor.land")
-    Resolver->>MistServer: DNS query (UDP 127.0.0.1:PORT)
-    MistServer->>Catalog: Lookup "api.editor.land"
-    Catalog->>MistServer: A record → 127.0.0.1 (authoritative)
-    MistServer->>Resolver: DNS response with RRSIG
-    Resolver->>App: 127.0.0.1
+    App->>Tokio: resolve("www.editor.land")
+    Tokio->>MistServer: A query over UDP 127.0.0.1:Port
+    MistServer->>Catalog: lookup www.editor.land.
+    Catalog->>MistServer: A record 127.0.0.1
+    MistServer->>Tokio: NoError response
+    Tokio->>App: 127.0.0.1
 
-    App->>Resolver: resolve("external.example.com")
-    Resolver->>MistServer: DNS query
-    MistServer->>Catalog: Lookup "external.example.com"
-    Catalog->>MistServer: Not in allowlist → REFUSED
-    MistServer->>Resolver: REFUSED response
-    Resolver->>App: Resolution error
+    App->>Tokio: resolve("external.example.com")
+    Tokio->>MistServer: A query over UDP
+    MistServer->>Catalog: lookup external.example.com.
+    Catalog->>MistServer: no zone handler -> REFUSED
+    MistServer->>Tokio: REFUSED response
+    Tokio->>App: empty address list
 ```
 
-**Startup sequence:**
+**Resolver::Loopback** is the `reqwest` DNS override. It answers `editor.land`
+and any name ending in `.editor.land` with the constant `127.0.0.1:0` and
+consults no server. For any other name it yields an empty iterator, so `reqwest`
+falls through to system resolution. The port passed to `Loopback::Struct::New`
+is reserved and unused.
 
-1. Mountain calls `Mist::Function::Start::Fn(5380)` during initialization.
-2. Mist attempts to bind to port 5380; if unavailable, `portpicker` selects an
-   alternative.
-3. The bound port is stored in Mountain's `DNSPort` managed Tauri state.
-4. Mountain passes the port to Air and SideCar so they configure their DNS
-   clients accordingly.
+**Resolver::Tokio** (built by `Resolver::Land::Fn(<Port>)`) sends an A query to
+`127.0.0.1:<Port>` over UDP, parses the reply with `hickory-proto`, and returns
+the `A`/`AAAA` answers as `SocketAddr`s with port `0`. A `NoError` reply yields
+its addresses, `NXDomain` and `Refused` yield an empty list, and any other
+response code or transport/protocol failure returns an error. It performs
+A-record UDP queries only, with a fixed `2 s` timeout, no retry, no TCP
+fallback, and no DNSSEC validation.
+
+**DNS startup sequence:**
+
+1. `Mountain` checks `Mist::Function::Enabled_Value::Fn` against `MistDNS`.
+2. When enabled, Mountain calls `Mist::Function::Start::Fn(5380)` in a blocking
+   task, falling back to `Start::Fn(0)` on error.
+3. `Start::Fn` binds UDP on `127.0.0.1:<preferred>` (or an OS-assigned ephemeral
+   port), reads the bound port, binds TCP on the same port, builds the catalog
+   with `Server::Build::Fn`, registers both sockets on a Hickory `Server`, and
+   reports the bound port over an `mpsc` channel.
+4. `Start::Fn` sets `Function::DNSPort::Const` and returns the real bound port;
+   Mountain stores the port in its `DNSPort` managed state.
+5. `Server::Serve::Fn` is the async bind-and-serve path used by tests and
+   embedders. It checks the requested address, the bound UDP socket, and the
+   bound TCP listener are loopback, registers both sockets, and awaits
+   `block_until_done`.
+
+**WebSocket request flow:**
+
+1. A client connects to `ws://127.0.0.1:<Port>` with the shared secret.
+2. `WebSocket::Authorize::Fn` accepts the upgrade; `Connection::Fn` reads
+   frames.
+3. A text frame `{id, method, params}` is dispatched through `Registry::Lookup`,
+   then `Registry::LookupDefault`, and otherwise answered with an
+   `Unknown method` error.
+4. The handler result becomes `{id, result}` or `{id, error}`. A notification
+   (`id: null`) runs the handler and sends nothing.
+5. `Client::Struct::invoke` settles the pending entry, or returns a typed
+   `Timeout`, `Cancelled`, `ConnectionClosed`, or `SendFailed` error.
 
 ---
 
-## Integration Points
+## WebSocket Protocol 📨
 
-| Connecting Element | Direction         | Mechanism                | Description                                                                                       |
-| :----------------- | :---------------- | :----------------------- | :------------------------------------------------------------------------------------------------ |
-| **Mountain**       | Consumer          | `Mist::Function::Start::Fn()` Rust API | Mountain starts Mist and stores the port in `DNSPort` managed state                    |
-| **SideCar**        | Consumer          | Environment variable     | SideCar passes the DNS port to spawned Node.js processes via `NODE_EXTRA_CA_CERTS` / DNS override |
-| **Cocoon**         | Indirect consumer | Node.js DNS override     | Cocoon resolves `cocoon.editor.land` and Mountain gRPC addresses through Mist                     |
+### Envelope ✉️
+
+| Frame                                        | Meaning                                                                |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| `{"id": 1, "method": "m", "params": []}`     | Request; the reply carries the same `id`                               |
+| `{"id": 1, "result": ...}`                   | Success reply                                                          |
+| `{"id": 1, "error": "..."}`                  | Handler error reply                                                    |
+| `{"id": null, "method": "m", "params": ...}` | Notification; the handler runs and no reply is sent                    |
+| `[ ... ]`                                    | JSON-RPC 2.0 batch; non-notification replies are returned as one array |
+
+A batch of notifications alone sends nothing. An empty array answers one
+`{"error": {"code": -32600, "message": "Invalid Request"}, "id": null}`. A
+non-object element in a batch answers one `Invalid Request` of its own. Batch
+entries run sequentially in frame order, and a malformed element does not stop
+the remaining entries. A single envelope is handled unchanged. Binary frames are
+logged at trace and ignored.
+
+### Upgrade Authentication 🔐
+
+| Form        | Client presents                    | Server behavior                                    |
+| ----------- | ---------------------------------- | -------------------------------------------------- |
+| Header      | `X-Land-Secret: <64-hex>`          | Accepted when the constant-time comparison matches |
+| Query       | `?secret=<64-hex>`                 | Accepted when the constant-time comparison matches |
+| Subprotocol | `Sec-WebSocket-Protocol: <64-hex>` | Accepted and echoed as `Sec-WebSocket-Protocol`    |
+| None        | No valid form                      | `403 Forbidden` before any message is read         |
+
+`WebSocket::Secret::Struct` is 32 random bytes from `rand::random`. `AsHex`
+produces 64 lowercase hex characters; `FromHex` parses 64 hex characters and
+rejects any other length. `WebSocket::Credential::Fn` always runs over the full
+expected length and folds a length mismatch into the same accumulator, so the
+comparison does not return early on the first differing byte.
+
+`Secret:Some` enforces the upgrade gate. `Secret:None` accepts every loopback
+connection unchecked; callers that expose the listener beyond a trusted peer
+should pass a secret.
+
+### Registry and Handlers 🧰
+
+`WebSocket::Registry::Struct` is a concurrent `BBTreeMap<String, Handler::Type>`
+plus an optional fallback. `Register` inserts a handler for one method name and
+replaces an earlier handler with the same name. `RegisterDefault` sets the
+fallback invoked for a method with no registration; the fallback receives the
+method name alongside the params. `New` installs no fallback, so an unregistered
+method answers `{"error": "Unknown method: <Method>", "id": <id>}`.
+
+### Client Surface 🧭
+
+| Method                                   | Behavior                                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Connect(<Address>)`                     | Dials `Address` and spawns the reader task; no secret header                           |
+| `ConnectWithSecret(<Address>, <Secret>)` | Dials with `X-Land-Secret` on the upgrade and spawns the reader task                   |
+| `invoke(<Method>, <Params>)`             | Sends `{id, method, params}` with a fresh id and waits for the reply or the deadline   |
+| `notify(<Method>, <Params>)`             | Sends `{id: null, method, params}`; no response expected                               |
+| `Reconnect()`                            | Re-dials the stored address (re-sending `X-Land-Secret` when used); refuses while open |
+| `IsClosed()`                             | Reports the closed flag                                                                |
+
+Each `invoke` has a deadline from `WebSocket::Timeout::Fn`. The default is
+`30 s`; `LAND_MIST_WS_TIMEOUT_MS` overrides it in milliseconds. A zero value
+falls back to one second with a warning, and a missing or unparsable value uses
+the default. `invoke` returns
+`Error::Enum::Timeout { Method, Identifier, Millis }`, `Cancelled`,
+`ConnectionClosed`, or `SendFailed` as a string. A timed-out request may still
+run on the peer; a late reply is warned about and dropped. Reconnect is
+explicit; `Mist` has no automatic retry or backoff. The reader task ignores
+malformed frames and frames whose `id` is not a number.
 
 ---
 
-## Configuration
+## Integration Points 🔌
 
-| Parameter          | Value                | Description                                                  |
-| :----------------- | :------------------- | :----------------------------------------------------------- |
-| Preferred port     | `5380`               | Primary bind port; falls back to any available port if taken |
-| Bind address       | `127.0.0.1`          | Loopback only - no external interface exposure               |
-| Authoritative zone | `editor.land`        | All subdomains resolve to `127.0.0.1`                        |
-| Forward allowlist  | `update.editor.land` | Only this domain may be resolved externally                  |
-| DNSSEC algorithm   | ECDSA P-256          | Zone signing key algorithm                                   |
-| Transport          | UDP + TCP            | Hickory serves both; clients may use either                  |
+| Connecting Element | Direction         | Mechanism                                                        | Description                                                                                                                                                                                                                                                                                                                                 |
+| :----------------- | :---------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Mountain**       | Consumer          | `Mist::Function::Start::Fn(5380)` / `Mist::WebSocket::Serve::Fn` | Starts the DNS server in a blocking task with a `Start::Fn(0)` fallback; stores the bound port in `DNSPort` managed state; starts the WebSocket server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and registers a fallback that bridges methods into `MountainIpcInvoke` |
+| **Air**            | Consumer          | `Mist::Resolver::Loopback` under its `MistDNS` feature           | `SecuredClientBuilder` attaches `Mist::Resolver::Loopback::Struct::New(<DNSPort>)` when `Mist::Function::Enabled::Fn()` holds; `HTTP::DNSPort()` reads `Mist::Function::Port::Fn()`                                                                                                                                                         |
+| **Grove**          | Consumer          | `Mist`'s `WebSocket` feature (Grove's `websocket` feature)       | `Transport::Channel::MistTransport` dials `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present, reconnects with 100/200/400/1000/2000 ms backoff, and retries the invoke or notify once                                                                                                                      |
+| **Wind**           | Consumer          | `Wind`'s Mist WebSocket transport module                         | Browser-side direct transport; `Initialize(port, secret)` sets the target, `invoke` has a per-call deadline (default `5000 ms`, ceiling `15000 ms`), and reconnect uses backoff; `TauriMainProcessService` delegates to it                                                                                                                  |
+| **Sky**            | Indirect consumer | `Wind` transport                                                 | Initializes the Mist WebSocket through Wind's bootstrap                                                                                                                                                                                                                                                                                     |
+| **SideCar**        | Not a consumer    | Separate Element                                                 | Vendors `Node.js` runtimes; it does not depend on `Mist`                                                                                                                                                                                                                                                                                    |
 
-DNSSEC signing is performed at zone load time. The DNSKEY and RRSIG records are
-included in responses to clients that request DNSSEC data (`DO` bit set).
+`Mist` is a library, not a binary. `Mountain` and `Air` link the crate directly;
+`Grove` enables its `websocket` feature; `Wind` implements its own client over
+the wire protocol. `SideCar` is a separate Element and is not a DNS consumer.
+
+---
+
+## Configuration ⚙️
+
+| Parameter                 | Value                                     | Description                                                                                |
+| :------------------------ | :---------------------------------------- | :----------------------------------------------------------------------------------------- |
+| Preferred port            | `5380`                                    | Primary bind port; a busy or zero value falls back to an OS-assigned ephemeral port        |
+| Bind address              | `127.0.0.1`                               | Loopback only; the requested address, bound UDP socket, and bound TCP listener are checked |
+| Authoritative zone        | `editor.land.`                            | One zone handler; no wildcard record                                                       |
+| Zone records              | SOA, NS, A at TTL `300`                   | `Zone::Record::Fn` literals; every A record is a loopback address                          |
+| Forward allowlist         | None                                      | There is no allowlist to configure                                                         |
+| Upstream forwarder        | None                                      | Out-of-zone names are refused                                                              |
+| DNSSEC                    | None                                      | Plain rdata; no `RRSIG` or `DNSKEY`                                                        |
+| AXFR                      | Denied                                    | `AxfrPolicy::Deny` on the zone handler                                                     |
+| `DNS` feature             | Off by default                            | Compiles `Server`, `Zone`, `Resolver`, `ForwardSecurity`                                   |
+| `WebSocket` feature       | Off by default                            | Compiles the `JSON-RPC` transport                                                          |
+| DNS runtime gate          | `MistDNS=Enabled` (`1`, `true`, `On`)     | `Function::Start::Fn` refuses unless enabled                                               |
+| WebSocket bind            | `127.0.0.1:<Port>`                        | The embedder chooses the port; `Mountain` uses `5051`                                      |
+| WebSocket secret          | 32 bytes, 64 hex characters               | Per-spawn shared secret; optional at `Serve::Fn`                                           |
+| WebSocket request timeout | `LAND_MIST_WS_TIMEOUT_MS`, default `30 s` | Zero falls back to one second with a warning                                               |
+| Resolver timeout          | `2 s`                                     | Fixed in `Resolver::Tokio`; A-record UDP only                                              |
+| Loopback resolver         | `*.editor.land` -> `127.0.0.1`            | Out-of-zone names yield no address so `reqwest` falls through to system resolution         |
+
+`Mist` emits one `land:mist:server:start` telemetry event per WebSocket server
+bind. Telemetry is OTLP-only and dev-opt-in; the event is a no-op in release or
+when capture is off.
+
+---
+
+## Limits ⚠️
+
+- Without the `DNS` feature no DNS server, hickory dependency, or zone handler
+  is compiled; `Function::Port::Fn()` returns `0`.
+- `Function::DNSPort::Const` is process-wide and write-once; the detached server
+  has no shutdown handle and ends only with the process.
+- The preferred port is a request, not a guarantee: the OS may assign another
+  port, and the returned value is the bound one.
+- `Server::Serve::Fn` has no shutdown handle and returns only when
+  `block_until_done` ends or fails.
+- `WebSocket::Serve::Fn` never returns while serving and has no shutdown path.
+- The zone is fixed: names and addresses are literals in `Zone::Record::Fn`, not
+  parameters. There is no wildcard record.
+- `Zone::Custom::Fn` inserts records as supplied and applies no loopback filter
+  to addresses.
+- `Resolver::Tokio` performs A-record UDP queries only: no AAAA/ANY lookup, no
+  TCP fallback for a truncated reply, no retry, and no DNSSEC validation.
+- `Resolver::Loopback` answers with the constant `127.0.0.1:0`; no server is
+  consulted and the port plays no part in the result.
+- The `ForwardSecurity` module is documentation-only; the boundary is enforced
+  by `Server::Build`, `Server::Serve`, and `Resolver::Loopback`.
+- `WebSocket` binary frames are ignored; reconnect is explicit on the client; a
+  timed-out request may still run on the peer.
+- `Mist` has no binary target; it is a library embedded by its consumers.
+- Telemetry capture is a no-op in release builds or when capture is off.
+
+---
+
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Mist) |
+[Report an Issue](https://github.com/CodeEditorLand/Mist/issues)

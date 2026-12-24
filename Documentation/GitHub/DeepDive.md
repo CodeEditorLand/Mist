@@ -92,7 +92,7 @@ sequenceDiagram
 
 **Startup sequence:**
 
-1. Mountain calls `Mist::start(5380)` during initialization.
+1. Mountain calls `Mist::Function::Start::Fn(5380)` during initialization.
 2. Mist attempts to bind to port 5380; if unavailable, `portpicker` selects an
    alternative.
 3. The bound port is stored in Mountain's `DNSPort` managed Tauri state.
@@ -105,7 +105,7 @@ sequenceDiagram
 
 | Connecting Element | Direction         | Mechanism                | Description                                                                                       |
 | :----------------- | :---------------- | :----------------------- | :------------------------------------------------------------------------------------------------ |
-| **Mountain**       | Consumer          | `Mist::start()` Rust API | Mountain starts Mist and stores the port in `DNSPort` managed state                               |
+| **Mountain**       | Consumer          | `Mist::Function::Start::Fn()` Rust API | Mountain starts Mist and stores the port in `DNSPort` managed state                    |
 | **SideCar**        | Consumer          | Environment variable     | SideCar passes the DNS port to spawned Node.js processes via `NODE_EXTRA_CA_CERTS` / DNS override |
 | **Cocoon**         | Indirect consumer | Node.js DNS override     | Cocoon resolves `cocoon.editor.land` and Mountain gRPC addresses through Mist                     |
 

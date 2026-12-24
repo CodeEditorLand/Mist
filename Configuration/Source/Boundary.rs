@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Delegates every rule to `Common::Boundary`: `FORBIDDEN_TOKENS`,
-//!   `FORBIDDEN_DEPS`, `Scan_Text`, `Deps_Of`, `Facades_Of`, `Summary`,
-//!   `Report` and `Check`.
-//! - `Report(MistRoot)` scans the Mist tree with the silent-null scan enabled;
-//!   `Check(MistRoot)` refuses as `mist_boundary refused: <detail>`.
+//! - Delegates every rule to `Common::Boundary`: `Scan::Scan_Text::Fn`,
+//!   `Scan::Deps_Of::Fn`, `Scan::Facades_Of::Fn`, `Report::Fn`, `Check::Fn`,
+//!   and the `Summary` type and forbidden tables in `Constants`.
+//! - `Report::Fn(MistRoot)` scans the Mist tree with the silent-null scan
+//!   enabled; `Check::Fn(MistRoot)` refuses as `mist_boundary refused:
+//!   <detail>`.
 //! - `MUST NOT` read a source key to decide.
 //!
 //! ## Limits
@@ -15,38 +16,12 @@
 //!   are stripped.
 //! - Mist has no generated tree; the gate does not read Water ledgers.
 
-use std::path::Path;
+pub mod Check;
 
-/// Product-plane boundary report.
-pub type Summary = Common::Boundary::Summary;
+pub mod Constants;
 
-/// Research/driver artifacts the product plane must never reference.
-pub const FORBIDDEN_TOKENS:[&str; 8] = Common::Boundary::FORBIDDEN_TOKENS;
+pub mod Report;
 
-/// Research/driver crates a product Element must never depend on.
-pub const FORBIDDEN_DEPS:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
+pub mod Scan;
 
-/// Line-numbered hits of a forbidden token in code lines.
-pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-	Common::Boundary::Scan_Text(Text)
-}
-
-/// Forbidden dependency names declared in a Cargo manifest.
-pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-	Common::Boundary::Deps_Of(Manifest)
-}
-
-/// `pub use` facade lines found in product source, line-numbered.
-pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-	Common::Boundary::Facades_Of(Text)
-}
-
-/// Builds the boundary report for `MistRoot`.
-pub fn Report(MistRoot:&Path) -> Result<Summary, String> {
-	Common::Boundary::Report_With(MistRoot, true)
-}
-
-/// Hard boundary gate: returns the exact counts when green, refuses otherwise.
-pub fn Check(MistRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(MistRoot, "mist", true)
-}
+pub mod Summary;

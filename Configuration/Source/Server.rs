@@ -22,21 +22,4 @@ pub mod Build;
 pub mod Serve;
 
 #[cfg(test)]
-mod Test {
-	use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-
-	use super::Build;
-
-	#[test]
-	fn TestBuildCatalog() {
-		let _Catalog = Build::Fn().expect("Failed to build catalog");
-	}
-
-	#[test]
-	fn TestSocketAddressIsLoopback() {
-		let Address:SocketAddr =
-			SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 5353);
-
-		assert!(Address.ip().is_loopback());
-	}
-}
+mod Test;

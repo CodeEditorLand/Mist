@@ -26,32 +26,4 @@ pub mod Handler;
 pub mod Record;
 
 #[cfg(test)]
-mod Test {
-	use hickory_proto::rr::RData;
-
-	use super::Record;
-
-	#[test]
-	fn TestZoneCreation() {
-		assert!(!Record::Fn().expect("Failed to create zone").is_empty());
-	}
-
-	#[test]
-	fn TestZoneHasLoopbackRecords() {
-		let Zone = Record::Fn().expect("Failed to create zone");
-
-		for Record in &Zone {
-			match Record.data {
-				RData::A(IP) => {
-					assert_eq!(
-						IP.octets()[0],
-						127,
-						"A record must resolve to 127.x.x.x"
-					);
-				},
-
-				_ => {},
-			}
-		}
-	}
-}
+mod Test;

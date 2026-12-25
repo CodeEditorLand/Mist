@@ -21,8 +21,8 @@
 
 # [**Mist**][Mist] 🌫️ Architecture
 
-[`Mist`][Mist] 🌫️ is the local DNS and WebSocket transport Element for [`Land`][Land] 🏞️'s private
-network:
+[`Mist`][Mist] 🌫️ is the local DNS and WebSocket transport Element for
+[`Land`][Land] 🏞️'s private network:
 
 - Serves the authoritative `editor.land` zone on loopback (preferred port
   `5380`, UDP + TCP)
@@ -76,10 +76,10 @@ graph TB
 
 ## Overview 📋
 
-[`Mist`][Mist] 🌫️ is a `Rust` library that runs a local `Hickory DNS` server authoritative
-for the `editor.land` zone on loopback, and a local `JSON-RPC` `WebSocket`
-transport. The DNS server is opt-in and test-focused; the `WebSocket` transport
-is opt-in through its own feature.
+[`Mist`][Mist] 🌫️ is a `Rust` library that runs a local `Hickory DNS` server
+authoritative for the `editor.land` zone on loopback, and a local `JSON-RPC`
+`WebSocket` transport. The DNS server is opt-in and test-focused; the
+`WebSocket` transport is opt-in through its own feature.
 
 | Attribute        | Value                                                                                                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -88,15 +88,17 @@ is opt-in through its own feature.
 | DNS library      | `hickory-server`, `hickory-proto` (optional, `DNS` feature)                                                                                                         |
 | Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                                                                                     |
 | Features         | `DNS`, `WebSocket` (both off by default)                                                                                                                            |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                                                                    |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                                                       |
 | Optional crates  | `anyhow`, `bbtree`, `futures-util`, `hex`, `hickory-proto`, `hickory-server`, `once_cell`, `rand`, `reqwest`, `serde_json`, `tokio`, `tokio-tungstenite`, `tracing` |
-| Consumed by      | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind])                                                                                                       |
+| Consumed by      | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind])                                     |
 | Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                                                                                |
 
-- [`Mist`][Mist] 🌫️ provides DNS isolation for the private `editor.land` network and the
-  local WebSocket transport used by [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, and [`Wind`][Wind] 🍃.
-- [`Mist`][Mist] 🌫️ is a separate Element from [`SideCar`][SideCar] 🚃: [`SideCar`][SideCar] 🚃 vendors `Node.js` and
-  does not depend on [`Mist`][Mist] 🌫️.
+- [`Mist`][Mist] 🌫️ provides DNS isolation for the private `editor.land` network
+  and the local WebSocket transport used by [`Mountain`][Mountain] ⛰️,
+  [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, and [`Wind`][Wind] 🍃.
+- [`Mist`][Mist] 🌫️ is a separate Element from [`SideCar`][SideCar] 🚃:
+  [`SideCar`][SideCar] 🚃 vendors `Node.js` and does not depend on
+  [`Mist`][Mist] 🌫️.
 - There is no allowlist and no upstream forwarder. Every name outside
   `editor.land.` is refused.
 
@@ -215,12 +217,12 @@ does not apply a loopback filter to supplied addresses.
 
 ## Refusal Boundary 🚫
 
-[`Mist`][Mist] 🌫️ has no forward allowlist and no upstream forwarder. `Server::Build::Fn`
-upserts exactly one zone handler for `editor.land.`; `Catalog::lookup` answers
-`REFUSED` for every name with no matching handler. The `ForwardSecurity` module
-is the documentation boundary: it holds no forwarder and no allowlist, and the
-boundary is enforced by `Server::Build`, `Server::Serve`, and
-`Resolver::Loopback`.
+[`Mist`][Mist] 🌫️ has no forward allowlist and no upstream forwarder.
+`Server::Build::Fn` upserts exactly one zone handler for `editor.land.`;
+`Catalog::lookup` answers `REFUSED` for every name with no matching handler. The
+`ForwardSecurity` module is the documentation boundary: it holds no forwarder
+and no allowlist, and the boundary is enforced by `Server::Build`,
+`Server::Serve`, and `Resolver::Loopback`.
 
 The boundary has two halves:
 
@@ -240,9 +242,10 @@ claim a `DefaultForwardAllowlist` or an upstream forwarder.
 
 ## WebSocket Transport 🔌
 
-In addition to DNS serving, [`Mist`][Mist] 🌫️ provides a local `JSON-RPC` `WebSocket`
-transport for the direct workbench/backend path. [`Mountain`][Mountain] ⛰️ runs the server and
-[`Wind`][Wind] 🍃 / [`Grove`][Grove] 🌳 are clients.
+In addition to DNS serving, [`Mist`][Mist] 🌫️ provides a local `JSON-RPC`
+`WebSocket` transport for the direct workbench/backend path.
+[`Mountain`][Mountain] ⛰️ runs the server and [`Wind`][Wind] 🍃 /
+[`Grove`][Grove] 🌳 are clients.
 
 `WebSocket::Serve::Fn(<Port>, <Secret>, <Registry>)` binds `127.0.0.1:<Port>`,
 emits one `land:mist:server:start` telemetry event, and accepts connections in a
@@ -294,11 +297,11 @@ one second with a warning. `invoke` reports `Timeout`, `Cancelled`,
 transport boundary. Reconnect is explicit; there is no automatic retry or
 backoff in [`Mist`][Mist] 🌫️.
 
-[`Mountain`][Mountain] ⛰️ starts the server on `127.0.0.1:5051` when `TierWebSocket=Mist` and
-registers a fallback handler that bridges every method into `MountainIpcInvoke`.
-[`Grove`][Grove] 🌳 enables the `websocket` feature and connects through
-`Transport::Channel::MistTransport`; [`Wind`][Wind] 🍃 carries the browser-side [Mist][Mist] 🌫️
-WebSocket transport.
+[`Mountain`][Mountain] ⛰️ starts the server on `127.0.0.1:5051` when
+`TierWebSocket=Mist` and registers a fallback handler that bridges every method
+into `MountainIpcInvoke`. [`Grove`][Grove] 🌳 enables the `websocket` feature
+and connects through `Transport::Channel::MistTransport`; [`Wind`][Wind] 🍃
+carries the browser-side [Mist][Mist] 🌫️ WebSocket transport.
 
 ---
 
@@ -324,10 +327,10 @@ sequenceDiagram
     Start-->>Host: Ok(bound port)
 ```
 
-1. [`Mountain`][Mountain] ⛰️ checks `Mist::Function::Enabled_Value::Fn` against `MistDNS`. When
-   enabled, it calls `Mist::Function::Start::Fn(5380)` and falls back to
-   `Start::Fn(0)` on error; the returned port is stored in [Mountain][Mountain] ⛰️'s `DNSPort`
-   managed state.
+1. [`Mountain`][Mountain] ⛰️ checks `Mist::Function::Enabled_Value::Fn` against
+   `MistDNS`. When enabled, it calls `Mist::Function::Start::Fn(5380)` and falls
+   back to `Start::Fn(0)` on error; the returned port is stored in
+   [Mountain][Mountain] ⛰️'s `DNSPort` managed state.
 2. `Function::Start::Fn` refuses unless `Function::Enabled::Fn` holds, and
    refuses a second start because `Function::DNSPort::Const` is write-once.
 3. The detached server thread binds UDP on `127.0.0.1:<preferred>`; a busy or
@@ -344,9 +347,9 @@ sequenceDiagram
    awaits `block_until_done`. It has no shutdown handle and returns only when
    the server ends.
 
-`WebSocket::Serve::Fn` is started separately by its embedder ([`Mountain`][Mountain] ⛰️ starts
-it on `127.0.0.1:5051` when `TierWebSocket=Mist`). It is independent of the DNS
-`Start::Fn` path.
+`WebSocket::Serve::Fn` is started separately by its embedder
+([`Mountain`][Mountain] ⛰️ starts it on `127.0.0.1:5051` when
+`TierWebSocket=Mist`). It is independent of the DNS `Start::Fn` path.
 
 ---
 

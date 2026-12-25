@@ -39,10 +39,10 @@
 
 # [**Mist**][Mist] 🌫️
 
-**Plane / Owner** - Product plane, owner [`Mist`][Mist] 🌫️: consumes observed/classified
-`RouteState` rows and generated contracts; never reads `Research/Keys`, driver
-crates or `Research/` artifacts; boundary audited by `Maintain::Boundary`
-(`MaintainBoundary` / `ElementBoundary` gates).
+**Plane / Owner** - Product plane, owner [`Mist`][Mist] 🌫️: consumes
+observed/classified `RouteState` rows and generated contracts; never reads
+`Research/Keys`, driver crates or `Research/` artifacts; boundary audited by
+`Maintain::Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
 
 DNS Isolation for the `editor.land` Private Network 🌫️
 
@@ -86,11 +86,12 @@ editor and the outside world."_
 
 ## Overview 📋
 
-[**Mist**][Mist] 🌫️ is the local DNS and `WebSocket` transport Element for the [**Land**][Land] 🏞️
-Code Editor. It is a `Rust` library with no binary target, embedded by
-[**Mountain**][Mountain] ⛰️, [**Air**][Air] 🪁 and [**Grove**][Grove] 🌳; [**Wind**][Wind] 🍃 implements the
-browser-side `WebSocket` client. It serves the authoritative `editor.land` zone
-on loopback and runs the local `JSON`-RPC `WebSocket` transport for the direct
+[**Mist**][Mist] 🌫️ is the local DNS and `WebSocket` transport Element for the
+[**Land**][Land] 🏞️ Code Editor. It is a `Rust` library with no binary target,
+embedded by [**Mountain**][Mountain] ⛰️, [**Air**][Air] 🪁 and
+[**Grove**][Grove] 🌳; [**Wind**][Wind] 🍃 implements the browser-side
+`WebSocket` client. It serves the authoritative `editor.land` zone on loopback
+and runs the local `JSON`-RPC `WebSocket` transport for the direct
 workbench/backend path.
 
 The served `editor.land` names resolve to loopback (`127.0.0.0/24`). A name
@@ -99,11 +100,11 @@ name outside the zone is refused. There is no wildcard record, no allowlist and
 no upstream forwarder, so no query leaves the machine. AXFR transfers are
 denied, and the zone carries no DNSSEC signing.
 
-For the editor, [**Mist**][Mist] 🌫️ gives its own components private names that stay on the
-machine. `editor.land` lookups resolve to loopback, and nothing is forwarded to
-public resolvers. The local `WebSocket` transport gives the workbench and the
-backend a direct `JSON`-RPC path, with a per-spawn shared secret and a typed
-method registry.
+For the editor, [**Mist**][Mist] 🌫️ gives its own components private names that
+stay on the machine. `editor.land` lookups resolve to loopback, and nothing is
+forwarded to public resolvers. The local `WebSocket` transport gives the
+workbench and the backend a direct `JSON`-RPC path, with a per-spawn shared
+secret and a typed method registry.
 
 Both servers bind to loopback only. When a secret is configured, every
 `WebSocket` upgrade must present the per-spawn shared secret; a connection
@@ -264,17 +265,17 @@ graph LR
 
 **Connection paths:**
 
-| Path                      | Protocol                                                              | Use Case                                                                                                                                                       |
-| ------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Mountain][Mountain] ⛰️ → [Mist][Mist] 🌫️     | In-process `Start::Fn(5380)` (fallback `Start::Fn(0)`) + port handoff | Application initialization; stores the bound port in `DNSPort` managed state                                                                                   |
-| [Mountain][Mountain] ⛰️ → [Mist][Mist] 🌫️     | `WebSocket::Serve::Fn` on `127.0.0.1:5051`                            | Starts the `WebSocket` server when `TierWebSocket=Mist`; exposes `MountainWebSocketSecret` and `MountainWebSocketPort`; bridges methods to `MountainIpcInvoke` |
-| [Air][Air] 🪁 → [Mist][Mist] 🌫️          | `Resolver::Loopback` (`reqwest`) under `MistDNS`                      | HTTP client DNS configured to use the local resolver                                                                                                           |
-| [Grove][Grove] 🌳 → [Mist][Mist] 🌫️        | `MistTransport` over `JSON`-RPC `WebSocket`                           | Native extension host client; dials `ws://127.0.0.1:<port>` with the shared secret when present                                                                |
-| [Wind][Wind] 🍃 → [Mist][Mist] 🌫️         | `MistWebSocketTransport` over `JSON`-RPC `WebSocket`                  | Browser-side client; [`Sky`][Sky] 🌌 initializes the `WebSocket` through [Wind][Wind]'s bootstrap                                                                                |
-| Resolver::Tokio → [Mist][Mist] 🌫️ | DNS over UDP to `127.0.0.1:<Port>`                                    | In-zone A-record queries from `Resolver::Land`                                                                                                                 |
-| [Mist][Mist] 🌫️ → in-zone unknown | DNS `NXDOMAIN`                                                        | The zone has no wildcard record                                                                                                                                |
-| [Mist][Mist] 🌫️ → out-of-zone     | DNS `REFUSED`                                                         | No allowlist, no forwarder: nothing is resolved externally                                                                                                     |
-| [Mist][Mist] 🌫️ → AXFR            | DNS `AXFR` denied                                                     | `AxfrPolicy::Deny` on the zone handler                                                                                                                         |
+| Path                                      | Protocol                                                              | Use Case                                                                                                                                                       |
+| ----------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Mountain][Mountain] ⛰️ → [Mist][Mist] 🌫️ | In-process `Start::Fn(5380)` (fallback `Start::Fn(0)`) + port handoff | Application initialization; stores the bound port in `DNSPort` managed state                                                                                   |
+| [Mountain][Mountain] ⛰️ → [Mist][Mist] 🌫️ | `WebSocket::Serve::Fn` on `127.0.0.1:5051`                            | Starts the `WebSocket` server when `TierWebSocket=Mist`; exposes `MountainWebSocketSecret` and `MountainWebSocketPort`; bridges methods to `MountainIpcInvoke` |
+| [Air][Air] 🪁 → [Mist][Mist] 🌫️           | `Resolver::Loopback` (`reqwest`) under `MistDNS`                      | HTTP client DNS configured to use the local resolver                                                                                                           |
+| [Grove][Grove] 🌳 → [Mist][Mist] 🌫️       | `MistTransport` over `JSON`-RPC `WebSocket`                           | Native extension host client; dials `ws://127.0.0.1:<port>` with the shared secret when present                                                                |
+| [Wind][Wind] 🍃 → [Mist][Mist] 🌫️         | `MistWebSocketTransport` over `JSON`-RPC `WebSocket`                  | Browser-side client; [`Sky`][Sky] 🌌 initializes the `WebSocket` through [Wind][Wind]'s bootstrap                                                              |
+| Resolver::Tokio → [Mist][Mist] 🌫️         | DNS over UDP to `127.0.0.1:<Port>`                                    | In-zone A-record queries from `Resolver::Land`                                                                                                                 |
+| [Mist][Mist] 🌫️ → in-zone unknown         | DNS `NXDOMAIN`                                                        | The zone has no wildcard record                                                                                                                                |
+| [Mist][Mist] 🌫️ → out-of-zone             | DNS `REFUSED`                                                         | No allowlist, no forwarder: nothing is resolved externally                                                                                                     |
+| [Mist][Mist] 🌫️ → AXFR                    | DNS `AXFR` denied                                                     | `AxfrPolicy::Deny` on the zone handler                                                                                                                         |
 
 ---
 
@@ -408,28 +409,28 @@ Mist/
 
 ## In the Land Project 🔌
 
-[**Mist**][Mist] 🌫️ provides the DNS isolation that secures the Land private network and
-the local `WebSocket` transport used by the workbench/backend path. The served
-`editor.land` names resolve to loopback (`127.0.0.0/24`), every name outside the
-zone is refused, and no query leaves the machine.
+[**Mist**][Mist] 🌫️ provides the DNS isolation that secures the Land private
+network and the local `WebSocket` transport used by the workbench/backend path.
+The served `editor.land` names resolve to loopback (`127.0.0.0/24`), every name
+outside the zone is refused, and no query leaves the machine.
 
-[**Mist**][Mist] 🌫️ is part of the networking/IPC connectivity stack alongside [**Air**][Air] 🪁
-(background daemon, uses [Mist][Mist] 🌫️'s resolver for its HTTP client) and [**Vine**][Vine] 🌿
-(`gRPC` protocol layer).
+[**Mist**][Mist] 🌫️ is part of the networking/IPC connectivity stack alongside
+[**Air**][Air] 🪁 (background daemon, uses [Mist][Mist] 🌫️'s resolver for its
+HTTP client) and [**Vine**][Vine] 🌿 (`gRPC` protocol layer).
 
 ### Integration 🔗
 
-| Consumer        | How [Mist][Mist] 🌫️ is Used                                                                                                                                                                                                                                                                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consumer                    | How [Mist][Mist] 🌫️ is Used                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Starts the DNS server in-process with `Start::Fn(5380)` (fallback `Start::Fn(0)`) and stores the bound port in `DNSPort` managed state; starts the `WebSocket` server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and registers a fallback that bridges methods into `MountainIpcInvoke`. |
-| [**Air**][Air] 🪁      | Attaches `Mist::Resolver::Loopback::Struct::New(<DNSPort>)` as the `reqwest` DNS override under its `MistDNS` feature when `Mist::Function::Enabled::Fn()` holds.                                                                                                                                                                                           |
-| [**Grove**][Grove] 🌳    | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`, dialing `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present.                                                                                                                                                                      |
-| [**Wind**][Wind] 🍃     | Carries the browser-side `MistWebSocketTransport`; [`Sky`][Sky] 🌌 initializes the [Mist][Mist] 🌫️ `WebSocket` through [Wind][Wind]'s bootstrap.                                                                                                                                                                                                                                         |
-| [**Sky**][Sky] 🌌      | Browser workbench that reaches the [Mist][Mist] 🌫️ `WebSocket` through [`Wind`][Wind] 🍃's bootstrap.                                                                                                                                                                                                                                                                             |
-| [**SideCar**][SideCar] 🚃  | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️.                                                                                                                                                                                                                                                                                 |
+| [**Air**][Air] 🪁           | Attaches `Mist::Resolver::Loopback::Struct::New(<DNSPort>)` as the `reqwest` DNS override under its `MistDNS` feature when `Mist::Function::Enabled::Fn()` holds.                                                                                                                                                                                           |
+| [**Grove**][Grove] 🌳       | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`, dialing `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present.                                                                                                                                                                      |
+| [**Wind**][Wind] 🍃         | Carries the browser-side `MistWebSocketTransport`; [`Sky`][Sky] 🌌 initializes the [Mist][Mist] 🌫️ `WebSocket` through [Wind][Wind]'s bootstrap.                                                                                                                                                                                                            |
+| [**Sky**][Sky] 🌌           | Browser workbench that reaches the [Mist][Mist] 🌫️ `WebSocket` through [`Wind`][Wind] 🍃's bootstrap.                                                                                                                                                                                                                                                       |
+| [**SideCar**][SideCar] 🚃   | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️.                                                                                                                                                                                                                                                                      |
 
-[`SideCar`][SideCar] 🚃 is not a DNS consumer. [`Cocoon`][Cocoon] 🦋 is not a consumer of [`Mist`][Mist] 🌫️ and does
-not resolve `editor.land` through it.
+[`SideCar`][SideCar] 🚃 is not a DNS consumer. [`Cocoon`][Cocoon] 🦋 is not a
+consumer of [`Mist`][Mist] 🌫️ and does not resolve `editor.land` through it.
 
 ### DNS Zone Configuration ⚙️
 
@@ -454,9 +455,9 @@ record is answered `NXDOMAIN`; any name outside `editor.land.` is answered
 SOA, NS and A rdata and no `RRSIG` or `DNSKEY`. AXFR transfers are denied
 (`AxfrPolicy::Deny`).
 
-**No Forwarding** - [Mist][Mist] 🌫️ has no allowlist and no forwarder. `Server::Build::Fn`
-holds exactly one zone handler for `editor.land.`; every other name is answered
-`REFUSED`.
+**No Forwarding** - [Mist][Mist] 🌫️ has no allowlist and no forwarder.
+`Server::Build::Fn` holds exactly one zone handler for `editor.land.`; every
+other name is answered `REFUSED`.
 
 **WebSocket Path 🔌** - `Configuration/Source/WebSocket/` runs a `JSON`-RPC
 channel alongside the DNS server for the direct workbench/backend path:
@@ -479,11 +480,11 @@ channel alongside the DNS server for the direct workbench/backend path:
 - `Timeout` bounds each request with `LAND_MIST_WS_TIMEOUT_MS` (default `30 s`;
   zero falls back to one second with a warning), and `Pending` tracks the
   in-flight requests
-- [`Mountain`][Mountain] ⛰️ starts the server on `127.0.0.1:5051` when `TierWebSocket=Mist`,
-  registers a fallback that bridges methods into `MountainIpcInvoke`, and
-  exposes the secret as `MountainWebSocketSecret`
-- [`Grove`][Grove] 🌳 connects through `Transport::Channel::MistTransport`; [`Wind`][Wind] 🍃 carries
-  the browser-side `MistWebSocketTransport`
+- [`Mountain`][Mountain] ⛰️ starts the server on `127.0.0.1:5051` when
+  `TierWebSocket=Mist`, registers a fallback that bridges methods into
+  `MountainIpcInvoke`, and exposes the secret as `MountainWebSocketSecret`
+- [`Grove`][Grove] 🌳 connects through `Transport::Channel::MistTransport`;
+  [`Wind`][Wind] 🍃 carries the browser-side `MistWebSocketTransport`
 
 ---
 
@@ -492,8 +493,10 @@ channel alongside the DNS server for the direct workbench/backend path:
 ### Prerequisites 📦
 
 - **Rust** 1.85.0 or later (edition 2024)
-- No system DNS configuration required - [Mist][Mist] 🌫️ binds to `127.0.0.1` only
-- **Library only** - [Mist][Mist] 🌫️ has no binary target; it is embedded by its consumers
+- No system DNS configuration required - [Mist][Mist] 🌫️ binds to `127.0.0.1`
+  only
+- **Library only** - [Mist][Mist] 🌫️ has no binary target; it is embedded by its
+  consumers
 
 ### Build 📦
 
@@ -569,7 +572,7 @@ let LandResolver = Land::Fn(Port);
 | `tracing`                              | Logging and instrumentation (`DNS` or `WebSocket` feature)                         |
 | `once_cell`                            | Thread-safe lazy initialization (`DNSPort`, `DNS` feature only)                    |
 | `reqwest`                              | HTTP client with DNS integration (optional, `DNS` feature only)                    |
-| [`Common`][Common] 🧑🏻‍🏭                               | Shared workspace types (workspace-internal crate)                                  |
+| [`Common`][Common] 🧑🏻‍🏭                  | Shared workspace types (workspace-internal crate)                                  |
 | `bbtree`                               | Ordered table substrate (optional, `WebSocket` feature)                            |
 | `Lexeme`, `Compositional`, `Composite` | Workspace substrates, macros and the catalogue                                     |
 
@@ -582,7 +585,7 @@ let LandResolver = Land::Fn(Port);
 | Layer                 | Mechanism                                                                                                                                                                                                                                                                                 |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Network isolation** | The served `editor.land` names resolve to loopback addresses in `127.0.0.0/24`. The zone has no wildcard record; an unmatched in-zone name is answered `NXDOMAIN`.                                                                                                                        |
-| **Explicit refusal**  | [Mist][Mist] 🌫️ forwards nothing: there is no allowlist and no forwarder, so any name outside `editor.land.` is answered `REFUSED`. AXFR transfers are denied and the zone has no DNSSEC signing.                                                                                                    |
+| **Explicit refusal**  | [Mist][Mist] 🌫️ forwards nothing: there is no allowlist and no forwarder, so any name outside `editor.land.` is answered `REFUSED`. AXFR transfers are denied and the zone has no DNSSEC signing.                                                                                         |
 | **Loopback binding**  | Both the DNS server and the `WebSocket` server bind to `127.0.0.1`/loopback only, preventing external access. `Server::Serve::Fn` checks the requested address, the bound UDP socket and the bound TCP listener are loopback.                                                             |
 | **WebSocket auth**    | Every spawn's 32-byte shared secret is required on the upgrade request when `Secret:Some` is passed; unauthenticated connections receive `403 Forbidden` before any RPC message is read. The comparison is constant-time; the header, query parameter and subprotocol are the only forms. |
 | **Feature gates**     | The `DNS` and `WebSocket` Cargo features are off by default. Starting the DNS server also requires `MistDNS=Enabled` in the runtime environment. Without `DNS`, `Port::Fn()` returns `0` and no hickory dependency is compiled.                                                           |
@@ -593,16 +596,16 @@ let LandResolver = Land::Fn(Port);
 
 [Mist][Mist] 🌫️ is designed to be compatible with:
 
-| Target          | Integration                                                                                                                                                                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Target                      | Integration                                                                                                                                                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Starts the DNS server in-process with `Start::Fn(5380)` (fallback `Start::Fn(0)`) and distributes the bound port in `DNSPort` managed state; starts the `WebSocket` server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and bridges methods to `MountainIpcInvoke`. |
-| [**Air**][Air] 🪁      | Uses `Resolver::Loopback::Struct::New` as the `reqwest` DNS override for secure HTTP requests under its `MistDNS` feature.                                                                                                                                                                                                           |
-| [**Grove**][Grove] 🌳    | Connects through `Transport::Channel::MistTransport` with its `websocket` feature; dials `ws://127.0.0.1:<port>` with the shared secret when `MountainWebSocketSecret` is present.                                                                                                                                                   |
-| [**Wind**][Wind] 🍃     | Carries the browser-side `MistWebSocketTransport`; [`Sky`][Sky] 🌌 initializes the [Mist][Mist] 🌫️ `WebSocket` through [Wind][Wind]'s bootstrap.                                                                                                                                                                                                                  |
-| [**SideCar**][SideCar] 🚃  | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️.                                                                                                                                                                                                                                                          |
+| [**Air**][Air] 🪁           | Uses `Resolver::Loopback::Struct::New` as the `reqwest` DNS override for secure HTTP requests under its `MistDNS` feature.                                                                                                                                                                                                           |
+| [**Grove**][Grove] 🌳       | Connects through `Transport::Channel::MistTransport` with its `websocket` feature; dials `ws://127.0.0.1:<port>` with the shared secret when `MountainWebSocketSecret` is present.                                                                                                                                                   |
+| [**Wind**][Wind] 🍃         | Carries the browser-side `MistWebSocketTransport`; [`Sky`][Sky] 🌌 initializes the [Mist][Mist] 🌫️ `WebSocket` through [Wind][Wind]'s bootstrap.                                                                                                                                                                                     |
+| [**SideCar**][SideCar] 🚃   | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️.                                                                                                                                                                                                                                               |
 
-[`SideCar`][SideCar] 🚃 and [`Cocoon`][Cocoon] 🦋 are separate Elements; neither depends on [`Mist`][Mist] 🌫️ or
-resolves `editor.land` through it.
+[`SideCar`][SideCar] 🚃 and [`Cocoon`][Cocoon] 🦋 are separate Elements; neither
+depends on [`Mist`][Mist] 🌫️ or resolves `editor.land` through it.
 
 ---
 
@@ -630,18 +633,19 @@ resolves `editor.land` through it.
   `Rust` backend components
 - [Shim](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md) -
   deep-shim interception system
-- [**Air**][Air] 🪁 - background daemon that consumes [Mist][Mist] 🌫️ for HTTP client DNS -
-  [GitHub](https://github.com/CodeEditorLand/Air)
-- [**Grove**][Grove] 🌳 - native extension host with the `MistTransport` `WebSocket`
-  client - [GitHub](https://github.com/CodeEditorLand/Grove)
-- [**Mountain**][Mountain] ⛰️ - main application process; starts the DNS and `WebSocket`
-  servers - [GitHub](https://github.com/CodeEditorLand/Mountain)
-- [**Wind**][Wind] 🍃 - browser bridge with the `MistWebSocketTransport` client -
-  [GitHub](https://github.com/CodeEditorLand/Wind)
+- [**Air**][Air] 🪁 - background daemon that consumes [Mist][Mist] 🌫️ for HTTP
+  client DNS - [GitHub](https://github.com/CodeEditorLand/Air)
+- [**Grove**][Grove] 🌳 - native extension host with the `MistTransport`
+  `WebSocket` client - [GitHub](https://github.com/CodeEditorLand/Grove)
+- [**Mountain**][Mountain] ⛰️ - main application process; starts the DNS and
+  `WebSocket` servers - [GitHub](https://github.com/CodeEditorLand/Mountain)
+- [**Wind**][Wind] 🍃 - browser bridge with the `MistWebSocketTransport`
+  client - [GitHub](https://github.com/CodeEditorLand/Wind)
 - [**Vine**][Vine] 🌿 - `gRPC` protocol layer -
   [GitHub](https://github.com/CodeEditorLand/Vine)
-- [**SideCar**][SideCar] 🚃 - separate Element that vendors `Node.js` runtimes; does not
-  depend on [Mist][Mist] 🌫️ - [GitHub](https://github.com/CodeEditorLand/SideCar)
+- [**SideCar**][SideCar] 🚃 - separate Element that vendors `Node.js` runtimes;
+  does not depend on [Mist][Mist] 🌫️ -
+  [GitHub](https://github.com/CodeEditorLand/SideCar)
 
 ---
 
@@ -665,9 +669,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is significantly
-supported by the organizations and projects that believe in the future of
-open-source software.
+[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is
+significantly supported by the organizations and projects that believe in the
+future of open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

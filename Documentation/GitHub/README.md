@@ -1,9 +1,10 @@
 # [Mist][Mist] 🌫️ - Local DNS and WebSocket Element
 
-[`Mist`][Mist] 🌫️ serves the authoritative `editor.land` DNS zone on loopback and runs the
-local `JSON-RPC` `WebSocket` transport used for the direct workbench/backend
-path. It is a `Rust` library embedded by [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, and [`Grove`][Grove] 🌳; [`Wind`][Wind] 🍃
-implements the browser-side WebSocket client.
+[`Mist`][Mist] 🌫️ serves the authoritative `editor.land` DNS zone on loopback
+and runs the local `JSON-RPC` `WebSocket` transport used for the direct
+workbench/backend path. It is a `Rust` library embedded by
+[`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, and [`Grove`][Grove] 🌳;
+[`Wind`][Wind] 🍃 implements the browser-side WebSocket client.
 
 ---
 
@@ -21,38 +22,39 @@ implements the browser-side WebSocket client.
 
 ## Overview 📋
 
-- **Authoritative DNS.** [`Mist`][Mist] 🌫️ serves the `editor.land.` zone from one zone
-  handler built from the SOA, NS, and A records in
+- **Authoritative DNS.** [`Mist`][Mist] 🌫️ serves the `editor.land.` zone from
+  one zone handler built from the SOA, NS, and A records in
   `Configuration/Source/Zone/Record.rs`. The served names resolve to loopback
   addresses.
 - **Explicit refusal.** There is no allowlist and no upstream forwarder. Any
   name outside `editor.land.` has no zone handler and is answered `REFUSED`.
 - **Loopback binding.** The DNS server binds UDP and TCP to `127.0.0.1` only;
   the WebSocket server binds `127.0.0.1:<Port>` only.
-- **Local WebSocket transport.** [`Mist`][Mist] 🌫️ carries the `JSON-RPC` `WebSocket`
-  transport with a per-spawn shared secret, a typed method registry, and a
-  per-request deadline.
+- **Local WebSocket transport.** [`Mist`][Mist] 🌫️ carries the `JSON-RPC`
+  `WebSocket` transport with a per-spawn shared secret, a typed method registry,
+  and a per-request deadline.
 - **Opt-in features.** The `DNS` and `WebSocket` Cargo features are both off by
   default. Starting the DNS server also requires `MistDNS=Enabled` in the
   runtime environment.
 
-[`Mist`][Mist] 🌫️ is a separate Element from [`SideCar`][SideCar] 🚃. [`SideCar`][SideCar] 🚃 vendors `Node.js`
-runtimes and does not depend on [`Mist`][Mist] 🌫️.
+[`Mist`][Mist] 🌫️ is a separate Element from [`SideCar`][SideCar] 🚃.
+[`SideCar`][SideCar] 🚃 vendors `Node.js` runtimes and does not depend on
+[`Mist`][Mist] 🌫️.
 
 ---
 
 ## Shape 🧱
 
-| Attribute        | Value                                                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------- |
-| Language         | `Rust` (edition 2024)                                                                                     |
-| Crate            | [`Mist`][Mist] 🌫️ (library only; no binary target)                                                                   |
-| Features         | `DNS`, `WebSocket` (both off by default)                                                                  |
-| Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                           |
-| Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                      |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                          |
-| Consumers        | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind])                                             |
-| Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build -p Mist` |
+| Attribute        | Value                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Language         | `Rust` (edition 2024)                                                                                                           |
+| Crate            | [`Mist`][Mist] 🌫️ (library only; no binary target)                                                                              |
+| Features         | `DNS`, `WebSocket` (both off by default)                                                                                        |
+| Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                                                 |
+| Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                                            |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                   |
+| Consumers        | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind]) |
+| Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build -p Mist`                       |
 
 ### Entry Points 🚪
 
@@ -115,9 +117,10 @@ runtimes and does not depend on [`Mist`][Mist] 🌫️.
 
 ## Boundaries 🚧
 
-- **Library, not a process.** [`Mist`][Mist] 🌫️ has no binary target. [`Mountain`][Mountain] ⛰️ and [`Air`][Air] 🪁
-  link the crate; [`Grove`][Grove] 🌳 enables its `websocket` feature; [`Wind`][Wind] 🍃 implements the
-  browser client.
+- **Library, not a process.** [`Mist`][Mist] 🌫️ has no binary target.
+  [`Mountain`][Mountain] ⛰️ and [`Air`][Air] 🪁 link the crate;
+  [`Grove`][Grove] 🌳 enables its `websocket` feature; [`Wind`][Wind] 🍃
+  implements the browser client.
 - **No forwarder.** The `ForwardSecurity` module holds no allowlist and no
   upstream forwarder. The DNS server refuses out-of-zone names at the catalog;
   `Resolver::Loopback` yields no address for out-of-zone names so `reqwest`
@@ -127,8 +130,8 @@ runtimes and does not depend on [`Mist`][Mist] 🌫️.
   `127.0.0.1:<Port>`.
 - **WebSocket authentication.** `WebSocket::Serve::Fn` enforces the per-spawn
   shared secret when given `Secret:Some`; `Secret:None` accepts every loopback
-  connection unchecked. [`Mountain`][Mountain] ⛰️ passes a generated secret and exposes it as
-  `MountainWebSocketSecret`.
+  connection unchecked. [`Mountain`][Mountain] ⛰️ passes a generated secret and
+  exposes it as `MountainWebSocketSecret`.
 - **No DNSSEC.** The zone produces plain SOA, NS, and A rdata and no `RRSIG` or
   `DNSKEY` records. AXFR transfers are denied.
 - **No wildcard.** The zone contains explicit names; a name inside
@@ -136,14 +139,14 @@ runtimes and does not depend on [`Mist`][Mist] 🌫️.
 - **Feature gates.** Without `DNS`, no hickory dependency, server, or zone
   handler is compiled and `Function::Port::Fn()` returns `0`. Without
   `WebSocket`, the transport is not compiled.
-- **Telemetry.** [`Mist`][Mist] 🌫️ emits `land:mist:server:start` per WebSocket server
-  bind. Telemetry is OTLP-only and dev-opt-in; the event is a no-op in release
-  or when capture is off.
-- **No generated trees.** [`Mist`][Mist] 🌫️ has no generated source tree; `Target/` is
-  Cargo build output and `Documentation/Rust/doc` is generated Cargo
-  documentation output.
-- **Not [`SideCar`][SideCar] 🚃.** [`SideCar`][SideCar] 🚃 is a separate Element that vendors `Node.js`
-  runtimes; it does not depend on [`Mist`][Mist] 🌫️.
+- **Telemetry.** [`Mist`][Mist] 🌫️ emits `land:mist:server:start` per WebSocket
+  server bind. Telemetry is OTLP-only and dev-opt-in; the event is a no-op in
+  release or when capture is off.
+- **No generated trees.** [`Mist`][Mist] 🌫️ has no generated source tree;
+  `Target/` is Cargo build output and `Documentation/Rust/doc` is generated
+  Cargo documentation output.
+- **Not [`SideCar`][SideCar] 🚃.** [`SideCar`][SideCar] 🚃 is a separate Element
+  that vendors `Node.js` runtimes; it does not depend on [`Mist`][Mist] 🌫️.
 
 ---
 
@@ -165,14 +168,14 @@ runtimes and does not depend on [`Mist`][Mist] 🌫️.
 
 ## Related Elements 🔌
 
-| Element      | Relationship                                                                                         |
-| ------------ | ---------------------------------------------------------------------------------------------------- |
+| Element                     | Relationship                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Starts the DNS server and the WebSocket server; stores the bound DNS port in `DNSPort` managed state |
-| [**Air**][Air] 🪁      | Attaches `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature              |
-| [**Grove**][Grove] 🌳    | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`             |
-| [**Wind**][Wind] 🍃     | Carries the browser-side [Mist][Mist] 🌫️ WebSocket transport                                                    |
-| [**Sky**][Sky] 🌌      | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind] 🍃's bootstrap                                              |
-| [**SideCar**][SideCar] 🚃  | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️                           |
+| [**Air**][Air] 🪁           | Attaches `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature              |
+| [**Grove**][Grove] 🌳       | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`             |
+| [**Wind**][Wind] 🍃         | Carries the browser-side [Mist][Mist] 🌫️ WebSocket transport                                         |
+| [**Sky**][Sky] 🌌           | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind] 🍃's bootstrap                        |
+| [**SideCar**][SideCar] 🚃   | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️                |
 
 ---
 

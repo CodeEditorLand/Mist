@@ -1,4 +1,4 @@
-//! # Integration::DnsServerStartup: the started server binds and serves the zone
+//! # Integration::DNSServerStartup: the started server binds and serves the zone
 //!
 //! ## Contract
 //!

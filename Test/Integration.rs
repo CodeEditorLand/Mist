@@ -19,7 +19,7 @@
 //! - The zone must serve its records: `www.editor.land.` resolves to a
 //!   `127.x.x.x` A record and `Zone::Custom::Fn` serves the supplied `10.0.0.7`
 //!   (mechanism: `assert!` on `lookup` results).
-//! - `MUST` prove real loopback resolution: `DnsServerStartup::Fn` queries the
+//! - `MUST` prove real loopback resolution: `DNSServerStartup::Fn` queries the
 //!   started server through `Resolver::Land::Fn`; the binding and resolver
 //!   tests spawn a loopback server on an ephemeral port and assert a UDP query
 //!   answers with a loopback address (mechanism: `ResolveName` + `assert!`).
@@ -56,11 +56,11 @@ mod AuthorityCreation;
 
 mod CustomAuthorityServesSuppliedRecords;
 
-mod DnsCatalogBuilding;
+mod DNSCatalogBuilding;
 
-mod DnsServerLoopbackBinding;
+mod DNSServerLoopbackBinding;
 
-mod DnsServerStartup;
+mod DNSServerStartup;
 
 mod EditorLandZoneServesItsRecords;
 
@@ -70,7 +70,7 @@ mod LoopbackResolution;
 
 mod LoopbackResolverAnswersEditorLandOnly;
 
-mod MultipleDnsServers;
+mod MultipleDNSServers;
 
 mod NoForwardAllowlistClaim;
 

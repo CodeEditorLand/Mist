@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `#[cfg(test)]` module with one test per leaf: `EnabledValueParsing`
-//!   (`Function::Enabled_Value::Fn`), `DnsPortLifecycle` (the port lifecycle:
+//!   (`Function::Enabled_Value::Fn`), `DNSPortLifecycle` (the port lifecycle:
 //!   `Function::Start::Fn` with `MistDNS=Enabled` sets `Function::Port::Fn`, a
-//!   second start is `Err`), `BuildCatalogApi` (`Server::Build::Fn`),
-//!   `BuildZoneApi` (`Zone::Record::Fn`), `DeliverStartupReportWithoutReceiver`
+//!   second start is `Err`), `BuildCatalogAPI` (`Server::Build::Fn`),
+//!   `BuildZoneAPI` (`Zone::Record::Fn`), `DeliverStartupReportWithoutReceiver`
 //!   (`Function::DeliverStartupReport::Fn` with a dropped receiver) and
 //!   `CustomZoneRefusesRecordsOutsideTheOrigin` (`Zone::Custom::Fn` record
 //!   boundary: a record outside the origin and a SOA below the apex are
@@ -14,7 +14,7 @@
 //! - `MUST NOT` ship: behind `#[cfg(test)]` (mechanism: `cfg`).
 //! - `MUST` keep the three `DNSPort` assertions in one test: the cell is
 //!   process-wide and tests run concurrently (mechanism: single
-//!   `DnsPortLifecycle::Fn`).
+//!   `DNSPortLifecycle::Fn`).
 //!
 //! ## Limits
 //!
@@ -22,14 +22,14 @@
 //!   zone tests only check that the builders succeed, and the custom-zone test
 //!   checks the origin and apex-SOA refusals without querying a handler.
 
-mod BuildCatalogApi;
+mod BuildCatalogAPI;
 
-mod BuildZoneApi;
+mod BuildZoneAPI;
 
 mod CustomZoneRefusesRecordsOutsideTheOrigin;
 
 mod DeliverStartupReportWithoutReceiver;
 
-mod DnsPortLifecycle;
+mod DNSPortLifecycle;
 
 mod EnabledValueParsing;

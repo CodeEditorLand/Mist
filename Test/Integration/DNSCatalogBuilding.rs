@@ -1,4 +1,4 @@
-//! # Integration::DnsCatalogBuilding: the catalog builder succeeds
+//! # Integration::DNSCatalogBuilding: the catalog builder succeeds
 
 /// Test DNS catalog building
 #[test]

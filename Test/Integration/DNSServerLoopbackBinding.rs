@@ -1,4 +1,4 @@
-//! # Integration::DnsServerLoopbackBinding: the live server binds both sockets on loopback
+//! # Integration::DNSServerLoopbackBinding: the live server binds both sockets on loopback
 
 /// Binds a real hickory server on a loopback ephemeral port and asserts that
 /// both sockets are reachable on `127.0.0.1` and that a UDP DNS query is

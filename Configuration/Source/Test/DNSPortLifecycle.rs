@@ -1,4 +1,4 @@
-//! # Test::DnsPortLifecycle: the process-wide port cell is set once and refuses a second start
+//! # Test::DNSPortLifecycle: the process-wide port cell is set once and refuses a second start
 
 // The DNSPort OnceCell is process-wide. Keeping the three assertions
 // that depend on its state in one test makes them independent of test

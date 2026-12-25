@@ -1,4 +1,4 @@
-//! # Test::BuildZoneApi: the zone record builder succeeds
+//! # Test::BuildZoneAPI: the zone record builder succeeds
 
 #[test]
 fn Fn() {

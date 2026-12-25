@@ -1,4 +1,4 @@
-//! # Test::BuildCatalogApi: the catalog builder succeeds
+//! # Test::BuildCatalogAPI: the catalog builder succeeds
 
 #[test]
 fn Fn() {

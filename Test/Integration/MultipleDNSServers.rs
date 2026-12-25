@@ -1,4 +1,4 @@
-//! # Integration::MultipleDnsServers: two catalogs can be built independently
+//! # Integration::MultipleDNSServers: two catalogs can be built independently
 
 /// Test multiple DNS server instances
 #[test]

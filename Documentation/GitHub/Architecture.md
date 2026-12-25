@@ -234,7 +234,7 @@ The boundary has two halves:
 `Configuration/Source/ForwardSecurity.rs` must contain `REFUSED` and must not
 claim a `DefaultForwardAllowlist` or an upstream forwarder.
 `Test/Integration/NonEditorLandNamesAreRefused.rs` and
-`Test/Integration/DnsCatalogBuilding.rs` exercise the catalog boundary.
+`Test/Integration/DNSCatalogBuilding.rs` exercise the catalog boundary.
 
 ---
 

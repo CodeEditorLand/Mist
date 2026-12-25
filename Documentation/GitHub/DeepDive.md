@@ -1,7 +1,7 @@
-# Mist - Deep Dive
+# [Mist][Mist] 🌫️ - Deep Dive
 
-Mist provides the DNS isolation and local WebSocket transport layer within the
-Land ecosystem. **Mist** serves the authoritative `editor.land` zone on
+[Mist][Mist] 🌫️ provides the DNS isolation and local WebSocket transport layer within the
+Land ecosystem. [**Mist**][Mist] 🌫️ serves the authoritative `editor.land` zone on
 loopback, refuses every out-of-zone name, and runs a local `JSON-RPC`
 `WebSocket` transport for the direct workbench/backend path.
 
@@ -21,7 +21,7 @@ loopback, refuses every out-of-zone name, and runs a local `JSON-RPC`
 
 ## Architecture 🏗️
 
-Mist is a Rust library built on Hickory DNS. It exposes a public API for
+[Mist][Mist] 🌫️ is a Rust library built on Hickory DNS. It exposes a public API for
 starting the server, querying the bound port, and constructing resolvers. The
 DNS catalog contains one zone: an authoritative `editor.land` zone. There is no
 allowlist and no upstream forwarder.
@@ -142,15 +142,15 @@ fallback, and no DNSSEC validation.
 
 **DNS startup sequence:**
 
-1. `Mountain` checks `Mist::Function::Enabled_Value::Fn` against `MistDNS`.
-2. When enabled, Mountain calls `Mist::Function::Start::Fn(5380)` in a blocking
+1. [`Mountain`][Mountain] ⛰️ checks `Mist::Function::Enabled_Value::Fn` against `MistDNS`.
+2. When enabled, [Mountain][Mountain] ⛰️ calls `Mist::Function::Start::Fn(5380)` in a blocking
    task, falling back to `Start::Fn(0)` on error.
 3. `Start::Fn` binds UDP on `127.0.0.1:<preferred>` (or an OS-assigned ephemeral
    port), reads the bound port, binds TCP on the same port, builds the catalog
    with `Server::Build::Fn`, registers both sockets on a Hickory `Server`, and
    reports the bound port over an `mpsc` channel.
 4. `Start::Fn` sets `Function::DNSPort::Const` and returns the real bound port;
-   Mountain stores the port in its `DNSPort` managed state.
+   [Mountain][Mountain] ⛰️ stores the port in its `DNSPort` managed state.
 5. `Server::Serve::Fn` is the async bind-and-serve path used by tests and
    embedders. It checks the requested address, the bound UDP socket, and the
    bound TCP listener are loopback, registers both sockets, and awaits
@@ -236,7 +236,7 @@ the default. `invoke` returns
 `Error::Enum::Timeout { Method, Identifier, Millis }`, `Cancelled`,
 `ConnectionClosed`, or `SendFailed` as a string. A timed-out request may still
 run on the peer; a late reply is warned about and dropped. Reconnect is
-explicit; `Mist` has no automatic retry or backoff. The reader task ignores
+explicit; [`Mist`][Mist] 🌫️ has no automatic retry or backoff. The reader task ignores
 malformed frames and frames whose `id` is not a number.
 
 ---
@@ -245,16 +245,16 @@ malformed frames and frames whose `id` is not a number.
 
 | Connecting Element | Direction         | Mechanism                                                        | Description                                                                                                                                                                                                                                                                                                                                 |
 | :----------------- | :---------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Mountain**       | Consumer          | `Mist::Function::Start::Fn(5380)` / `Mist::WebSocket::Serve::Fn` | Starts the DNS server in a blocking task with a `Start::Fn(0)` fallback; stores the bound port in `DNSPort` managed state; starts the WebSocket server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and registers a fallback that bridges methods into `MountainIpcInvoke` |
-| **Air**            | Consumer          | `Mist::Resolver::Loopback` under its `MistDNS` feature           | `SecuredClientBuilder` attaches `Mist::Resolver::Loopback::Struct::New(<DNSPort>)` when `Mist::Function::Enabled::Fn()` holds; `HTTP::DNSPort()` reads `Mist::Function::Port::Fn()`                                                                                                                                                         |
-| **Grove**          | Consumer          | `Mist`'s `WebSocket` feature (Grove's `websocket` feature)       | `Transport::Channel::MistTransport` dials `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present, reconnects with 100/200/400/1000/2000 ms backoff, and retries the invoke or notify once                                                                                                                      |
-| **Wind**           | Consumer          | `Wind`'s Mist WebSocket transport module                         | Browser-side direct transport; `Initialize(port, secret)` sets the target, `invoke` has a per-call deadline (default `5000 ms`, ceiling `15000 ms`), and reconnect uses backoff; `TauriMainProcessService` delegates to it                                                                                                                  |
-| **Sky**            | Indirect consumer | `Wind` transport                                                 | Initializes the Mist WebSocket through Wind's bootstrap                                                                                                                                                                                                                                                                                     |
-| **SideCar**        | Not a consumer    | Separate Element                                                 | Vendors `Node.js` runtimes; it does not depend on `Mist`                                                                                                                                                                                                                                                                                    |
+| [**Mountain**][Mountain] ⛰️       | Consumer          | `Mist::Function::Start::Fn(5380)` / `Mist::WebSocket::Serve::Fn` | Starts the DNS server in a blocking task with a `Start::Fn(0)` fallback; stores the bound port in `DNSPort` managed state; starts the WebSocket server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and registers a fallback that bridges methods into `MountainIpcInvoke` |
+| [**Air**][Air] 🪁            | Consumer          | `Mist::Resolver::Loopback` under its `MistDNS` feature           | `SecuredClientBuilder` attaches `Mist::Resolver::Loopback::Struct::New(<DNSPort>)` when `Mist::Function::Enabled::Fn()` holds; `HTTP::DNSPort()` reads `Mist::Function::Port::Fn()`                                                                                                                                                         |
+| [**Grove**][Grove] 🌳          | Consumer          | [`Mist`][Mist] 🌫️'s `WebSocket` feature ([Grove][Grove]'s `websocket` feature)       | `Transport::Channel::MistTransport` dials `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present, reconnects with 100/200/400/1000/2000 ms backoff, and retries the invoke or notify once                                                                                                                      |
+| [**Wind**][Wind] 🍃           | Consumer          | [`Wind`][Wind]'s [Mist][Mist] 🌫️ WebSocket transport module                         | Browser-side direct transport; `Initialize(port, secret)` sets the target, `invoke` has a per-call deadline (default `5000 ms`, ceiling `15000 ms`), and reconnect uses backoff; `TauriMainProcessService` delegates to it                                                                                                                  |
+| [**Sky**][Sky] 🌌            | Indirect consumer | [`Wind`][Wind] 🍃 transport                                                 | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind]'s bootstrap                                                                                                                                                                                                                                                                                     |
+| [**SideCar**][SideCar] 🚃        | Not a consumer    | Separate Element                                                 | Vendors `Node.js` runtimes; it does not depend on [`Mist`][Mist] 🌫️                                                                                                                                                                                                                                                                                    |
 
-`Mist` is a library, not a binary. `Mountain` and `Air` link the crate directly;
-`Grove` enables its `websocket` feature; `Wind` implements its own client over
-the wire protocol. `SideCar` is a separate Element and is not a DNS consumer.
+[`Mist`][Mist] 🌫️ is a library, not a binary. [`Mountain`][Mountain] ⛰️ and [`Air`][Air] 🪁 link the crate directly;
+[`Grove`][Grove] 🌳 enables its `websocket` feature; [`Wind`][Wind] 🍃 implements its own client over
+the wire protocol. [`SideCar`][SideCar] 🚃 is a separate Element and is not a DNS consumer.
 
 ---
 
@@ -273,13 +273,13 @@ the wire protocol. `SideCar` is a separate Element and is not a DNS consumer.
 | `DNS` feature             | Off by default                            | Compiles `Server`, `Zone`, `Resolver`, `ForwardSecurity`                                   |
 | `WebSocket` feature       | Off by default                            | Compiles the `JSON-RPC` transport                                                          |
 | DNS runtime gate          | `MistDNS=Enabled` (`1`, `true`, `On`)     | `Function::Start::Fn` refuses unless enabled                                               |
-| WebSocket bind            | `127.0.0.1:<Port>`                        | The embedder chooses the port; `Mountain` uses `5051`                                      |
+| WebSocket bind            | `127.0.0.1:<Port>`                        | The embedder chooses the port; [`Mountain`][Mountain] ⛰️ uses `5051`                                      |
 | WebSocket secret          | 32 bytes, 64 hex characters               | Per-spawn shared secret; optional at `Serve::Fn`                                           |
 | WebSocket request timeout | `LAND_MIST_WS_TIMEOUT_MS`, default `30 s` | Zero falls back to one second with a warning                                               |
 | Resolver timeout          | `2 s`                                     | Fixed in `Resolver::Tokio`; A-record UDP only                                              |
 | Loopback resolver         | `*.editor.land` -> `127.0.0.1`            | Out-of-zone names yield no address so `reqwest` falls through to system resolution         |
 
-`Mist` emits one `land:mist:server:start` telemetry event per WebSocket server
+[`Mist`][Mist] 🌫️ emits one `land:mist:server:start` telemetry event per WebSocket server
 bind. Telemetry is OTLP-only and dev-opt-in; the event is a no-op in release or
 when capture is off.
 
@@ -308,7 +308,7 @@ when capture is off.
   by `Server::Build`, `Server::Serve`, and `Resolver::Loopback`.
 - `WebSocket` binary frames are ignored; reconnect is explicit on the client; a
   timed-out request may still run on the peer.
-- `Mist` has no binary target; it is a library embedded by its consumers.
+- [`Mist`][Mist] 🌫️ has no binary target; it is a library embedded by its consumers.
 - Telemetry capture is a no-op in release builds or when capture is off.
 
 ---
@@ -317,3 +317,27 @@ when capture is off.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Mist) |
 [Report an Issue](https://github.com/CodeEditorLand/Mist/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

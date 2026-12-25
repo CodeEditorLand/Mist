@@ -19,9 +19,9 @@
 
 ---
 
-# **Mist** Architecture
+# [**Mist**][Mist] 🌫️ Architecture
 
-`Mist` is the local DNS and WebSocket transport Element for `Land`'s private
+[`Mist`][Mist] 🌫️ is the local DNS and WebSocket transport Element for [`Land`][Land] 🏞️'s private
 network:
 
 - Serves the authoritative `editor.land` zone on loopback (preferred port
@@ -76,7 +76,7 @@ graph TB
 
 ## Overview 📋
 
-`Mist` is a `Rust` library that runs a local `Hickory DNS` server authoritative
+[`Mist`][Mist] 🌫️ is a `Rust` library that runs a local `Hickory DNS` server authoritative
 for the `editor.land` zone on loopback, and a local `JSON-RPC` `WebSocket`
 transport. The DNS server is opt-in and test-focused; the `WebSocket` transport
 is opt-in through its own feature.
@@ -88,15 +88,15 @@ is opt-in through its own feature.
 | DNS library      | `hickory-server`, `hickory-proto` (optional, `DNS` feature)                                                                                                         |
 | Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                                                                                     |
 | Features         | `DNS`, `WebSocket` (both off by default)                                                                                                                            |
-| Workspace crates | `Common`, `Composite`, `Compositional`, `Lexeme`                                                                                                                    |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                                                                    |
 | Optional crates  | `anyhow`, `bbtree`, `futures-util`, `hex`, `hickory-proto`, `hickory-server`, `once_cell`, `rand`, `reqwest`, `serde_json`, `tokio`, `tokio-tungstenite`, `tracing` |
-| Consumed by      | `Mountain`, `Air`, `Grove`, `Wind` (and `Sky` through `Wind`)                                                                                                       |
+| Consumed by      | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind])                                                                                                       |
 | Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                                                                                |
 
-- `Mist` provides DNS isolation for the private `editor.land` network and the
-  local WebSocket transport used by `Mountain`, `Air`, `Grove`, and `Wind`.
-- `Mist` is a separate Element from `SideCar`: `SideCar` vendors `Node.js` and
-  does not depend on `Mist`.
+- [`Mist`][Mist] 🌫️ provides DNS isolation for the private `editor.land` network and the
+  local WebSocket transport used by [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, and [`Wind`][Wind] 🍃.
+- [`Mist`][Mist] 🌫️ is a separate Element from [`SideCar`][SideCar] 🚃: [`SideCar`][SideCar] 🚃 vendors `Node.js` and
+  does not depend on [`Mist`][Mist] 🌫️.
 - There is no allowlist and no upstream forwarder. Every name outside
   `editor.land.` is refused.
 
@@ -215,7 +215,7 @@ does not apply a loopback filter to supplied addresses.
 
 ## Refusal Boundary 🚫
 
-`Mist` has no forward allowlist and no upstream forwarder. `Server::Build::Fn`
+[`Mist`][Mist] 🌫️ has no forward allowlist and no upstream forwarder. `Server::Build::Fn`
 upserts exactly one zone handler for `editor.land.`; `Catalog::lookup` answers
 `REFUSED` for every name with no matching handler. The `ForwardSecurity` module
 is the documentation boundary: it holds no forwarder and no allowlist, and the
@@ -228,7 +228,7 @@ The boundary has two halves:
 - `Resolver::Loopback` short-circuits `editor.land` and `*.editor.land` names to
   `127.0.0.1` and yields no address for any other name. `reqwest` therefore
   falls through to system resolution for out-of-zone names; the resolver does
-  not forward them through `Mist`.
+  not forward them through [`Mist`][Mist] 🌫️.
 
 `Test/Integration/NoForwardAllowlistClaim.rs` pins the refusal claim:
 `Configuration/Source/ForwardSecurity.rs` must contain `REFUSED` and must not
@@ -240,9 +240,9 @@ claim a `DefaultForwardAllowlist` or an upstream forwarder.
 
 ## WebSocket Transport 🔌
 
-In addition to DNS serving, `Mist` provides a local `JSON-RPC` `WebSocket`
-transport for the direct workbench/backend path. `Mountain` runs the server and
-`Wind` / `Grove` are clients.
+In addition to DNS serving, [`Mist`][Mist] 🌫️ provides a local `JSON-RPC` `WebSocket`
+transport for the direct workbench/backend path. [`Mountain`][Mountain] ⛰️ runs the server and
+[`Wind`][Wind] 🍃 / [`Grove`][Grove] 🌳 are clients.
 
 `WebSocket::Serve::Fn(<Port>, <Secret>, <Registry>)` binds `127.0.0.1:<Port>`,
 emits one `land:mist:server:start` telemetry event, and accepts connections in a
@@ -292,12 +292,12 @@ Each `invoke` has a deadline from `WebSocket::Timeout::Fn`: the default is
 one second with a warning. `invoke` reports `Timeout`, `Cancelled`,
 `ConnectionClosed`, and `SendFailed` as typed errors flattened to strings at the
 transport boundary. Reconnect is explicit; there is no automatic retry or
-backoff in `Mist`.
+backoff in [`Mist`][Mist] 🌫️.
 
-`Mountain` starts the server on `127.0.0.1:5051` when `TierWebSocket=Mist` and
+[`Mountain`][Mountain] ⛰️ starts the server on `127.0.0.1:5051` when `TierWebSocket=Mist` and
 registers a fallback handler that bridges every method into `MountainIpcInvoke`.
-`Grove` enables the `websocket` feature and connects through
-`Transport::Channel::MistTransport`; `Wind` carries the browser-side Mist
+[`Grove`][Grove] 🌳 enables the `websocket` feature and connects through
+`Transport::Channel::MistTransport`; [`Wind`][Wind] 🍃 carries the browser-side [Mist][Mist] 🌫️
 WebSocket transport.
 
 ---
@@ -324,9 +324,9 @@ sequenceDiagram
     Start-->>Host: Ok(bound port)
 ```
 
-1. `Mountain` checks `Mist::Function::Enabled_Value::Fn` against `MistDNS`. When
+1. [`Mountain`][Mountain] ⛰️ checks `Mist::Function::Enabled_Value::Fn` against `MistDNS`. When
    enabled, it calls `Mist::Function::Start::Fn(5380)` and falls back to
-   `Start::Fn(0)` on error; the returned port is stored in Mountain's `DNSPort`
+   `Start::Fn(0)` on error; the returned port is stored in [Mountain][Mountain] ⛰️'s `DNSPort`
    managed state.
 2. `Function::Start::Fn` refuses unless `Function::Enabled::Fn` holds, and
    refuses a second start because `Function::DNSPort::Const` is write-once.
@@ -344,7 +344,7 @@ sequenceDiagram
    awaits `block_until_done`. It has no shutdown handle and returns only when
    the server ends.
 
-`WebSocket::Serve::Fn` is started separately by its embedder (`Mountain` starts
+`WebSocket::Serve::Fn` is started separately by its embedder ([`Mountain`][Mountain] ⛰️ starts
 it on `127.0.0.1:5051` when `TierWebSocket=Mist`). It is independent of the DNS
 `Start::Fn` path.
 
@@ -352,15 +352,15 @@ it on `127.0.0.1:5051` when `TierWebSocket=Mist`). It is independent of the DNS
 
 ## Related Documentation 📚
 
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
   background daemon; attaches `Mist::Resolver::Loopback` to secured HTTP clients
   under its `MistDNS` feature
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   main backend; starts the DNS server and the WebSocket server
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) 🌳 -
   transport layer; its `websocket` feature compiles `Mist::WebSocket`
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) -
-  browser bridge; its Mist WebSocket transport is the direct client
+- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) 🍃 -
+  browser bridge; its [Mist][Mist] 🌫️ WebSocket transport is the direct client
 - [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
   `Rust` backend components
 - [Shim](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md) -
@@ -383,7 +383,7 @@ it on `127.0.0.1:5051` when `TierWebSocket=Mist`). It is independent of the DNS
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through
-`Wind`/`Mountain`/`Cocoon`.
+[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
 
 ---
 
@@ -391,3 +391,27 @@ it on `127.0.0.1:5051` when `TierWebSocket=Mist`). It is independent of the DNS
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Mist) |
 [Report an Issue](https://github.com/CodeEditorLand/Mist/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

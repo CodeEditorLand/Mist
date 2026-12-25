@@ -1,6 +1,6 @@
-# Changelog - Mist
+# Changelog - [Mist][Mist] 🌫️
 
-Mist is our DNS isolation element - the Hickory-DNS-backed authoritative server
+[Mist][Mist] 🌫️ is our DNS isolation element - the Hickory-DNS-backed authoritative server
 that resolves `*.editor.land` to loopback so the editor's private network
 traffic never leaks to an external resolver. This file records what we built in
 our voice, version by version. Format adapted from
@@ -8,7 +8,7 @@ our voice, version by version. Format adapted from
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We tightened Mist's API surface and brought it in line with the project's naming
+We tightened [Mist][Mist] 🌫️'s API surface and brought it in line with the project's naming
 rules during the workbench-lift cycle.
 
 ### Added
@@ -23,7 +23,7 @@ rules during the workbench-lift cycle.
 ### Changed
 
 - **Hickory-server upgraded to 0.26 API** (`160d79e`, 2026-04-22).
-- **Library renamed `mist` → `Mist`** (`b681ca8`, 2026-04-18) for PascalCase
+- **Library renamed `mist` → [`Mist`][Mist] 🌫️** (`b681ca8`, 2026-04-18) for PascalCase
   compliance: `Cargo.toml` lib name, the clippy-allow attribute relocated to the
   module doc, and integration tests updated to use direct module paths
   (`Server`, `Zone`, `Resolver`, `ForwardSecurity`) instead of the flattened
@@ -37,7 +37,7 @@ rules during the workbench-lift cycle.
 
 ## [v2.0] - Editor Launch (DNS Isolation Introduced, Q1 2026)
 
-The pivotal cycle. Mist was introduced as a brand-new element on **2026-02-27**
+The pivotal cycle. [Mist][Mist] 🌫️ was introduced as a brand-new element on **2026-02-27**
 to give the fleet a private DNS surface.
 
 ### Added
@@ -55,10 +55,10 @@ to give the fleet a private DNS surface.
     - **`ForwardSecurity.rs`** - forward allowlist restricting external DNS
       queries to trusted domains (`update.editor.land`, `cdn.crashlytics.com`).
     - **`Library.rs`** - public API: `Start()` and `DnsPort()`.
-- **Integration**: Mountain starts the DNS server during init and exposes the
-  port via `DnsPort` managed state; Air uses it for secure HTTP; SideCar spawns
-  Node.js sidecars with DNS override configuration; Cocoon resolves
-  `editor.land` for its gRPC link to Mountain through this server.
+- **Integration**: [Mountain][Mountain] ⛰️ starts the DNS server during init and exposes the
+  port via `DnsPort` managed state; [Air][Air] 🪁 uses it for secure HTTP; [SideCar][SideCar] 🚃 spawns
+  Node.js sidecars with DNS override configuration; [Cocoon][Cocoon] 🦋 resolves
+  `editor.land` for its gRPC link to [Mountain][Mountain] ⛰️ through this server.
 
 ### Changed
 
@@ -69,7 +69,7 @@ to give the fleet a private DNS surface.
 
 ## [v1.x] - Pre-DNS Scaffold (April 2025 - January 2026)
 
-Mist existed as a placeholder repository through this entire window. Five total
+[Mist][Mist] 🌫️ existed as a placeholder repository through this entire window. Five total
 commits, all unlabelled scaffolding pushes (`a351282` 2025-04-16, `24fbde8`
 2025-06-02, `de354f6` 2025-06-09 README deletion, `49bd47e` 2025-09-12,
 `e9428e0` 2026-01-26). The DNS implementation arrived in v2.0 with the
@@ -81,3 +81,27 @@ Repository created April 2025 as a placeholder for what would eventually become
 the DNS isolation element. The architectural slot existed in the fleet diagrams;
 the substance landed nine months later when we needed a way to keep
 `editor.land` traffic on loopback.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

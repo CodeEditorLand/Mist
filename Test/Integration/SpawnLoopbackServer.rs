@@ -12,8 +12,7 @@
 
 /// Spawns `Server::Serve::Fn` on a fresh loopback port and waits until both
 /// sockets accept connections.
-pub(super) async fn Fn()
--> (u16, tokio::task::JoinHandle<anyhow::Result<()>>) {
+pub(super) async fn Fn() -> (u16, tokio::task::JoinHandle<anyhow::Result<()>>) {
 	let Port = FreeLoopbackPort::Fn();
 
 	let Catalog = Server::Build::Fn().expect("Failed to build catalog");
@@ -51,4 +50,5 @@ pub(super) async fn Fn()
 use std::time::Duration;
 
 use Mist::Server;
+
 use super::FreeLoopbackPort;

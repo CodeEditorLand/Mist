@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - The detached server has no shutdown handle and ends only with the
-//!   process; the preferred port is a request, not a guarantee.
+//! - The detached server has no shutdown handle and ends only with the process;
+//!   the preferred port is a request, not a guarantee.
 
 /// Starts the DNS server for the CodeEditorLand private network.
 ///
@@ -45,11 +45,11 @@
 ///
 /// ## Errors
 ///
-/// Returns `Err` when `MistDNS` does not enable the server (`Enabled::Fn`), when
-/// the server was already started, when the Tokio runtime or the DNS catalog
-/// cannot be built, when the UDP or TCP socket cannot be bound, when the bound
-/// port is `0`, or when the detached server task ends before reporting a bound
-/// port.
+/// Returns `Err` when `MistDNS` does not enable the server (`Enabled::Fn`),
+/// when the server was already started, when the Tokio runtime or the DNS
+/// catalog cannot be built, when the UDP or TCP socket cannot be bound, when
+/// the bound port is `0`, or when the detached server task ends before
+/// reporting a bound port.
 ///
 /// ## Example
 ///

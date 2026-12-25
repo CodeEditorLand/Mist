@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Explicit only; a closed client stays closed until the caller reconnects
-//!   or creates a new `Struct`.
+//! - Explicit only; a closed client stays closed until the caller reconnects or
+//!   creates a new `Struct`.
 
 impl Struct {
 	/// Re-dials the address this client was created with (and re-sends the
@@ -50,12 +50,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	sync::{
-		Arc,
-		atomic::Ordering,
-	},
-};
+use std::sync::{Arc, atomic::Ordering};
 
 use anyhow::Result;
 use futures_util::StreamExt;

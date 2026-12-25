@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SpawnReader(self: &Arc<Self>, <Source>)`: spawns the reader task that
-//!   resolves pending request senders by id, marks the client closed and
-//!   drains pending requests when the stream ends.
+//!   resolves pending request senders by id, marks the client closed and drains
+//!   pending requests when the stream ends.
 //!
 //! ## Limits
 //!
@@ -113,10 +113,7 @@ impl Struct {
 	}
 }
 
-use std::sync::{
-	Arc,
-	atomic::Ordering,
-};
+use std::sync::{Arc, atomic::Ordering};
 
 use futures_util::{StreamExt, stream::SplitStream};
 use serde_json::Value;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: usize = 65 535`: the outgoing TCP response buffer capacity read
-//!   by `Serve::Fn` alone.
+//! - `Const: usize = 65 535`: the outgoing TCP response buffer capacity read by
+//!   `Serve::Fn` alone.
 //!
 //! ## Limits
 //!

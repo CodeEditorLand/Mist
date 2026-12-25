@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `New(<ReservedPort>) -> Struct`: builds the resolver; the port is
-//!   reserved and unused.
+//! - `New(<ReservedPort>) -> Struct`: builds the resolver; the port is reserved
+//!   and unused.
 //!
 //! ## Limits
 //!

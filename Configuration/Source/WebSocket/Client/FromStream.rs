@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Private helper used by `Connect` and `ConnectWithSecret`; it does not
-//!   dial anything.
+//! - Private helper used by `Connect` and `ConnectWithSecret`; it does not dial
+//!   anything.
 
 impl Struct {
 	/// Wraps an established WebSocket stream in a `Struct`: splits the
@@ -48,11 +48,7 @@ use std::sync::{
 };
 
 use futures_util::StreamExt;
-use tokio::{
-	net::TcpStream,
-	sync::Mutex,
-};
+use tokio::{net::TcpStream, sync::Mutex};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
-use super::super::Pending;
-use super::Struct;
+use super::{super::Pending, Struct};

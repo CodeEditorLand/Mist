@@ -4,10 +4,9 @@
 //!
 //! - `#[cfg(test)]` module with one test per leaf: `EnabledValueParsing`
 //!   (`Function::Enabled_Value::Fn`), `DnsPortLifecycle` (the port lifecycle:
-//!   `Function::Start::Fn` with `MistDNS=Enabled` sets
-//!   `Function::Port::Fn`, a second start is `Err`), `BuildCatalogApi`
-//!   (`Server::Build::Fn`), `BuildZoneApi` (`Zone::Record::Fn`),
-//!   `DeliverStartupReportWithoutReceiver`
+//!   `Function::Start::Fn` with `MistDNS=Enabled` sets `Function::Port::Fn`, a
+//!   second start is `Err`), `BuildCatalogApi` (`Server::Build::Fn`),
+//!   `BuildZoneApi` (`Zone::Record::Fn`), `DeliverStartupReportWithoutReceiver`
 //!   (`Function::DeliverStartupReport::Fn` with a dropped receiver) and
 //!   `CustomZoneRefusesRecordsOutsideTheOrigin` (`Zone::Custom::Fn` record
 //!   boundary: a record outside the origin and a SOA below the apex are

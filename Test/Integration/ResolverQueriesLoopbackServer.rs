@@ -33,6 +33,7 @@ async fn Fn() {
 	let trait_addresses:Vec<_> = Resolve::resolve(&resolver, {
 		let Eliminated:reqwest::dns::Name =
 			"sidecar.editor.land".parse().unwrap();
+
 		Eliminated
 	})
 	.await
@@ -47,6 +48,7 @@ async fn Fn() {
 
 	let outside_addresses:Vec<_> = Resolve::resolve(&resolver, {
 		let Eliminated:reqwest::dns::Name = "example.com".parse().unwrap();
+
 		Eliminated
 	})
 	.await
@@ -65,6 +67,6 @@ async fn Fn() {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use reqwest::dns::Resolve;
-
 use Mist::Resolver;
+
 use super::SpawnLoopbackServer;

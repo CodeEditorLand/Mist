@@ -144,5 +144,7 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
-use super::super::{Error, Timeout};
-use super::Struct;
+use super::{
+	super::{Error, Timeout},
+	Struct,
+};

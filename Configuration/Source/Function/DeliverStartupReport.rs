@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Sender>, <Report>)`: sends the bound port or error to the caller
 //!   blocked in [`Start::Fn`](super::Start::Fn).
-//! - Logs an undeliverable report when the receiver is gone (mechanism:
-//!   `match Sender.send`).
+//! - Logs an undeliverable report when the receiver is gone (mechanism: `match
+//!   Sender.send`).
 //!
 //! ## Limits
 //!

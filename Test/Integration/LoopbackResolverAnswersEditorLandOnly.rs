@@ -10,6 +10,7 @@ async fn Fn() {
 	for in_zone in ["editor.land", "www.editor.land", "sidecar.editor.land"] {
 		let addresses:Vec<_> = Resolve::resolve(&resolver, {
 			let Eliminated:reqwest::dns::Name = in_zone.parse().unwrap();
+
 			Eliminated
 		})
 		.await
@@ -27,6 +28,7 @@ async fn Fn() {
 	{
 		let addresses:Vec<_> = Resolve::resolve(&resolver, {
 			let Eliminated:reqwest::dns::Name = outside.parse().unwrap();
+
 			Eliminated
 		})
 		.await
@@ -43,5 +45,4 @@ async fn Fn() {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use reqwest::dns::Resolve;
-
 use Mist::Resolver;

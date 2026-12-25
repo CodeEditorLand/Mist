@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Read-only; returns a cloned handler, so concurrent lookups never
-//!   serialise on dispatch.
+//! - Read-only; returns a cloned handler, so concurrent lookups never serialise
+//!   on dispatch.
 
 impl Struct {
 	/// The handler for `Method`, if one is registered.
@@ -17,5 +17,4 @@ impl Struct {
 	}
 }
 
-use super::super::Handler;
-use super::Struct;
+use super::{super::Handler, Struct};

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Envelope>, <Registry>) -> Option<Value>`: dispatches `method`
-//!   through `Registry::Lookup`, then `Registry::LookupDefault`, and otherwise
-//!   answers `{"error": "Unknown method: <Method>", "id": <Identifier>}`.
+//! - `Fn(<Envelope>, <Registry>) -> Option<Value>`: dispatches `method` through
+//!   `Registry::Lookup`, then `Registry::LookupDefault`, and otherwise answers
+//!   `{"error": "Unknown method: <Method>", "id": <Identifier>}`.
 //! - `MUST NOT` answer a notification: an envelope with a null `id` is
 //!   dispatched but returns `None`.
 //!

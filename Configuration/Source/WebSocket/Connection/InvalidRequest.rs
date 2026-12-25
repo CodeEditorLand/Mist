@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Value`: the `-32600` `Invalid Request` error response with a
-//!   null `id`.
+//! - `Fn() -> Value`: the `-32600` `Invalid Request` error response with a null
+//!   `id`.
 //!
 //! ## Limits
 //!

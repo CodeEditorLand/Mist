@@ -16,5 +16,4 @@ impl Struct {
 	}
 }
 
-use super::super::Fallback;
-use super::Struct;
+use super::{super::Fallback, Struct};

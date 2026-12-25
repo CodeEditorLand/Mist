@@ -5,8 +5,9 @@
 //! - Declares the crate-root leaves: `Port` (`Function::Port::Fn`),
 //!   `Enabled_Value` (`Function::Enabled_Value::Fn`), `Enabled`
 //!   (`Function::Enabled::Fn`), `DeliverStartupReport`
-//!   (`Function::DeliverStartupReport::Fn`) and `Start` (`Function::Start::Fn`),
-//!   plus the process-wide `DNSPort` cell (`Function::DNSPort::Const`).
+//!   (`Function::DeliverStartupReport::Fn`) and `Start`
+//!   (`Function::Start::Fn`), plus the process-wide `DNSPort` cell
+//!   (`Function::DNSPort::Const`).
 //! - `MUST` keep each leaf in its own file: one function per leaf, with the
 //!   port cell in its own leaf (mechanism: module layout).
 //!

@@ -10,8 +10,8 @@
 //!   (mechanism: `match` on `IpAddr` and `M!(Guard(..))` returning `Err`).
 //! - Refuses bind, address and server failures as `Err` (mechanism: `Result`
 //!   with `M!(Try_Anyhow(..))`).
-//! - `Const::Const`: 65 535, the outgoing TCP response buffer capacity, read
-//!   by `Fn` alone.
+//! - `Const::Const`: 65 535, the outgoing TCP response buffer capacity, read by
+//!   `Fn` alone.
 //!
 //! ## Limits
 //!

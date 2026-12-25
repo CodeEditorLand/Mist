@@ -59,5 +59,7 @@ async fn Fn() {
 
 use std::time::Duration;
 
-use Mist::Function::{Port, Start};
-use Mist::Resolver;
+use Mist::{
+	Function::{Port, Start},
+	Resolver,
+};

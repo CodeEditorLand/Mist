@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Envelope>, <Registry>) -> Option<Value>`: a JSON array is a
-//!   JSON-RPC 2.0 batch, any other value is a single envelope; returns `None`
-//!   when nothing must be sent.
+//! - `Fn(<Envelope>, <Registry>) -> Option<Value>`: a JSON array is a JSON-RPC
+//!   2.0 batch, any other value is a single envelope; returns `None` when
+//!   nothing must be sent.
 //! - A batch of notifications alone sends nothing; an empty array answers one
-//!   `Invalid Request` (`-32600`); a non-object element answers one
-//!   `Invalid Request` of its own.
+//!   `Invalid Request` (`-32600`); a non-object element answers one `Invalid
+//!   Request` of its own.
 //!
 //! ## Limits
 //!
@@ -56,6 +56,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::super::super::Dispatch::Registry;
-use super::Dispatch;
-use super::InvalidRequest;
+use super::{super::super::Dispatch::Registry, Dispatch, InvalidRequest};

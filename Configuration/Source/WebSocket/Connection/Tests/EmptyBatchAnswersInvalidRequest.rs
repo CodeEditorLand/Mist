@@ -19,5 +19,4 @@ fn Fn() {
 
 use serde_json::Value;
 
-use super::super::Process;
-use super::EchoRegistry;
+use super::{super::Process, EchoRegistry};

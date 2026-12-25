@@ -49,5 +49,4 @@ use tokio_tungstenite::{
 	tungstenite::{client::IntoClientRequest, http::HeaderValue},
 };
 
-use super::super::Secret;
-use super::Struct;
+use super::{super::Secret, Struct};

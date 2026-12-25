@@ -4,8 +4,8 @@
 //!
 //! - One test per leaf: `ResolverCreation` (`Land::Fn` carries the reserved
 //!   port), `LandDNSResolverCreation` (`Loopback::Struct` answers
-//!   `*.editor.land` with `127.0.0.1:0` and out-of-zone names with nothing)
-//!   and `EditorLandDomainDetection` (the suffix predicate).
+//!   `*.editor.land` with `127.0.0.1:0` and out-of-zone names with nothing) and
+//!   `EditorLandDomainDetection` (the suffix predicate).
 //!
 //! ## Limits
 //!

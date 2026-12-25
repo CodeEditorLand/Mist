@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the write half of an established WebSocket, the pending-request
-//!   map, the identifier counter and the closed flag; its methods live in
-//!   child leaves (`Connect`, `ConnectWithSecret`, `Reconnect`, `FromStream`,
+//!   map, the identifier counter and the closed flag; its methods live in child
+//!   leaves (`Connect`, `ConnectWithSecret`, `Reconnect`, `FromStream`,
 //!   `SpawnReader`, `Invoke`, `Notify`, `IsClosed`).
 //! - `Connect(<Address>) -> Result<Arc<Struct>>`: dials and spawns the reader
 //!   task; `ConnectWithSecret(<Address>, <Secret>) -> Result<Arc<Struct>>`
@@ -91,10 +91,7 @@ use std::sync::{
 };
 
 use futures_util::stream::SplitSink;
-use tokio::{
-	net::TcpStream,
-	sync::Mutex,
-};
+use tokio::{net::TcpStream, sync::Mutex};
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,

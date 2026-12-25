@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - The message is the flattened text `invoke` returns in its
-//!   `Result<Value, String>` signature.
+//! - The message is the flattened text `invoke` returns in its `Result<Value,
+//!   String>` signature.
 
 impl std::fmt::Display for Enum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {

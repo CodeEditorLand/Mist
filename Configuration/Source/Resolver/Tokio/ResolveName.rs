@@ -2,10 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ResolveName(<NameText>) -> Result<Vec<SocketAddr>>`: sends an A query
-//!   for `<NameText>` to `127.0.0.1:<Port>`, parses the reply with
-//!   `hickory-proto` and returns the `A`/`AAAA` answers as `SocketAddr`s with
-//!   port `0`.
+//! - `ResolveName(<NameText>) -> Result<Vec<SocketAddr>>`: sends an A query for
+//!   `<NameText>` to `127.0.0.1:<Port>`, parses the reply with `hickory-proto`
+//!   and returns the `A`/`AAAA` answers as `SocketAddr`s with port `0`.
 //! - A `NoError` reply yields its addresses, `NXDomain` and `Refused` yield an
 //!   empty list, and any other response code or transport/protocol failure
 //!   returns `Err`.
@@ -58,16 +57,20 @@ impl Struct {
 
 		let mut Buffer = [0u8; MaxResponse::Const];
 
-		let ResponseSize =
-			match timeout(QueryTimeout::Const, Socket.recv(&mut Buffer)).await {
-				Ok(Received) => Received?,
+		let ResponseSize = match timeout(
+			QueryTimeout::Const,
+			Socket.recv(&mut Buffer),
+		)
+		.await
+		{
+			Ok(Received) => Received?,
 
-				Err(_) => {
-					return Err(anyhow!(
-						"DNS query for {NameText} to {Server} timed out"
-					));
-				},
-			};
+			Err(_) => {
+				return Err(anyhow!(
+					"DNS query for {NameText} to {Server} timed out"
+				));
+			},
+		};
 
 		let Response = Message::from_vec(&Buffer[..ResponseSize])?;
 

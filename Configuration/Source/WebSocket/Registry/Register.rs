@@ -16,5 +16,4 @@ impl Struct {
 	}
 }
 
-use super::super::Handler;
-use super::Struct;
+use super::{super::Handler, Struct};

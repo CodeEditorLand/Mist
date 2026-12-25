@@ -25,8 +25,8 @@
 //!   `Function::Start::Fn` blocks on `Receiver::recv` and returns `Err` on bind
 //!   failure, port `0`, a build failure, or a sender dropped before reporting
 //!   (mechanism: `mpsc` channel + `Result`).
-//! - `Function::DeliverStartupReport::Fn` logs an undeliverable report when
-//!   the start receiver is gone (mechanism: `match Sender.send`).
+//! - `Function::DeliverStartupReport::Fn` logs an undeliverable report when the
+//!   start receiver is gone (mechanism: `match Sender.send`).
 //!
 //! ## Limits
 //!

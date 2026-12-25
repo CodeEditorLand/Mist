@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> bool`: reads `MistDNS` from the runtime environment first, then
-//!   the compile-time value, and accepts only the spellings
-//!   `Enabled_Value::Fn` accepts.
+//!   the compile-time value, and accepts only the spellings `Enabled_Value::Fn`
+//!   accepts.
 //!
 //! ## Limits
 //!

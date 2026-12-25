@@ -26,5 +26,4 @@ pub(super) async fn Fn() -> Arc<Registry::Struct> {
 
 use std::sync::Arc;
 
-use crate::WebSocket::Handler;
-use crate::WebSocket::Registry;
+use crate::WebSocket::{Handler, Registry};

@@ -15,5 +15,4 @@ fn Fn() {
 	});
 }
 
-use super::super::Process;
-use super::EchoRegistry;
+use super::{super::Process, EchoRegistry};

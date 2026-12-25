@@ -5,8 +5,7 @@ async fn Fn() {
 	let Resolver = Loopback::Struct::New(15354);
 
 	let Addresses:Vec<_> = Resolve::resolve(&Resolver, {
-		let Eliminated:reqwest::dns::Name =
-			"www.editor.land".parse().unwrap();
+		let Eliminated:reqwest::dns::Name = "www.editor.land".parse().unwrap();
 
 		Eliminated
 	})
@@ -25,10 +24,7 @@ async fn Fn() {
 
 	let Outside:reqwest::dns::Name = "example.com".parse().unwrap();
 
-	assert_eq!(
-		Resolve::resolve(&Resolver, Outside).await.unwrap().count(),
-		0
-	);
+	assert_eq!(Resolve::resolve(&Resolver, Outside).await.unwrap().count(), 0);
 }
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};

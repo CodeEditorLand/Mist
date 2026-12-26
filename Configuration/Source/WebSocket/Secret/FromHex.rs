@@ -12,7 +12,6 @@
 //! - Accepts any valid hex spelling of 64 characters.
 
 impl Struct {
-
 	/// Parses 64 hex characters back into a secret; any other length is an
 	/// error rather than a truncated key.
 	pub fn FromHex(Hex:&str) -> Result<Self> {
@@ -21,7 +20,6 @@ impl Struct {
 		if Bytes.len() != 32 {
 			anyhow::bail!(
 				"shared secret must be 32 bytes (got {})",
-
 				Bytes.len()
 			);
 		}

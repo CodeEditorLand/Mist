@@ -11,13 +11,11 @@
 //!   String>` signature.
 
 impl std::fmt::Display for Enum {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Timeout { Method, Identifier, Millis } => {
 				write!(
 					Formatter,
-
 					"request timed out after {} ms: {}/{} (peer connected but \
 					 silent)",
 					Millis, Method, Identifier

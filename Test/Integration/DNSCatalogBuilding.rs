@@ -3,7 +3,6 @@
 /// Test DNS catalog building
 #[test]
 fn Fn() {
-
 	let catalog = Server::Build::Fn();
 
 	assert!(catalog.is_ok(), "Should be able to build catalog");

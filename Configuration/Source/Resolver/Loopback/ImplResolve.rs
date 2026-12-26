@@ -10,7 +10,6 @@
 //! - The in-zone answer is the constant `127.0.0.1:0`; no server is consulted.
 
 impl reqwest::dns::Resolve for Struct {
-
 	/// Returns `127.0.0.1:0` for `editor.land` and names ending in
 	/// `.editor.land`; yields no address for any other name.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
@@ -18,14 +17,12 @@ impl reqwest::dns::Resolve for Struct {
 
 		Box::pin(async move {
 			match NameString.ends_with(".editor.land")
-
 				|| NameString == "editor.land"
 			{
 				true => {
 					Ok(Box::new(
 						vec![SocketAddr::new(
 							IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
-
 							0,
 						)]
 						.into_iter(),

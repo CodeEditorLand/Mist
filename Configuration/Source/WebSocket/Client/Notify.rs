@@ -10,7 +10,6 @@
 //! - Refuses after close with `Err("connection closed")`.
 
 impl Struct {
-
 	/// Sends a one-way notification (no response expected).
 	///
 	/// # Parameters
@@ -46,9 +45,7 @@ impl Struct {
 use std::sync::atomic::Ordering;
 
 use futures_util::SinkExt;
-
 use serde_json::Value;
-
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
 use super::Struct;

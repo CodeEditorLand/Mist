@@ -10,7 +10,6 @@
 //! - Native clients only; browsers use the query-parameter/subprotocol forms.
 
 impl Struct {
-
 	/// Connects with the per-spawn shared secret attached as the
 	/// `X-Land-Secret` upgrade header. Native clients (Grove, Cocoon)
 	/// use this against a secret-enforcing `Serve::Fn` server;
@@ -45,7 +44,6 @@ impl Struct {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio_tungstenite::{
 	connect_async,
 	tungstenite::{client::IntoClientRequest, http::HeaderValue},

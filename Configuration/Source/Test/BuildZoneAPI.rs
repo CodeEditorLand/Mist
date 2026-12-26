@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert!(Zone::Record::Fn().is_ok(), "Should be able to build zone");
 }
 

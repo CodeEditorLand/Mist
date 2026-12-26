@@ -8,7 +8,6 @@
 /// requires a record back.
 #[tokio::test]
 async fn Fn() {
-
 	let catalog = Server::Build::Fn().expect("Failed to build catalog");
 
 	let name = LowerName::from(Name::from_ascii("www.editor.land.").unwrap());
@@ -43,7 +42,6 @@ async fn Fn() {
 
 	assert!(
 		!records.is_empty(),
-
 		"www.editor.land. A must be served by the zone, got an empty answer"
 	);
 
@@ -59,14 +57,12 @@ async fn Fn() {
 
 	assert!(
 		!addresses.is_empty(),
-
 		"the answer must contain an A record for www.editor.land."
 	);
 
 	for octets in addresses {
 		assert_eq!(
 			octets[0], 127,
-
 			"www.editor.land. must resolve to a loopback address, got \
 			 {}.{}.{}.{}",
 			octets[0], octets[1], octets[2], octets[3]
@@ -75,9 +71,7 @@ async fn Fn() {
 }
 
 use Mist::Server;
-
 use hickory_proto::rr::{LowerName, Name, RData, RecordType};
-
 use hickory_server::zone_handler::{
 	LookupControlFlow,
 	LookupOptions,

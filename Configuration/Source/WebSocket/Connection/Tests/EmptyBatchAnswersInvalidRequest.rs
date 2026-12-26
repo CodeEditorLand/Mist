@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	tokio_test::block_on(async {
 		let Registry = EchoRegistry::Fn().await;
 

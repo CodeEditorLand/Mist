@@ -5,7 +5,6 @@
 /// and the `reqwest::dns::Resolve` adapter exposes the same answers.
 #[tokio::test]
 async fn Fn() {
-
 	let (port, server) = SpawnLoopbackServer::Fn().await;
 
 	let resolver = Resolver::Land::Fn(port);
@@ -17,9 +16,7 @@ async fn Fn() {
 			.ResolveName("www.editor.land")
 			.await
 			.expect("www.editor.land should resolve"),
-
 		vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)],
-
 		"www.editor.land must resolve to 127.0.0.1 from the live server"
 	);
 
@@ -30,7 +27,6 @@ async fn Fn() {
 
 	assert!(
 		outside.is_empty(),
-
 		"example.com must not resolve, got {outside:?}"
 	);
 
@@ -46,7 +42,6 @@ async fn Fn() {
 
 	assert!(
 		trait_addresses.iter().any(|address| address.ip().is_loopback()),
-
 		"sidecar.editor.land must resolve to loopback through reqwest \
 		 adapter, got {trait_addresses:?}"
 	);
@@ -62,7 +57,6 @@ async fn Fn() {
 
 	assert!(
 		outside_addresses.is_empty(),
-
 		"reqwest adapter must yield no address for example.com, got \
 		 {outside_addresses:?}"
 	);
@@ -73,7 +67,6 @@ async fn Fn() {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use reqwest::dns::Resolve;
-
 use Mist::Resolver;
 
 use super::SpawnLoopbackServer;

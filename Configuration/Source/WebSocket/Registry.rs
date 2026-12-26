@@ -35,7 +35,6 @@ mod RegisterDefault;
 /// Method dispatch table mapping JSON-RPC method names to handlers.
 #[derive(Default)]
 pub struct Struct {
-
 	/// Registered handlers keyed by method name.
 	Handlers:BBTreeMap<String, Handler::Type>,
 
@@ -44,7 +43,6 @@ pub struct Struct {
 }
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use super::{Fallback, Handler};

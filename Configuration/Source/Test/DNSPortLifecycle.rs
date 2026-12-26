@@ -5,7 +5,6 @@
 // execution order (Rust runs tests concurrently in one process).
 #[test]
 fn Fn() {
-
 	assert_eq!(Port::Fn(), 0, "DNS_PORT must start unset");
 
 	// The server refuses to start unless MistDNS enables it.

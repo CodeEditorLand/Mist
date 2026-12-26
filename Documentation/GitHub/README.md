@@ -58,19 +58,19 @@ workbench/backend path. It is a `Rust` library embedded by
 
 ### Entry Points 🚪
 
-| Entry Point                                                | Purpose                                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `Mist::Function::Start::Fn(<PreferredPort>)`               | Gate on `MistDNS`, bind UDP/TCP on loopback, build the catalog, spawn the server, return the bound port |
-| `Mist::Function::Port::Fn()`                               | The bound port, or `0` before start and without the `DNS` feature                                       |
-| `Mist::Function::Enabled::Fn()`                            | Whether `MistDNS` enables the server                                                                    |
-| `Mist::Function::DNSPort::Const`                           | Process-wide write-once bound port                                                                      |
-| `Mist::Server::Build::Fn()`                                | Build the catalog with one `editor.land.` handler                                                       |
-| `Mist::Server::Serve::Fn(<Catalog>, <Port>)`               | Async loopback bind-and-serve path                                                                      |
-| `Mist::Zone::Authority::Fn()`                              | Build the `editor.land.` zone handler                                                                   |
-| `Mist::Resolver::Loopback::Struct::New(<Port>)`            | `reqwest` DNS override that short-circuits `*.editor.land` to `127.0.0.1`                               |
-| `Mist::Resolver::Land::Fn(<Port>)`                         | Build the `Resolver::Tokio` struct that queries `127.0.0.1:<Port>` over UDP                             |
-| `Mist::WebSocket::Serve::Fn(<Port>, <Secret>, <Registry>)` | Loopback WebSocket listener                                                                             |
-| `Mist::WebSocket::Client::Struct`                          | Client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect`, `IsClosed`                |
+| Entry Point                                                | Purpose                                                                                                     |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Mist::Function::Start::Fn(<PreferredPort>)`               | Gate on `MistDNS`, bind UDP/TCP on loopback, build the catalog, spawn the server, return the bound port     |
+| `Mist::Function::Port::Fn()`                               | The bound port, or `0` before start and without the `DNS` feature                                           |
+| `Mist::Function::Enabled::Fn()`                            | Whether `MistDNS` enables the server                                                                        |
+| `Mist::Function::DNSPort::Const`                           | Process-wide write-once bound port                                                                          |
+| `Mist::Server::Build::Fn()`                                | Build the catalog with one `editor.land.` handler                                                           |
+| `Mist::Server::Serve::Fn(<Catalog>, <Port>)`               | Async loopback bind-and-serve path                                                                          |
+| `Mist::Zone::Authority::Fn()`                              | Build the `editor.land.` zone handler                                                                       |
+| `Mist::Resolver::Loopback::Struct::New(<Port>)`            | `reqwest` DNS override that short-circuits `*.editor.land` to `127.0.0.1`                                   |
+| `Mist::Resolver::Land::Fn(<Port>)`                         | Build the `Resolver::Tokio` struct that queries `127.0.0.1:<Port>` over UDP with TCP fallback on truncation |
+| `Mist::WebSocket::Serve::Fn(<Port>, <Secret>, <Registry>)` | Loopback WebSocket listener                                                                                 |
+| `Mist::WebSocket::Client::Struct`                          | Client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect`, `IsClosed`                    |
 
 ---
 
@@ -93,7 +93,7 @@ workbench/backend path. It is a `Rust` library embedded by
 | `Configuration/Source/Resolver.rs`             | Declares the `Loopback`, `Land`, and `Tokio` child modules                                                                   |
 | `Configuration/Source/Resolver/Loopback.rs`    | `reqwest::dns::Resolve` short-circuit for `editor.land`                                                                      |
 | `Configuration/Source/Resolver/Land.rs`        | Builds the `Resolver::Tokio` struct                                                                                          |
-| `Configuration/Source/Resolver/Tokio.rs`       | UDP resolver against `127.0.0.1:<Port>`                                                                                      |
+| `Configuration/Source/Resolver/Tokio.rs`       | Loopback DNS client: UDP retry, TCP fallback on TC, CNAME following, A/AAAA and typed records, TTL cache                     |
 | `Configuration/Source/WebSocket.rs`            | `JSON-RPC` over `WebSocket`; re-exports `Dispatch` and `Runtime`                                                             |
 | `Configuration/Source/WebSocket/Serve.rs`      | Loopback WebSocket listener                                                                                                  |
 | `Configuration/Source/WebSocket/Authorize.rs`  | Upgrade gate (header, query parameter, subprotocol)                                                                          |
@@ -133,7 +133,8 @@ workbench/backend path. It is a `Rust` library embedded by
   connection unchecked. [`Mountain`][Mountain] ⛰️ passes a generated secret and
   exposes it as `MountainWebSocketSecret`.
 - **No DNSSEC.** The zone produces plain SOA, NS, and A rdata and no `RRSIG` or
-  `DNSKEY` records. AXFR transfers are denied.
+  `DNSKEY` records. `Resolver::Tokio` neither sends the DO bit nor validates
+  DNSSEC records or trust anchors. AXFR transfers are denied.
 - **No wildcard.** The zone contains explicit names; a name inside
   `editor.land.` with no matching record is answered `NXDOMAIN`.
 - **Feature gates.** Without `DNS`, no hickory dependency, server, or zone

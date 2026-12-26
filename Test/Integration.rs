@@ -30,7 +30,10 @@
 //!   `Function::DNSPort::Const` is process-wide; the remaining live-server
 //!   tests bind their own loopback server on an ephemeral port. No DNSSEC
 //!   behaviour is asserted.
-//! - Queries are A-record UDP only; the tests do not assert TCP DNS framing.
+//! - The live tests assert the ordinary UDP `A` answer path; they do not force
+//!   a truncated reply, assert the `AAAA`/typed-record paths or assert TCP DNS
+//!   framing. Those pure protocol paths are covered by the unit tests under
+//!   `Resolver::Tokio::Test`.
 //! - Nothing at this level: an assertion failure fails the test.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

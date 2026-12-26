@@ -3,12 +3,15 @@
 //! ## Contract
 //!
 //! - `resolve(<Name>) -> Resolving`: adapts `ResolveName`; a `NoError` reply
-//!   yields its addresses, an `NXDomain`/`Refused` reply yields an empty
-//!   iterator, and any error is returned as a boxed error.
+//!   (or a live cache entry) yields its addresses, an `NXDomain`/`Refused`
+//!   reply or a name with no addresses yields an empty iterator, and any error
+//!   is returned as a boxed error.
 //!
 //! ## Limits
 //!
-//! - Inherits `ResolveName`'s A-record UDP-only, fixed-timeout behaviour.
+//! - Inherits `ResolveName`'s loopback-only UDP/TCP transport, CNAME following,
+//!   TTL cache and fixed per-attempt timeouts; no DNSSEC validation is
+//!   performed.
 
 impl reqwest::dns::Resolve for Struct {
 	/// Resolves `Name` through the loopback DNS server.

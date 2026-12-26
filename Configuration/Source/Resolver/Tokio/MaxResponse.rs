@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Const: usize = 4096`: the receive buffer size used by
-//!   `Tokio::Struct::ResolveName` for one UDP reply.
+//! - `Const: usize = 4096`: the receive buffer size used by `UdpExchange::Fn`
+//!   for one UDP reply.
 //!
 //! ## Limits
 //!
-//! - A reply larger than 4096 bytes is truncated and fails parsing; no TCP
-//!   fallback exists.
+//! - A datagram larger than 4096 bytes is cut by `recv`; when the received
+//!   header carries the TC bit, `Exchange` retries the question over TCP. A cut
+//!   reply without TC fails `hickory-proto` parsing rather than being silently
+//!   accepted.
 
 /// Maximum DNS message size accepted from the loopback server.
 pub(super) const Const:usize = 4096;

@@ -89,7 +89,7 @@ graph TB
 | `Configuration/Source/ForwardSecurity.rs`        | Documentation-only forward boundary; no allowlist and no forwarder                                                                                                     |
 | `Configuration/Source/Resolver/Loopback.rs`      | `reqwest::dns::Resolve`: `*.editor.land` -> `127.0.0.1`, out-of-zone yields no address                                                                                 |
 | `Configuration/Source/Resolver/Land.rs`          | Builds the `Resolver::Tokio` struct for `127.0.0.1:<Port>`                                                                                                             |
-| `Configuration/Source/Resolver/Tokio.rs`         | UDP resolver: A-record queries with a fixed `2 s` timeout                                                                                                              |
+| `Configuration/Source/Resolver/Tokio.rs`         | Loopback DNS client: UDP retry, TCP fallback on TC, CNAME following, A/AAAA and typed records, TTL cache, opt-in search/hosts                                          |
 | `Configuration/Source/WebSocket/Serve.rs`        | Loopback WebSocket listener                                                                                                                                            |
 | `Configuration/Source/WebSocket/Connection.rs`   | One accepted connection: upgrade, frame loop, batches, notifications                                                                                                   |
 | `Configuration/Source/WebSocket/Authorize.rs`    | Upgrade gate: header, query parameter, or subprotocol                                                                                                                  |
@@ -112,7 +112,7 @@ sequenceDiagram
     participant Catalog as Server::Build catalog
 
     App->>Tokio: resolve("www.editor.land")
-    Tokio->>MistServer: A query over UDP 127.0.0.1:Port
+    Tokio->>MistServer: A then AAAA query over UDP 127.0.0.1:Port
     MistServer->>Catalog: lookup www.editor.land.
     Catalog->>MistServer: A record 127.0.0.1
     MistServer->>Tokio: NoError response
@@ -132,13 +132,22 @@ consults no server. For any other name it yields an empty iterator, so `reqwest`
 falls through to system resolution. The port passed to `Loopback::Struct::New`
 is reserved and unused.
 
-**Resolver::Tokio** (built by `Resolver::Land::Fn(<Port>)`) sends an A query to
-`127.0.0.1:<Port>` over UDP, parses the reply with `hickory-proto`, and returns
-the `A`/`AAAA` answers as `SocketAddr`s with port `0`. A `NoError` reply yields
-its addresses, `NXDomain` and `Refused` yield an empty list, and any other
-response code or transport/protocol failure returns an error. It performs
-A-record UDP queries only, with a fixed `2 s` timeout, no retry, no TCP
-fallback, and no DNSSEC validation.
+**Resolver::Tokio** (built by `Resolver::Land::Fn(<Port>)`) queries
+`127.0.0.1:<Port>` over UDP with one retry after a timeout. When a reply carries
+the TC bit it repeats the question over DNS-over-TCP on the same loopback port.
+It parses replies with `hickory-proto`, follows CNAME chains within and across
+replies (bounded by `MaxCnameHops::Const`, with loop rejection), and returns the
+`A`/`AAAA` answers as `SocketAddr`s with port `0`. A `NoError` reply yields its
+addresses, `NXDomain` and `Refused` yield an empty list, and any other response
+code or transport/protocol failure returns an error. `ResolveRecords` returns a
+requested record type (`A`, `AAAA`, `CNAME`, `NS`, `SOA`, `MX`, `TXT`, ...;
+`ANY` returns every answer owned by the name). Positive address answers are
+cached per resolver instance for the minimum answer TTL (at most `256` entries;
+TTL `0` is not cached; negatives are not cached). `WithSearchDomains` opts in to
+search suffix expansion and `WithHosts` opts in to `/etc/hosts`-style entries;
+neither reads system configuration implicitly. It does not validate DNSSEC: no
+DO bit is sent, no `RRSIG`/`DNSKEY`/`DS` records or trust anchors are checked,
+and the `AD` flag is never trusted.
 
 **DNS startup sequence:**
 
@@ -279,7 +288,7 @@ consumer.
 | WebSocket bind            | `127.0.0.1:<Port>`                        | The embedder chooses the port; [`Mountain`][Mountain] ⛰️ uses `5051`                       |
 | WebSocket secret          | 32 bytes, 64 hex characters               | Per-spawn shared secret; optional at `Serve::Fn`                                           |
 | WebSocket request timeout | `LAND_MIST_WS_TIMEOUT_MS`, default `30 s` | Zero falls back to one second with a warning                                               |
-| Resolver timeout          | `2 s`                                     | Fixed in `Resolver::Tokio`; A-record UDP only                                              |
+| Resolver timeout          | `2 s`                                     | Fixed per UDP attempt and per TCP phase in `Resolver::Tokio`; one UDP retry, TCP on TC     |
 | Loopback resolver         | `*.editor.land` -> `127.0.0.1`            | Out-of-zone names yield no address so `reqwest` falls through to system resolution         |
 
 [`Mist`][Mist] 🌫️ emits one `land:mist:server:start` telemetry event per
@@ -303,8 +312,12 @@ no-op in release or when capture is off.
   parameters. There is no wildcard record.
 - `Zone::Custom::Fn` inserts records as supplied and applies no loopback filter
   to addresses.
-- `Resolver::Tokio` performs A-record UDP queries only: no AAAA/ANY lookup, no
-  TCP fallback for a truncated reply, no retry, and no DNSSEC validation.
+- `Resolver::Tokio` queries only `127.0.0.1:<Port>` over UDP/TCP: no upstream or
+  system-resolver fallback, no EDNS0/OPT, no DNS-over-TLS/HTTPS, and no DNSSEC
+  validation (no DO bit, no `RRSIG`/`DNSKEY`/`DS` checks, no trust anchors). Its
+  cache holds positive `ResolveName` answers only, with no negative caching or
+  TTL refresh. Search domains and hosts entries are opt-in and default empty; no
+  system hosts or resolver configuration file is read.
 - `Resolver::Loopback` answers with the constant `127.0.0.1:0`; no server is
   consulted and the port plays no part in the result.
 - The `ForwardSecurity` module is documentation-only; the boundary is enforced

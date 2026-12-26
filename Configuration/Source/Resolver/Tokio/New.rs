@@ -3,15 +3,29 @@
 //! ## Contract
 //!
 //! - `New(<Port>) -> Struct`: stores the port of Mist's own DNS server on
-//!   `127.0.0.1`.
+//!   `127.0.0.1` and starts with an empty cache, no search domains and no hosts
+//!   entries.
 //!
 //! ## Limits
 //!
-//! - Construction only stores the port; no query is sent.
+//! - Construction only stores configuration; no query is sent and no system
+//!   hosts file or resolver configuration is read.
 
 impl Struct {
 	/// Builds a resolver for the loopback DNS server on `Port`.
-	pub fn New(Port:u16) -> Self { Self { Port } }
+	pub fn New(Port:u16) -> Self {
+		Self {
+			Port,
+
+			Cache:Arc::new(Mutex::new(Cache::Table::new())),
+
+			Search:Vec::new(),
+
+			Hosts:Arc::new(Hosts::Table::new()),
+		}
+	}
 }
 
-use super::Struct;
+use std::sync::{Arc, Mutex};
+
+use super::{Cache, Hosts, Struct};

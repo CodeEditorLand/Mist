@@ -203,8 +203,13 @@ transport. Without either feature, only `Template`, `Assembly`, `Boundary` and
     `Resolver::Loopback` answers `editor.land` and `*.editor.land` with
     `127.0.0.1` for a `reqwest` DNS override; other names fall through to the
     system resolver. `Resolver::Land::Fn(<Port>)` builds a `Resolver::Tokio`
-    struct that queries the local DNS server over UDP for in-zone names with a
-    fixed `2 s` timeout and A-record queries only.
+    struct that queries the local DNS server over UDP with one retry on timeout
+    and DNS-over-TCP fallback on a truncated reply. It follows CNAME chains with
+    a loop bound, queries `A` and `AAAA`, supports typed record lookups through
+    `ResolveRecords`, caches positive address answers for the minimum answer
+    TTL, and opts in to search domains and `/etc/hosts`-style entries through
+    `WithSearchDomains` and `WithHosts`. It performs no DNSSEC validation and
+    never contacts an address other than `127.0.0.1:<Port>`.
 
 ---
 
@@ -249,7 +254,7 @@ graph LR
 
         Server --> Zone
         Server --> Refuse
-        Resolver -->|"Tokio UDP query"| Server
+        Resolver -->|"Tokio UDP query, TCP on TC"| Server
     end
 
     Other["Any name outside editor.land."]:::external
@@ -272,7 +277,7 @@ graph LR
 | [Air][Air] 🪁 → [Mist][Mist] 🌫️           | `Resolver::Loopback` (`reqwest`) under `MistDNS`                      | HTTP client DNS configured to use the local resolver                                                                                                           |
 | [Grove][Grove] 🌳 → [Mist][Mist] 🌫️       | `MistTransport` over `JSON`-RPC `WebSocket`                           | Native extension host client; dials `ws://127.0.0.1:<port>` with the shared secret when present                                                                |
 | [Wind][Wind] 🍃 → [Mist][Mist] 🌫️         | `MistWebSocketTransport` over `JSON`-RPC `WebSocket`                  | Browser-side client; [`Sky`][Sky] 🌌 initializes the `WebSocket` through [Wind][Wind]'s bootstrap                                                              |
-| Resolver::Tokio → [Mist][Mist] 🌫️         | DNS over UDP to `127.0.0.1:<Port>`                                    | In-zone A-record queries from `Resolver::Land`                                                                                                                 |
+| Resolver::Tokio → [Mist][Mist] 🌫️         | DNS over UDP with TCP fallback to `127.0.0.1:<Port>`                  | Loopback `A`/`AAAA` and typed record queries from `Resolver::Land`                                                                                             |
 | [Mist][Mist] 🌫️ → in-zone unknown         | DNS `NXDOMAIN`                                                        | The zone has no wildcard record                                                                                                                                |
 | [Mist][Mist] 🌫️ → out-of-zone             | DNS `REFUSED`                                                         | No allowlist, no forwarder: nothing is resolved externally                                                                                                     |
 | [Mist][Mist] 🌫️ → AXFR                    | DNS `AXFR` denied                                                     | `AxfrPolicy::Deny` on the zone handler                                                                                                                         |
@@ -307,7 +312,7 @@ graph LR
 | DNS Resolver             | `Configuration/Source/Resolver.rs`                      | Declares the `Loopback`, `Land` and `Tokio` child modules.                                                                                                                                                  |
 | Resolver Loopback        | `Configuration/Source/Resolver/Loopback.rs`             | `reqwest::dns::Resolve` short-circuit: `editor.land` and `*.editor.land` answer `127.0.0.1`; out-of-zone names yield no address.                                                                            |
 | Resolver Land            | `Configuration/Source/Resolver/Land.rs`                 | Builds the `Resolver::Tokio` struct that queries `127.0.0.1:<Port>`.                                                                                                                                        |
-| Resolver Tokio           | `Configuration/Source/Resolver/Tokio.rs`                | Loopback DNS client resolver: A-record UDP queries to `127.0.0.1:<Port>` with a fixed `2 s` timeout.                                                                                                        |
+| Resolver Tokio           | `Configuration/Source/Resolver/Tokio.rs`                | Loopback DNS client resolver: UDP retry, TCP fallback on TC, CNAME following, `A`/`AAAA` and typed records, TTL cache, opt-in search/hosts; no DNSSEC validation.                                           |
 | WebSocket                | `Configuration/Source/WebSocket.rs`                     | `JSON`-RPC over `WebSocket`; re-exports `Dispatch` and `Runtime`.                                                                                                                                           |
 | WebSocket Dispatch       | `Configuration/Source/WebSocket/Dispatch.rs`            | Router for `Authorize`, `Credential`, `Fallback`, `Handler` and `Registry`.                                                                                                                                 |
 | WebSocket Runtime        | `Configuration/Source/WebSocket/Runtime.rs`             | Router for `Client`, `Connection`, `Error`, `Pending`, `Secret`, `Serve` and `Timeout`.                                                                                                                     |
@@ -367,7 +372,7 @@ Mist/
 │       ├── Resolver/
 │       │   ├── Land.rs             # Builds Resolver::Tokio
 │       │   ├── Loopback.rs         # reqwest short-circuit for editor.land
-│       │   └── Tokio.rs            # UDP resolver to 127.0.0.1:<Port>
+│       │   └── Tokio.rs            # Loopback DNS client: UDP/TCP, CNAME, cache
 │       ├── WebSocket.rs            # JSON-RPC over WebSocket
 │       └── WebSocket/
 │           ├── Dispatch.rs         # Authorize, Credential, Fallback, Handler, Registry

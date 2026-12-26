@@ -1,133 +1,54 @@
-//! # Tokio::ResolveName: query the loopback DNS server over UDP
+//! # Tokio::ResolveName: resolve a name to socket addresses
 //!
 //! ## Contract
 //!
-//! - `ResolveName(<NameText>) -> Result<Vec<SocketAddr>>`: sends an A query for
-//!   `<NameText>` to `127.0.0.1:<Port>`, parses the reply with `hickory-proto`
-//!   and returns the `A`/`AAAA` answers as `SocketAddr`s with port `0`.
-//! - A `NoError` reply yields its addresses, `NXDomain` and `Refused` yield an
-//!   empty list, and any other response code or transport/protocol failure
-//!   returns `Err`.
+//! - `ResolveName(<NameText>) -> Result<Vec<SocketAddr>>`: first checks the
+//!   configured hosts table (`Hosts::Lookup::Fn`) for an exact name and returns
+//!   its addresses with port `0` without any query; otherwise expands
+//!   `<NameText>` with `Search::Fn` (literal-only when no search domains are
+//!   configured) and returns the first candidate's non-empty answer from
+//!   `ResolveCandidate`.
+//! - A candidate with `NXDomain`/`Refused` or no addresses yields an empty list
+//!   so the next search candidate can be tried; if every candidate is empty the
+//!   result is an empty list. Transport, protocol and CNAME-bound failures are
+//!   `Err`.
 //!
 //! ## Limits
 //!
-//! - A-record UDP only; fixed 2 s timeout; no retry or DNSSEC validation.
+//! - No system resolver fallback and no DNSSEC validation; an empty or
+//!   whitespace-only name yields an empty list. Search expansion and hosts
+//!   overrides are opt-in (`WithSearchDomains` / `WithHosts`).
 
 impl Struct {
-	/// Queries the loopback server for `NameText` and returns the resolved
-	/// `A`/`AAAA` addresses with port `0`.
-	///
-	/// A `NoError` reply yields its addresses, `NXDomain` and `Refused` yield
-	/// an empty list, and any other response code or transport/protocol
-	/// failure returns `Err`.
+	/// Resolves `NameText` through the configured hosts entries, search
+	/// domains and the loopback DNS server, returning addresses with port `0`.
 	///
 	/// # Errors
 	///
-	/// Returns `Err` when the name cannot be encoded, when the UDP query
-	/// cannot be sent, when the server does not answer within the timeout,
-	/// when the reply is malformed or mismatched, or when the server returns a
-	/// response code other than `NoError`, `NXDomain` or `Refused`.
+	/// Returns `Err` when the name cannot be encoded, when the loopback
+	/// server times out over UDP and TCP, when a reply is malformed or
+	/// mismatched, when a CNAME chain loops or exceeds its bound, or when the
+	/// server returns a response code other than `NoError`, `NXDomain` or
+	/// `Refused`.
 	pub async fn ResolveName(&self, NameText:&str) -> Result<Vec<SocketAddr>> {
-		let Domain = if NameText.ends_with('.') {
-			NameText.to_string()
-		} else {
-			format!("{NameText}.")
-		};
-
-		let Owner = Name::from_ascii(&Domain)?;
-
-		let mut Request = Message::query();
-
-		Request.add_query(Query::query(Owner, RecordType::A));
-
-		let RequestBytes = Request.to_vec()?;
-
-		let Server =
-			SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), self.Port);
-
-		let Socket = UdpSocket::bind(SocketAddr::new(
-			IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
-			0,
-		))
-		.await?;
-
-		Socket.connect(Server).await?;
-
-		Socket.send(&RequestBytes).await?;
-
-		let mut Buffer = [0u8; MaxResponse::Const];
-
-		let ResponseSize = match timeout(
-			QueryTimeout::Const,
-			Socket.recv(&mut Buffer),
-		)
-		.await
-		{
-			Ok(Received) => Received?,
-
-			Err(_) => {
-				return Err(anyhow!(
-					"DNS query for {NameText} to {Server} timed out"
-				));
-			},
-		};
-
-		let Response = Message::from_vec(&Buffer[..ResponseSize])?;
-
-		if Response.metadata.id != Request.metadata.id {
-			return Err(anyhow!(
-				"DNS response for {NameText} has mismatched id: expected \
-				 {}, got {}",
-				Request.metadata.id,
-				Response.metadata.id
-			));
+		if let Some(Addresses) = Hosts::Lookup::Fn(&self.Hosts, NameText) {
+			return Ok(Addresses);
 		}
 
-		match Response.metadata.response_code {
-			ResponseCode::NoError => {
-				let mut Addresses = Vec::new();
+		for Candidate in Search::Fn(NameText, &self.Search) {
+			let Addresses = self.ResolveCandidate(&Candidate).await?;
 
-				for Record in Response.answers.iter() {
-					match &Record.data {
-						RData::A(Address) => {
-							Addresses.push(SocketAddr::new(
-								IpAddr::V4(Address.0),
-								0,
-							));
-						},
-
-						RData::AAAA(Address) => {
-							Addresses.push(SocketAddr::new(
-								IpAddr::V6(Address.0),
-								0,
-							));
-						},
-
-						_ => {},
-					}
-				}
-
-				Ok(Addresses)
-			},
-
-			ResponseCode::NXDomain | ResponseCode::Refused => Ok(Vec::new()),
-
-			Code => {
-				Err(anyhow!(
-					"DNS query for {NameText} to {Server} failed: {Code:?}"
-				))
-			},
+			if !Addresses.is_empty() {
+				return Ok(Addresses);
+			}
 		}
+
+		Ok(Vec::new())
 	}
 }
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::SocketAddr;
 
-use anyhow::{Result, anyhow};
-use hickory_proto::{
-	op::{Message, Query, ResponseCode},
-	rr::{Name, RData, RecordType},
-};
-use tokio::{net::UdpSocket, time::timeout};
+use anyhow::Result;
 
-use super::{MaxResponse, QueryTimeout, Struct};
+use super::{Hosts, Search, Struct};

@@ -59,7 +59,7 @@ graph TB
         SERVE["Server::Serve::Fn<br/>loopback-only bind"]
         REFUSE["ForwardSecurity<br/>no allowlist, no forwarder"]
         LOOP["Resolver::Loopback<br/>*.editor.land -> 127.0.0.1"]
-        TOKIO["Resolver::Tokio<br/>UDP to 127.0.0.1:Port"]
+        TOKIO["Resolver::Tokio<br/>UDP + TCP fallback to 127.0.0.1:Port"]
         WS["WebSocket::Serve::Fn<br/>JSON-RPC over WebSocket"]
 
         START --> BUILD
@@ -153,7 +153,7 @@ adds the `WebSocket` transport. Without either feature, only `Template`,
 | `Configuration/Source/Resolver.rs`                      | Declares `Land`, `Loopback`, `Tokio`                                                    |
 | `Configuration/Source/Resolver/Loopback.rs`             | `reqwest::dns::Resolve` short-circuit for `editor.land`                                 |
 | `Configuration/Source/Resolver/Land.rs`                 | Builds the `Resolver::Tokio` struct                                                     |
-| `Configuration/Source/Resolver/Tokio.rs`                | UDP resolver against `127.0.0.1:<Port>`                                                 |
+| `Configuration/Source/Resolver/Tokio.rs`                | Loopback DNS client: UDP retry, TCP fallback, CNAME, typed records, TTL cache           |
 | `Configuration/Source/WebSocket.rs`                     | `JSON-RPC` over `WebSocket`; re-exports `Dispatch` and `Runtime`                        |
 | `Configuration/Source/WebSocket/Serve.rs`               | Loopback WebSocket listener                                                             |
 | `Configuration/Source/WebSocket/Authorize.rs`           | Upgrade gate (header, query parameter, subprotocol)                                     |
@@ -207,6 +207,8 @@ loopback address.
 `Zone::Authority::Fn` builds the handler with `AxfrPolicy::Deny`, so AXFR
 transfers are refused. The zone has no DNSSEC signing: `Zone::Record::Fn`
 produces plain SOA, NS and A rdata and no `RRSIG` or `DNSKEY` records.
+`Resolver::Tokio` likewise performs no DNSSEC validation: it sends no DO bit and
+checks no `RRSIG`/`DNSKEY`/`DS` records or trust anchors.
 
 `Zone::Custom::Fn` builds a primary handler for an arbitrary origin from a
 supplied record list. It refuses a record set with no SOA for the origin, a

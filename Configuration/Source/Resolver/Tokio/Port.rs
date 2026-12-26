@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Port(&self) -> u16`: returns the loopback DNS server port this resolver
-//!   queries.
+//!   queries over UDP and TCP.
 //!
 //! ## Limits
 //!

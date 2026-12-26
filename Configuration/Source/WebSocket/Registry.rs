@@ -22,14 +22,19 @@
 //! table is a concurrent `BBTreeMap` and concurrent connections never serialise
 //! on dispatch.
 
+#[path = "Registry/Lookup.rs"]
 mod Lookup;
 
+#[path = "Registry/LookupDefault.rs"]
 mod LookupDefault;
 
+#[path = "Registry/New.rs"]
 mod New;
 
+#[path = "Registry/Register.rs"]
 mod Register;
 
+#[path = "Registry/RegisterDefault.rs"]
 mod RegisterDefault;
 
 /// Method dispatch table mapping JSON-RPC method names to handlers.

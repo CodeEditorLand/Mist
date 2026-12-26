@@ -32,13 +32,17 @@
 //! - Batch entries run sequentially in frame order, and a malformed element
 //!   does not stop the remaining entries.
 
+#[path = "Connection/Dispatch.rs"]
 mod Dispatch;
 
+#[path = "Connection/InvalidRequest.rs"]
 mod InvalidRequest;
 
+#[path = "Connection/Process.rs"]
 mod Process;
 
 #[cfg(test)]
+#[path = "Connection/Tests.rs"]
 mod Tests;
 
 /// Accepts one WebSocket connection, dispatches its JSON-RPC frames and

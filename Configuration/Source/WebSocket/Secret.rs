@@ -17,10 +17,13 @@
 //! - The hex encoding is lowercase only; `FromHex` accepts any valid hex
 //!   spelling of 64 characters.
 
+#[path = "Secret/AsHex.rs"]
 mod AsHex;
 
+#[path = "Secret/FromHex.rs"]
 mod FromHex;
 
+#[path = "Secret/random.rs"]
 mod random;
 
 /// 32-byte shared secret that authenticates a WebSocket upgrade.

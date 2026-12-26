@@ -15,8 +15,10 @@
 //!   compatibility, so the typed variant is flattened to its `Display` text at
 //!   that boundary.
 
+#[path = "Error/ImplDisplay.rs"]
 mod ImplDisplay;
 
+#[path = "Error/ImplError.rs"]
 mod ImplError;
 
 /// Typed failures that `invoke` can report.

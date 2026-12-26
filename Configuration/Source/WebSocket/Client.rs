@@ -39,20 +39,28 @@
 //! - The reader task ignores malformed frames and frames whose `id` is not a
 //!   number.
 
+#[path = "Client/Connect.rs"]
 mod Connect;
 
+#[path = "Client/ConnectWithSecret.rs"]
 mod ConnectWithSecret;
 
+#[path = "Client/FromStream.rs"]
 mod FromStream;
 
+#[path = "Client/Invoke.rs"]
 mod Invoke;
 
+#[path = "Client/IsClosed.rs"]
 mod IsClosed;
 
+#[path = "Client/Notify.rs"]
 mod Notify;
 
+#[path = "Client/Reconnect.rs"]
 mod Reconnect;
 
+#[path = "Client/SpawnReader.rs"]
 mod SpawnReader;
 
 /// Client-side WebSocket connection.

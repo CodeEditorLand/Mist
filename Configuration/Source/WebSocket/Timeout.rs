@@ -19,6 +19,7 @@
 //! Because: the guard keeps a future edit from silently turning every invoke
 //! into an immediate-cancel loop.
 
+#[path = "Timeout/Const.rs"]
 mod Const;
 
 /// Returns the per-request deadline: `LAND_MIST_WS_TIMEOUT_MS` when positive,

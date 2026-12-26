@@ -45,16 +45,16 @@ workbench/backend path. It is a `Rust` library embedded by
 
 ## Shape 🧱
 
-| Attribute        | Value                                                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Language         | `Rust` (edition 2024)                                                                                                       |
-| Crate            | [`Mist`][Mist] 🌫️ (library only; no binary target)                                                                          |
-| Features         | `DNS`, `WebSocket` (both off by default)                                                                                    |
-| Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                                             |
-| Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                                        |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                             |
+| Attribute        | Value                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Language         | `Rust` (edition 2024)                                                                                                           |
+| Crate            | [`Mist`][Mist] 🌫️ (library only; no binary target)                                                                              |
+| Features         | `DNS`, `WebSocket` (both off by default)                                                                                        |
+| Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                                                 |
+| Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                                            |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                   |
 | Consumers        | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind]) |
-| Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build -p Mist`                   |
+| Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build -p Mist`                       |
 
 ### Entry Points 🚪
 
@@ -171,17 +171,17 @@ workbench/backend path. It is a `Rust` library embedded by
 | Element                     | Relationship                                                                                         |
 | --------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Starts the DNS server and the WebSocket server; stores the bound DNS port in `DNSPort` managed state |
-| [**Air**][Air] 🪁            | Attaches `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature              |
-| [**Grove**][Grove] 🌳        | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`             |
-| [**Wind**][Wind] 🍃          | Carries the browser-side [Mist][Mist] 🌫️ WebSocket transport                                         |
-| [**Sky**][Sky] 🌌            | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind] 🍃's bootstrap                         |
-| [**SideCar**][SideCar] 🚃    | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️                |
+| [**Air**][Air] 🪁           | Attaches `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature              |
+| [**Grove**][Grove] 🌳       | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`             |
+| [**Wind**][Wind] 🍃         | Carries the browser-side [Mist][Mist] 🌫️ WebSocket transport                                         |
+| [**Sky**][Sky] 🌌           | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind] 🍃's bootstrap                        |
+| [**SideCar**][SideCar] 🚃   | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️                |
 
 ---
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

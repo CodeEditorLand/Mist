@@ -18,9 +18,13 @@ fn Fn() {
 		Reply::Outcome::Refused
 	));
 
-	let ServFail = Message::error_msg(3, OpCode::Query, ResponseCode::ServFail);
-
-	assert!(Reply::Fn(&ServFail, &Name).is_err());
+	assert!(
+		Reply::Fn(
+			&Message::error_msg(3, OpCode::Query, ResponseCode::ServFail),
+			&Name
+		)
+		.is_err()
+	);
 
 	let mut Empty = Message::response(4, OpCode::Query);
 

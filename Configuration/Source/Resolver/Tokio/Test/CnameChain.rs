@@ -89,15 +89,13 @@ fn Fn() {
 	let mut TooLong = Message::response(5, OpCode::Query);
 
 	for Index in 0..=MaxCnameHops::Const {
-		let From = Name::from_ascii(format!("n{Index}.example.test.")).unwrap();
-
-		let To =
-			Name::from_ascii(format!("n{}.example.test.", Index + 1)).unwrap();
-
 		TooLong.add_answer(Record::from_rdata(
-			From,
+			Name::from_ascii(format!("n{Index}.example.test.")).unwrap(),
 			60,
-			RData::CNAME(CNAME(To)),
+			RData::CNAME(CNAME(
+				Name::from_ascii(format!("n{}.example.test.", Index + 1))
+					.unwrap(),
+			)),
 		));
 	}
 
@@ -108,24 +106,19 @@ fn Fn() {
 	let mut AtBound = Message::response(6, OpCode::Query);
 
 	for Index in 0..MaxCnameHops::Const {
-		let From = Name::from_ascii(format!("n{Index}.example.test.")).unwrap();
-
-		let To =
-			Name::from_ascii(format!("n{}.example.test.", Index + 1)).unwrap();
-
 		AtBound.add_answer(Record::from_rdata(
-			From,
+			Name::from_ascii(format!("n{Index}.example.test.")).unwrap(),
 			60,
-			RData::CNAME(CNAME(To)),
+			RData::CNAME(CNAME(
+				Name::from_ascii(format!("n{}.example.test.", Index + 1))
+					.unwrap(),
+			)),
 		));
 	}
 
-	let End =
-		Name::from_ascii(format!("n{}.example.test.", MaxCnameHops::Const))
-			.unwrap();
-
 	AtBound.add_answer(Record::from_rdata(
-		End,
+		Name::from_ascii(format!("n{}.example.test.", MaxCnameHops::Const))
+			.unwrap(),
 		60,
 		RData::A(A::new(192, 0, 2, 7)),
 	));

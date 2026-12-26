@@ -27,16 +27,12 @@ impl Struct {
 					Message::Text(Text) => {
 						match serde_json::from_str::<Value>(&Text) {
 							Ok(Envelope) => {
-								let Identifier =
-									M!(Envelope |> Key("id") |> Numbered);
-
-								match Identifier {
+								match M!(Envelope |> Key("id") |> Numbered) {
 									Some(Identifier) => {
-										let Sender = SelfForReader
+										match SelfForReader
 											.Pending
-											.remove(&Identifier);
-
-										match Sender {
+											.remove(&Identifier)
+										{
 											Some(Sender) => {
 												if Sender
 													.send(

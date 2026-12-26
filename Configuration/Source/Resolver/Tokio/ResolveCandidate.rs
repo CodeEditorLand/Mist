@@ -36,16 +36,14 @@ impl Struct {
 	) -> Result<Vec<SocketAddr>> {
 		let Key = Domain.to_ascii_lowercase();
 
-		let Cached = {
+		if let Some(Addresses) = {
 			let Table = self
 				.Cache
 				.lock()
 				.map_err(|_| anyhow!("DNS cache lock is poisoned"))?;
 
 			Cache::Get::Fn(&Table, &Key, Instant::now())
-		};
-
-		if let Some(Addresses) = Cached {
+		} {
 			return Ok(Addresses);
 		}
 

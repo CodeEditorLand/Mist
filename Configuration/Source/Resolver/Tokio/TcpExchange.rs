@@ -54,9 +54,7 @@ pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Message> {
 		},
 	}
 
-	let Size = Wire::Length(Prefix)?;
-
-	let mut Body = vec![0u8; Size];
+	let mut Body = vec![0u8; Wire::Length(Prefix)?];
 
 	match timeout(QueryTimeout::Const, Stream.read_exact(&mut Body)).await {
 		Ok(Read) => Read?,

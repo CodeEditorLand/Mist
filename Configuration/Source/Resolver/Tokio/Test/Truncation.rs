@@ -20,9 +20,7 @@ fn Fn() {
 
 	assert!(!Wire::IsTruncated(&FullBytes));
 
-	let ParsedFull = Message::from_vec(&FullBytes).unwrap();
-
-	assert!(!ParsedFull.metadata.truncation);
+	assert!(!Message::from_vec(&FullBytes).unwrap().metadata.truncation);
 
 	let Truncated = Full.truncate();
 

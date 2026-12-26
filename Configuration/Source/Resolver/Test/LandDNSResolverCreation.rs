@@ -2,6 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let Resolver = Loopback::Struct::New(15354);
 
 	let Addresses:Vec<_> = Resolve::resolve(&Resolver, {
@@ -15,6 +16,7 @@ async fn Fn() {
 
 	assert_eq!(
 		Addresses,
+
 		vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)]
 	);
 

@@ -3,6 +3,7 @@
 /// Test zone creation
 #[test]
 fn Fn() {
+
 	let zone = Zone::Record::Fn();
 
 	assert!(zone.is_ok(), "Should be able to create zone");

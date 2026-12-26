@@ -9,6 +9,7 @@
 //! - Lowercase only; no prefix or grouping.
 
 impl Struct {
+
 	/// The secret as 64 lowercase hex characters.
 	pub fn AsHex(&self) -> String { hex::encode(self.0) }
 }

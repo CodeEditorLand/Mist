@@ -13,6 +13,7 @@
 /// Spawns `Server::Serve::Fn` on a fresh loopback port and waits until both
 /// sockets accept connections.
 pub(super) async fn Fn() -> (u16, tokio::task::JoinHandle<anyhow::Result<()>>) {
+
 	let Port = FreeLoopbackPort::Fn();
 
 	let Catalog = Server::Build::Fn().expect("Failed to build catalog");

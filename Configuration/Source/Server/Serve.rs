@@ -35,6 +35,7 @@ pub async fn Fn(
 
 	Port:u16,
 ) -> Result<()> {
+
 	let Address:SocketAddr =
 		SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), Port);
 
@@ -44,6 +45,7 @@ pub async fn Fn(
 		IpAddr::V4(IP) => {
 			M!(Guard(
 				IP.is_loopback(),
+
 				anyhow::anyhow!(
 					"SECURITY: DNS server attempted to bind to non-loopback \
 					 address: {}. Only 127.x.x.x addresses are allowed.",
@@ -73,8 +75,10 @@ pub async fn Fn(
 
 	M!(Guard(
 		BoundAddress.ip().is_loopback(),
+
 		anyhow::anyhow!(
 			"SECURITY: UDP socket bound to non-loopback address: {}.",
+
 			BoundAddress.ip()
 		)
 	));
@@ -93,8 +97,10 @@ pub async fn Fn(
 
 	M!(Guard(
 		TCPBoundAddress.ip().is_loopback(),
+
 		anyhow::anyhow!(
 			"SECURITY: TCP listener bound to non-loopback address: {}.",
+
 			TCPBoundAddress.ip()
 		)
 	));
@@ -103,7 +109,9 @@ pub async fn Fn(
 
 	tracing::info!(
 		"DNS server bound to loopback: UDP={}, TCP={}",
+
 		BoundAddress,
+
 		TCPBoundAddress
 	);
 
@@ -130,5 +138,7 @@ use std::{
 };
 
 use anyhow::Result;
+
 use hickory_server::Server;
+
 use tokio::net::UdpSocket;

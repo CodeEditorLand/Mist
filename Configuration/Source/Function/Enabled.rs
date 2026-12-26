@@ -16,6 +16,7 @@
 /// value, and treats only `Enabled`, `1`, `true` or `On` as enabled.
 #[cfg(feature = "DNS")]
 pub fn Fn() -> bool {
+
 	let Setting = std::env::var("MistDNS")
 		.ok()
 		.or_else(|| option_env!("MistDNS").map(|Value| Value.to_string()))

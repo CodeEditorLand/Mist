@@ -41,6 +41,7 @@ mod ResolveName;
 /// Loopback DNS resolver targeting Mist's own server on `127.0.0.1:<Port>`.
 #[derive(Clone, Debug)]
 pub struct Struct {
+
 	/// Port Mist's DNS server is listening on.
 	Port:u16,
 }

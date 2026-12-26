@@ -29,5 +29,6 @@
 /// ```
 #[cfg(feature = "DNS")]
 pub fn Fn(Value:&str) -> bool {
+
 	matches!(Value.trim(), "Enabled" | "enabled" | "1" | "true" | "On" | "on")
 }

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert!(!Record::Fn().expect("Failed to create zone").is_empty());
 }
 

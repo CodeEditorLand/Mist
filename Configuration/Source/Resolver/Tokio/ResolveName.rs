@@ -14,6 +14,7 @@
 //! - A-record UDP only; fixed 2 s timeout; no retry or DNSSEC validation.
 
 impl Struct {
+
 	/// Queries the loopback server for `NameText` and returns the resolved
 	/// `A`/`AAAA` addresses with port `0`.
 	///
@@ -47,6 +48,7 @@ impl Struct {
 
 		let Socket = UdpSocket::bind(SocketAddr::new(
 			IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
+
 			0,
 		))
 		.await?;
@@ -59,6 +61,7 @@ impl Struct {
 
 		let ResponseSize = match timeout(
 			QueryTimeout::Const,
+
 			Socket.recv(&mut Buffer),
 		)
 		.await
@@ -79,6 +82,7 @@ impl Struct {
 				"DNS response for {NameText} has mismatched id: expected \
 				 {}, got {}",
 				Request.metadata.id,
+
 				Response.metadata.id
 			));
 		}
@@ -92,6 +96,7 @@ impl Struct {
 						RData::A(Address) => {
 							Addresses.push(SocketAddr::new(
 								IpAddr::V4(Address.0),
+
 								0,
 							));
 						},
@@ -99,6 +104,7 @@ impl Struct {
 						RData::AAAA(Address) => {
 							Addresses.push(SocketAddr::new(
 								IpAddr::V6(Address.0),
+
 								0,
 							));
 						},
@@ -124,10 +130,12 @@ impl Struct {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use anyhow::{Result, anyhow};
+
 use hickory_proto::{
 	op::{Message, Query, ResponseCode},
 	rr::{Name, RData, RecordType},
 };
+
 use tokio::{net::UdpSocket, time::timeout};
 
 use super::{MaxResponse, QueryTimeout, Struct};

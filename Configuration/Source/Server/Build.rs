@@ -27,6 +27,7 @@
 ///
 /// Returns `Err` when `Zone::Authority::Fn` fails to build the zone handler.
 pub fn Fn() -> Result<Catalog> {
+
 	let mut Catalog = Catalog::new();
 
 	// The handler comes from `Zone::Authority::Fn`, which loads the SOA/NS/A
@@ -38,6 +39,7 @@ pub fn Fn() -> Result<Catalog> {
 		hickory_proto::rr::LowerName::from(
 			&hickory_proto::rr::Name::from_ascii("editor.land.").unwrap(),
 		),
+
 		vec![Arc::new(crate::Zone::Authority::Fn()?)],
 	);
 
@@ -47,4 +49,5 @@ pub fn Fn() -> Result<Catalog> {
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use hickory_server::zone_handler::Catalog;

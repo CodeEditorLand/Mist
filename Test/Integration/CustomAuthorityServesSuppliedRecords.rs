@@ -7,25 +7,37 @@
 /// the supplied name to answer.
 #[tokio::test]
 async fn Fn() {
+
 	let origin = Name::from_ascii("example.test.").unwrap();
 
 	let supplied = vec![
 		Record::from_rdata(
 			origin.clone(),
+
 			60,
+
 			RData::SOA(SOA::new(
 				Name::from_ascii("ns1.example.test.").unwrap(),
+
 				Name::from_ascii("hostmaster.example.test.").unwrap(),
+
 				1,
+
 				3600,
+
 				600,
+
 				86400,
+
 				60,
 			)),
 		),
+
 		Record::from_rdata(
 			Name::from_ascii("host.example.test.").unwrap(),
+
 			60,
+
 			RData::A(A::new(10, 0, 0, 7)),
 		),
 	];
@@ -68,12 +80,15 @@ async fn Fn() {
 
 	assert_eq!(
 		addresses,
+
 		vec![[10, 0, 0, 7]],
+
 		"CustomAuthority must serve the A record its caller supplied"
 	);
 }
 
 use Mist::Zone;
+
 use hickory_proto::rr::{
 	LowerName,
 	Name,
@@ -82,6 +97,7 @@ use hickory_proto::rr::{
 	RecordType,
 	rdata::{A, SOA},
 };
+
 use hickory_server::zone_handler::{
 	LookupControlFlow,
 	LookupOptions,

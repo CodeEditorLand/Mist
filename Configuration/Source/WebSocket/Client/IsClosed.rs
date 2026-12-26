@@ -9,6 +9,7 @@
 //! - Reads the relaxed atomic flag only; it does not probe the socket.
 
 impl Struct {
+
 	/// Returns `true` if the WebSocket connection has been closed.
 	///
 	/// Once closed, further [`invoke`](Self::invoke) and

@@ -88,9 +88,9 @@ authoritative for the `editor.land` zone on loopback, and a local `JSON-RPC`
 | DNS library      | `hickory-server`, `hickory-proto` (optional, `DNS` feature)                                                                                                         |
 | Preferred port   | `5380` (UDP + TCP); falls back to an OS-assigned ephemeral port                                                                                                     |
 | Features         | `DNS`, `WebSocket` (both off by default)                                                                                                                            |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                                                       |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Lexeme`                                                                                                     |
 | Optional crates  | `anyhow`, `bbtree`, `futures-util`, `hex`, `hickory-proto`, `hickory-server`, `once_cell`, `rand`, `reqwest`, `serde_json`, `tokio`, `tokio-tungstenite`, `tracing` |
-| Consumed by      | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind])                                     |
+| Consumed by      | [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Grove`][Grove] 🌳, [`Wind`][Wind] 🍃 (and [`Sky`][Sky] 🌌 through [`Wind`][Wind])                                         |
 | Runtime gate     | `MistDNS=Enabled` (also `1`, `true`, `On`) for `Function::Start::Fn`                                                                                                |
 
 - [`Mist`][Mist] 🌫️ provides DNS isolation for the private `editor.land` network
@@ -373,7 +373,7 @@ sequenceDiagram
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
+| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

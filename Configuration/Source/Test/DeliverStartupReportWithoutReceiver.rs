@@ -5,12 +5,14 @@
 // error and no signal at all.
 #[test]
 fn Fn() {
+
 	let (Sender, Receiver) = mpsc::channel::<Result<u16>>();
 
 	drop(Receiver);
 
 	DeliverStartupReport::Fn(
 		&Sender,
+
 		Err(anyhow::anyhow!("deliberate test failure")),
 	);
 }

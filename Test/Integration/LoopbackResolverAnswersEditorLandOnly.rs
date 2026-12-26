@@ -5,6 +5,7 @@
 /// for every other name, including lookalikes.
 #[tokio::test]
 async fn Fn() {
+
 	let resolver = Resolver::Loopback::Struct::New(15401);
 
 	for in_zone in ["editor.land", "www.editor.land", "sidecar.editor.land"] {
@@ -19,7 +20,9 @@ async fn Fn() {
 
 		assert_eq!(
 			addresses,
+
 			vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0)],
+
 			"{in_zone} must resolve to 127.0.0.1:0"
 		);
 	}
@@ -37,6 +40,7 @@ async fn Fn() {
 
 		assert!(
 			addresses.is_empty(),
+
 			"{outside} must yield no address, got {addresses:?}"
 		);
 	}
@@ -45,4 +49,5 @@ async fn Fn() {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use reqwest::dns::Resolve;
+
 use Mist::Resolver;

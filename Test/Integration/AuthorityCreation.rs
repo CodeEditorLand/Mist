@@ -3,6 +3,7 @@
 /// Test authority creation
 #[test]
 fn Fn() {
+
 	let authority = Zone::Authority::Fn();
 
 	assert!(authority.is_ok(), "Should be able to create authority");

@@ -9,22 +9,23 @@
 //! - `MUST` resolve every A record to loopback: each address is `127.0.0.1` or
 //!   `127.0.(Index / 255).(Index % 255)` (mechanism: literal `A::new(127, 0,
 //!   ..)`).
-//! - Refuses nothing at runtime: returns `Ok` unconditionally; every
-//!   `Name::from_ascii` unwraps a fixed literal (mechanism: `unwrap` on
-//!   constants).
+//! - Refuses an invalid zone name as `Err` naming the text (mechanism:
+//!   `Checked`/`Result`); the static host table never contains one, so a valid
+//!   build still answers `Ok`.
 //!
 //! ## Limits
 //!
 //! - No DNSSEC signing: the records are plain rdata and no RRSIG or DNSKEY is
 //!   produced.
 //! - The zone is fixed: names and addresses are literals in `Fn`, not
-//!   parameters.
+//!   parameters. Host names are precomputed in `HOSTS` rather than formatted
+//!   per call.
 
 /// Builds the SOA, NS and loopback A records for `editor.land.`.
 pub fn Fn() -> Result<Vec<Record>> {
 	let mut Records = Vec::new();
 
-	let Origin = Name::from_ascii("editor.land.").unwrap();
+	let Origin = Checked("editor.land.")?;
 
 	let TTL = 300u32;
 
@@ -32,8 +33,8 @@ pub fn Fn() -> Result<Vec<Record>> {
 		Origin.clone(),
 		TTL,
 		RData::SOA(SOA::new(
-			Name::from_ascii("ns1.editor.land.").unwrap(),
-			Name::from_ascii("hostmaster.editor.land.").unwrap(),
+			Checked("ns1.editor.land.")?,
+			Checked("hostmaster.editor.land.")?,
 			2025010100u32,
 			{
 				let Eliminated:i32 = 86400;
@@ -61,20 +62,18 @@ pub fn Fn() -> Result<Vec<Record>> {
 	Records.push(Record::from_rdata(
 		Origin.clone(),
 		TTL,
-		RData::NS(NS(Name::from_ascii("ns1.editor.land.").unwrap())),
+		RData::NS(NS(Checked("ns1.editor.land.")?)),
 	));
 
 	Records.push(Record::from_rdata(
-		Name::from_ascii("ns1.editor.land.").unwrap(),
+		Checked("ns1.editor.land.")?,
 		TTL,
 		RData::A(A::new(127, 0, 0, 1)),
 	));
 
-	let Subdomains = vec!["editor", "www", "localhost", "sidecar", "cocoon"];
-
-	for (Index, Subdomain) in Subdomains.iter().enumerate() {
+	for (Index, Host) in HOSTS.iter().enumerate() {
 		Records.push(Record::from_rdata(
-			Name::from_ascii(format!("{}.editor.land.", Subdomain)).unwrap(),
+			Checked(Host)?,
 			TTL,
 			RData::A(A::new(127, 0, (Index / 255) as u8, (Index % 255) as u8)),
 		));
@@ -89,7 +88,23 @@ pub fn Fn() -> Result<Vec<Record>> {
 	Ok(Records)
 }
 
-use anyhow::Result;
+/// Loopback hosts served under `editor.land.`; a static table so no host name
+/// is formatted or parsed unchecked per call.
+const HOSTS:&[&str] = &[
+	"editor.editor.land.",
+	"www.editor.land.",
+	"localhost.editor.land.",
+	"sidecar.editor.land.",
+	"cocoon.editor.land.",
+];
+
+/// Parse a zone name with its text in the error when it is invalid.
+fn Checked(Text:&str) -> Result<Name> {
+	Name::from_ascii(Text)
+		.map_err(|Error| anyhow::anyhow!("invalid zone name {Text:?}: {Error}"))
+}
+
+use anyhow::{Result, anyhow};
 use hickory_proto::rr::{
 	Name,
 	RData,

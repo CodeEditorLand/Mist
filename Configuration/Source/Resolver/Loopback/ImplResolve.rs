@@ -15,12 +15,13 @@ impl reqwest::dns::Resolve for Struct {
 	/// `.editor.land`, compared case-insensitively; yields no address for any
 	/// other name.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
-		let NameString = Name.as_str().to_ascii_lowercase();
+		let InZone = Hosted::Text::Ends_Ignore_Ascii_Case::Fn(
+			Name.as_str(),
+			".editor.land",
+		) || Name.as_str().eq_ignore_ascii_case("editor.land");
 
 		Box::pin(async move {
-			match NameString.ends_with(".editor.land")
-				|| NameString == "editor.land"
-			{
+			match InZone {
 				true => {
 					Ok(Box::new(
 						vec![SocketAddr::new(

@@ -72,8 +72,7 @@ static StartLock:std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// ```
 #[cfg(feature = "DNS")]
 pub fn Fn(preferred_port:u16) -> Result<u16> {
-	let _StartGuard =
-		StartLock.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	let _StartGuard = M!(Locked(StartLock));
 
 	if !Enabled::Fn() {
 		return Err(anyhow::anyhow!(
@@ -86,7 +85,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 	// port that no server actually owns.
 	match DNSPort::Const.get() {
 		Some(_) => {
-			Warn(format_args!(
+			Hosted::Stdio::Warn::Fn(format_args!(
 				"warn: [Mist] DNS server already started; refusing a second \
 				 start()"
 			));
@@ -107,7 +106,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 	thread::spawn(move || {
 		let Runtime =
 			M!(Take_Ok(tokio::runtime::Runtime::new(), Built, Error, {
-				Warn(format_args!(
+				Hosted::Stdio::Warn::Fn(format_args!(
 					"warn: [Mist] failed to build DNS runtime: {}",
 					Error
 				));
@@ -138,7 +137,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 						// a normal non-happy path: warn and let the OS pick a
 						// free ephemeral port instead of failing the whole
 						// host.
-						Warn(format_args!(
+						Hosted::Stdio::Warn::Fn(format_args!(
 							"warn: [Mist] preferred DNS port {} unavailable \
 							 ({}); selecting an ephemeral port",
 							preferred_port, Error
@@ -149,7 +148,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 							Bound,
 							Error,
 							{
-								Warn(format_args!(
+								Hosted::Stdio::Warn::Fn(format_args!(
 									"warn: [Mist] failed to bind DNS UDP \
 									 socket: {}",
 									Error
@@ -173,7 +172,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 				Ok(Address) => Address.port(),
 
 				Err(Error) => {
-					Warn(format_args!(
+					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] failed to read bound DNS UDP port: {}",
 						Error
 					));
@@ -194,7 +193,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 			// a successful start.
 			match Port {
 				0 => {
-					Warn(format_args!(
+					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] DNS socket reported port 0 after bind; \
 						 refusing to advertise success"
 					));
@@ -216,7 +215,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 			// numeric port is valid for both, exactly as in Server::Serve.
 			let TCPListener =
 				M!(Take_Ok(Listener::bind(Address).await, Bound, Error, {
-					Warn(format_args!(
+					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] failed to bind DNS TCP listener on {}: \
 						 {}",
 						Address, Error
@@ -236,7 +235,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 			let mut Service =
 				Hickory::new(M!(Take_Ok(Server::Build::Fn(), Built, Error, {
-					Warn(format_args!(
+					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] failed to build DNS catalog: {}",
 						Error
 					));
@@ -258,7 +257,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 			// registered and the server is ready to run.
 			match Sender.send(Ok(Port)) {
 				Err(_) => {
-					Warn(format_args!(
+					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] DNS start() receiver dropped before the \
 						 bound port was delivered"
 					))
@@ -269,7 +268,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 			match Service.block_until_done().await {
 				Err(Error) => {
-					Warn(format_args!(
+					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] DNS server stopped: {:?}",
 						Error
 					))
@@ -293,7 +292,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 		},
 
 		Ok(Err(Error)) => {
-			Warn(format_args!(
+			Hosted::Stdio::Warn::Fn(format_args!(
 				"warn: [Mist] DNS server failed to bind: {}",
 				Error
 			));
@@ -302,7 +301,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 		},
 
 		Err(Error) => {
-			Warn(format_args!(
+			Hosted::Stdio::Warn::Fn(format_args!(
 				"warn: [Mist] DNS server task ended before binding ({}); \
 				 reporting failure",
 				Error
@@ -328,12 +327,3 @@ use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
 
 use super::{DNSPort, DeliverStartupReport, Enabled};
 use crate::Server;
-
-/// Best-effort standard error write: a closed or broken pipe must never panic
-/// (and, with `panic = "abort"`, kill the host process that embedded Mist).
-fn Warn(Arguments:std::fmt::Arguments<'_>) {
-	let _ = std::io::Write::write_fmt(
-		&mut std::io::stderr(),
-		std::format_args!("{}\n", Arguments),
-	);
-}

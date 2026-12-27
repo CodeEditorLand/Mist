@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `L!` local `M!` lexicon with two shapes: `Header_Text(<Value>, <Key>)`
-//!   yielding `HeaderMap::get(<Key>).and_then(HeaderValue::to_str)` and
+//! - `L!` local `M!` lexicon inherits the shared Factory shapes and adds two
+//!   crate-specific shapes: `Header_Text(<Value>, <Key>)` yielding
+//!   `HeaderMap::get(<Key>).and_then(HeaderValue::to_str)` and
 //!   `Query_Option(<Value>)` yielding `uri().query()`.
 //! - `MUST` be declared before its consumers: `Library.rs` mounts it with
 //!   `#[macro_use] pub mod Template`.
-//! - Refuses anything outside the two declared shapes: `M!` has only these arms
+//! - Refuses anything outside the shared Factory lexicon and these two shapes
 //!   (mechanism: `L!` shape table).
 //!
 //! ## Limits

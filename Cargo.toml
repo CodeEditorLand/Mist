@@ -51,7 +51,6 @@ WebSocket = [
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Composite = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
@@ -74,7 +73,6 @@ tracing = { workspace = true, optional = true }
 Identity = { workspace = true }
 
 [dev-dependencies]
-futures = { workspace = true }
 rand = { workspace = true }
 tokio = { workspace = true, features = ["test-util"] }
 tokio-test = { workspace = true }

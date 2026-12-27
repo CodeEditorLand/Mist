@@ -22,6 +22,19 @@ async fn Fn() {
 
 	assert_eq!(Resolve::resolve(&Resolver, Apex).await.unwrap().count(), 1);
 
+	// DNS names are case-insensitive: mixed-case in-zone queries must still
+	// short-circuit to loopback instead of leaking to the system resolver.
+	let Mixed:reqwest::dns::Name = "WWW.Editor.Land".parse().unwrap();
+
+	assert_eq!(Resolve::resolve(&Resolver, Mixed).await.unwrap().count(), 1);
+
+	let MixedApex:reqwest::dns::Name = "Editor.Land".parse().unwrap();
+
+	assert_eq!(
+		Resolve::resolve(&Resolver, MixedApex).await.unwrap().count(),
+		1
+	);
+
 	let Outside:reqwest::dns::Name = "example.com".parse().unwrap();
 
 	assert_eq!(Resolve::resolve(&Resolver, Outside).await.unwrap().count(), 0);

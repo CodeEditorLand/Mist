@@ -7,8 +7,8 @@
 //! - `New(<ReservedPort>) -> Struct`: builds the resolver; the port is reserved
 //!   and unused.
 //! - `resolve(<Name>) -> Resolving`: returns `[127.0.0.1:0]` for `editor.land`
-//!   or a name ending in `.editor.land`, and an empty iterator otherwise
-//!   (mechanism: `match`).
+//!   or a name ending in `.editor.land` (ASCII case-insensitive, as DNS names
+//!   are), and an empty iterator otherwise (mechanism: `match`).
 //! - `MUST NOT` forward an out-of-zone name: that arm yields no address, so
 //!   `reqwest` falls through to the system resolver (mechanism: `match`).
 //!

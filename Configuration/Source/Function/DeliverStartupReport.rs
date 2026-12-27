@@ -30,14 +30,17 @@
 pub(crate) fn Fn(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
 	match Sender.send(Report) {
 		Err(SendError) => {
-			eprintln!(
-				"warn: [Mist] DNS start() receiver is gone; undelivered \
-				 startup report: {}",
-				match SendError.0 {
-					Ok(Port) => format!("bound port {Port}"),
+			let _ = ::std::io::Write::write_fmt(
+				&mut ::std::io::stderr(),
+				::std::format_args!(
+					"warn: [Mist] DNS start() receiver is gone; undelivered \
+				 startup report: {}\n",
+					match SendError.0 {
+						Ok(Port) => format!("bound port {Port}"),
 
-					Err(Error) => Error.to_string(),
-				}
+						Err(Error) => Error.to_string(),
+					}
+				),
 			);
 		},
 

@@ -33,6 +33,8 @@ pub(crate) struct Entry {
 }
 
 /// Cache table keyed by lower-cased FQDN.
-pub(crate) type Table = HashMap<String, Entry>;
+pub(crate) type Table = BBTreeMap<String, Entry>;
 
-use std::{collections::HashMap, net::SocketAddr, time::Instant};
+use std::{net::SocketAddr, time::Instant};
+
+use bbtree::unsync::BBTreeMap;

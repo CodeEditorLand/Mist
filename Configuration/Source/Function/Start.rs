@@ -7,8 +7,9 @@
 //!   on the same port, builds the catalog through `Server::Build::Fn`, spawns
 //!   the server on a detached thread, sets `DNSPort::Const` and returns the
 //!   bound port.
-//! - `MUST NOT` start twice: a second call returns `Err` (mechanism:
-//!   `DNSPort::Const.get()` + `Result`).
+//! - `MUST NOT` start twice: a second call, including one racing the first,
+//!   returns `Err` (mechanism: `StartLock` serialises the check-and-start,
+//!   then `DNSPort::Const.get()` + `Result`).
 //! - `MUST` report success only after both sockets are registered: blocks on
 //!   `Receiver.recv` and returns `Err` on bind failure, port `0`, a build
 //!   failure, or a dropped sender (mechanism: `mpsc` + `Result`).
@@ -17,6 +18,10 @@
 //!
 //! - The detached server has no shutdown handle and ends only with the process;
 //!   the preferred port is a request, not a guarantee.
+
+/// Serialises start attempts so two racing callers cannot both pass the
+/// already-started check and spawn two servers.
+static StartLock:std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Starts the DNS server for the CodeEditorLand private network.
 ///
@@ -67,6 +72,9 @@
 /// ```
 #[cfg(feature = "DNS")]
 pub fn Fn(preferred_port:u16) -> Result<u16> {
+	let _StartGuard =
+		StartLock.lock().unwrap_or_else(|Poisoned| Poisoned.into_inner());
+
 	if !Enabled::Fn() {
 		return Err(anyhow::anyhow!(
 			"Mist DNS is disabled; set MistDNS=Enabled to start the server"

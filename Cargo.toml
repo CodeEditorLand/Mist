@@ -27,6 +27,7 @@ default = []
 # server additionally requires `MistDNS=Enabled` in the runtime environment.
 DNS = [
 	"dep:anyhow",
+	"dep:bbtree",
 	"dep:hickory-proto",
 	"dep:hickory-server",
 	"dep:once_cell",

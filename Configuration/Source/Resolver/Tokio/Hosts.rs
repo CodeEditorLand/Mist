@@ -21,6 +21,8 @@ pub(super) mod Lookup;
 pub(super) mod Parse;
 
 /// Hosts table keyed by lower-cased hostname without a trailing dot.
-pub(crate) type Table = HashMap<String, Vec<IpAddr>>;
+pub(crate) type Table = BBTreeMap<String, Vec<IpAddr>>;
 
-use std::{collections::HashMap, net::IpAddr};
+use std::net::IpAddr;
+
+use bbtree::unsync::BBTreeMap;

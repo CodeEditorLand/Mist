@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Const: usize = 4096`: the receive buffer size used by `UdpExchange::Fn`
+//! - `Const: usize = 4096`: the receive buffer size used by `UDPExchange::Fn`
 //!   for one UDP reply.
 //!
 //! ## Limits

@@ -1,4 +1,4 @@
-//! # Tokio::TcpExchange: retry one question over DNS-over-TCP
+//! # Tokio::TCPExchange: retry one question over DNS-over-TCP
 //!
 //! ## Contract
 //!
@@ -64,17 +64,17 @@ pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Message> {
 		},
 	}
 
-	let BodyId = Wire::Id(&Body).ok_or_else(|| {
+	let BodyID = Wire::ID(&Body).ok_or_else(|| {
 		anyhow!(
 			"DNS response over TCP from {Server} is shorter than the \
 			 two-byte transaction id"
 		)
 	})?;
 
-	if BodyId != Request.metadata.id {
+	if BodyID != Request.metadata.id {
 		return Err(anyhow!(
 			"DNS response over TCP has mismatched id: expected {}, got \
-			 {BodyId}",
+			 {BodyID}",
 			Request.metadata.id
 		));
 	}

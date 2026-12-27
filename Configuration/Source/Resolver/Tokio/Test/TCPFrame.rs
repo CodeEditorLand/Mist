@@ -1,4 +1,4 @@
-//! # Tokio::Test::TcpFrame: big-endian two-byte framing and length guards
+//! # Tokio::Test::TCPFrame: big-endian two-byte framing and length guards
 
 #[test]
 fn Fn() {
@@ -27,11 +27,11 @@ fn Fn() {
 
 	assert_eq!(Wire::Frame(&vec![0u8; 65_535]).unwrap().len(), 65_537);
 
-	assert_eq!(Wire::Id(&[]), None);
+	assert_eq!(Wire::ID(&[]), None);
 
-	assert_eq!(Wire::Id(&[0x12]), None);
+	assert_eq!(Wire::ID(&[0x12]), None);
 
-	assert_eq!(Wire::Id(&Body), Some(0x1234));
+	assert_eq!(Wire::ID(&Body), Some(0x1234));
 
 	assert!(!Wire::IsTruncated(&[]));
 

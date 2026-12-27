@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Const: usize = 2`: `UdpExchange::Fn` sends the datagram at most twice,
+//! - `Const: usize = 2`: `UDPExchange::Fn` sends the datagram at most twice,
 //!   retrying only after `QueryTimeout::Const` elapses with no reply.
 //!
 //! ## Limits

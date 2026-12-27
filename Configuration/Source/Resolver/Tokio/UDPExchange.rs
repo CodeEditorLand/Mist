@@ -1,4 +1,4 @@
-//! # Tokio::UdpExchange: send one question over UDP with a timeout retry
+//! # Tokio::UDPExchange: send one question over UDP with a timeout retry
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!   `127.0.0.1` UDP socket, connects it to `<Server>`, sends the encoded
 //!   request and waits up to `QueryTimeout::Const` for a reply; a timeout is
 //!   retried up to `MaxAttempts::Const` sends in total.
-//! - Returns the raw reply bytes only after `Wire::Id` matches the request id;
+//! - Returns the raw reply bytes only after `Wire::ID` matches the request id;
 //!   a short reply, mismatched id, socket error or exhausted retries is `Err`.
 //!
 //! ## Limits
@@ -37,17 +37,17 @@ pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Vec<u8>> {
 
 				let ReceivedBytes = &Buffer[..ResponseSize];
 
-				let ReceivedId = Wire::Id(ReceivedBytes).ok_or_else(|| {
+				let ReceivedID = Wire::ID(ReceivedBytes).ok_or_else(|| {
 					anyhow!(
 						"DNS response from {Server} is shorter than the \
 						 two-byte transaction id"
 					)
 				})?;
 
-				if ReceivedId != Request.metadata.id {
+				if ReceivedID != Request.metadata.id {
 					return Err(anyhow!(
 						"DNS response has mismatched id: expected {}, \
-						 got {ReceivedId}",
+						 got {ReceivedID}",
 						Request.metadata.id
 					));
 				}

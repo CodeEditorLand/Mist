@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: Duration = 2 s`: the timeout `UdpExchange::Fn` applies to each UDP
-//!   attempt and `TcpExchange::Fn` applies to each TCP connect, write,
+//! - `Const: Duration = 2 s`: the timeout `UDPExchange::Fn` applies to each UDP
+//!   attempt and `TCPExchange::Fn` applies to each TCP connect, write,
 //!   length-prefix read and body read.
 //!
 //! ## Limits

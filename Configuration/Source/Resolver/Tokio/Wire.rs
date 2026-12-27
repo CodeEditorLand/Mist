@@ -10,7 +10,7 @@
 //! - `IsTruncated(<MessageBytes>) -> bool`: reads the TC bit (bit 1 of the
 //!   third header byte) without parsing the body, so a reply whose record
 //!   sections were cut is still recognised as truncated.
-//! - `Id(<MessageBytes>) -> Option<u16>`: reads the transaction id from the
+//! - `ID(<MessageBytes>) -> Option<u16>`: reads the transaction id from the
 //!   first two header bytes; `None` for a reply shorter than two bytes.
 //!
 //! ## Limits
@@ -52,7 +52,7 @@ pub(super) fn IsTruncated(MessageBytes:&[u8]) -> bool {
 	MessageBytes.len() >= 3 && (MessageBytes[2] & 0x02) != 0
 }
 
-pub(super) fn Id(MessageBytes:&[u8]) -> Option<u16> {
+pub(super) fn ID(MessageBytes:&[u8]) -> Option<u16> {
 	if MessageBytes.len() < 2 {
 		None
 	} else {

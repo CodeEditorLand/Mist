@@ -7,8 +7,8 @@
 //!   opt-in hosts entries; its methods live in child leaves (`New`, `Port`,
 //!   `WithSearchDomains`, `WithHosts`, `Exchange`, `ResolveName`,
 //!   `ResolveCandidate`, `ResolveRecords`, `ImplResolve`), its protocol helpers
-//!   in `Reply`, `Search`, `Hosts`, `Cache`, `Wire`, `UdpExchange` and
-//!   `TcpExchange`, and its private limits in `MaxResponse`, `QueryTimeout`,
+//!   in `Reply`, `Search`, `Hosts`, `Cache`, `Wire`, `UDPExchange` and
+//!   `TCPExchange`, and its private limits in `MaxResponse`, `QueryTimeout`,
 //!   `MaxAttempts`, `MaxCnameHops` and `MaxCacheEntries`.
 //! - `New(<Port>) -> Struct`: builds a resolver with an empty cache, no search
 //!   domains and no hosts entries; every query targets `127.0.0.1:<Port>`.
@@ -89,9 +89,9 @@ mod ResolveRecords;
 
 mod Search;
 
-mod TcpExchange;
+mod TCPExchange;
 
-mod UdpExchange;
+mod UDPExchange;
 
 mod Wire;
 

@@ -301,7 +301,7 @@ backoff in [`Mist`][Mist] 🌫️.
 
 [`Mountain`][Mountain] ⛰️ starts the server on `127.0.0.1:5051` when
 `TierWebSocket=Mist` and registers a fallback handler that bridges every method
-into `MountainIpcInvoke`. [`Grove`][Grove] 🌳 enables the `websocket` feature
+into `MountainIPCInvoke`. [`Grove`][Grove] 🌳 enables the `websocket` feature
 and connects through `Transport::Channel::MistTransport`; [`Wind`][Wind] 🍃
 carries the browser-side [Mist][Mist] 🌫️ WebSocket transport.
 

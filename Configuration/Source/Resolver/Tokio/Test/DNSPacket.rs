@@ -1,4 +1,4 @@
-//! # Tokio::Test::DnsPacket: A/AAAA/CNAME/NS/SOA packet round trip
+//! # Tokio::Test::DNSPacket: A/AAAA/CNAME/NS/SOA packet round trip
 
 #[test]
 fn Fn() {

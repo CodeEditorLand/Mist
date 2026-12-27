@@ -4,9 +4,9 @@
 //!
 //! - `Exchange(&self, <Question>, <Kind>) -> Result<Message>`: builds a
 //!   `hickory-proto` query for `127.0.0.1:<Port>`, sends it through
-//!   `UdpExchange::Fn` (one retry on timeout), and when the received header has
+//!   `UDPExchange::Fn` (one retry on timeout), and when the received header has
 //!   the TC bit set (`Wire::IsTruncated`) sends the same request through
-//!   `TcpExchange::Fn` to the same loopback address and port.
+//!   `TCPExchange::Fn` to the same loopback address and port.
 //! - Returns the parsed reply whose transaction id matches the request;
 //!   malformed replies, mismatched ids and transport failures are `Err`.
 //!
@@ -33,10 +33,10 @@ impl Struct {
 		let Server =
 			SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), self.Port);
 
-		let ReplyBytes = UdpExchange::Fn(Server, &Request).await?;
+		let ReplyBytes = UDPExchange::Fn(Server, &Request).await?;
 
 		if Wire::IsTruncated(&ReplyBytes) {
-			return TcpExchange::Fn(Server, &Request).await;
+			return TCPExchange::Fn(Server, &Request).await;
 		}
 
 		let Response = Message::from_vec(&ReplyBytes)?;
@@ -61,4 +61,4 @@ use hickory_proto::{
 	rr::{Name, RecordType},
 };
 
-use super::{Struct, TcpExchange, UdpExchange, Wire};
+use super::{Struct, TCPExchange, UDPExchange, Wire};

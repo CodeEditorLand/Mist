@@ -15,7 +15,7 @@ impl reqwest::dns::Resolve for Struct {
 	/// `.editor.land`, compared case-insensitively; yields no address for any
 	/// other name.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
-		let InZone = Hosted::Text::Ends_Ignore_Ascii_Case::Fn(
+	let InZone = Hosted::Text::Ends_Ignore_ASCII_Case::Fn(
 			Name.as_str(),
 			".editor.land",
 		) || Name.as_str().eq_ignore_ascii_case("editor.land");

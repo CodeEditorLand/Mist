@@ -28,6 +28,4 @@
 /// assert!(!Enabled_Value::Fn("Disabled"));
 /// ```
 #[cfg(feature = "DNS")]
-pub fn Fn(Value:&str) -> bool {
-	Hosted::Text::Truthy::Fn(Value)
-}
+pub fn Fn(Value:&str) -> bool { Hosted::Text::Truthy::Fn(Value) }

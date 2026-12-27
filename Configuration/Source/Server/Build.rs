@@ -35,9 +35,9 @@ pub fn Fn() -> Result<Catalog> {
 	// NXDOMAIN.
 
 	Catalog.upsert(
-		hickory_proto::rr::LowerName::from(
-			&hickory_proto::rr::Name::from_ascii("editor.land.").unwrap(),
-		),
+		hickory_proto::rr::LowerName::from(&crate::Zone::Record::Checked(
+			"editor.land.",
+		)?),
 		vec![Arc::new(crate::Zone::Authority::Fn()?)],
 	);
 

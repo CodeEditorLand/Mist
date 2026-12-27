@@ -99,7 +99,7 @@ const HOSTS:&[&str] = &[
 ];
 
 /// Parse a zone name with its text in the error when it is invalid.
-fn Checked(Text:&str) -> Result<Name> {
+pub(crate) fn Checked(Text:&str) -> Result<Name> {
 	Name::from_ascii(Text)
 		.map_err(|Error| anyhow::anyhow!("invalid zone name {Text:?}: {Error}"))
 }

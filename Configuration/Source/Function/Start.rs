@@ -8,8 +8,8 @@
 //!   the server on a detached thread, sets `DNSPort::Const` and returns the
 //!   bound port.
 //! - `MUST NOT` start twice: a second call, including one racing the first,
-//!   returns `Err` (mechanism: `StartLock` serialises the check-and-start,
-//!   then `DNSPort::Const.get()` + `Result`).
+//!   returns `Err` (mechanism: `StartLock` serialises the check-and-start, then
+//!   `DNSPort::Const.get()` + `Result`).
 //! - `MUST` report success only after both sockets are registered: blocks on
 //!   `Receiver.recv` and returns `Err` on bind failure, port `0`, a build
 //!   failure, or a dropped sender (mechanism: `mpsc` + `Result`).

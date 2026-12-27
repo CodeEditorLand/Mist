@@ -10,7 +10,7 @@
 
 impl Struct {
 	/// The secret as 64 lowercase hex characters.
-	pub fn AsHex(&self) -> String { hex::encode(self.0) }
+	pub fn AsHex(&self) -> String { Hosted::Hex::Fn(&self.0) }
 }
 
 use super::Struct;

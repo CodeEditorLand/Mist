@@ -41,7 +41,6 @@ WebSocket = [
 	"dep:anyhow",
 	"dep:bbtree",
 	"dep:futures-util",
-	"dep:hex",
 	"dep:rand",
 	"dep:serde_json",
 	"dep:tokio",
@@ -61,7 +60,6 @@ Lexeme = { workspace = true }
 anyhow = { workspace = true, optional = true }
 bbtree = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true }
-hex = { workspace = true, optional = true }
 hickory-proto = { workspace = true, optional = true }
 hickory-server = { workspace = true, optional = true }
 once_cell = { workspace = true, optional = true }

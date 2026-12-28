@@ -21,7 +21,5 @@ pub type Type = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
-
 use tokio::sync::oneshot;

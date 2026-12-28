@@ -10,7 +10,6 @@
 //! - Read-only; returns a cloned fallback.
 
 impl Struct {
-
 	/// The fallback, if one is registered.
 	pub async fn LookupDefault(&self) -> Option<Fallback::Type> {
 		self.DefaultHandler.read().await.clone()

@@ -2,20 +2,13 @@
 
 #[test]
 fn Fn() {
-
 	let Content = [
 		"# leading comment",
-
 		"127.0.0.1 localhost localhost.localdomain # inline",
-
 		"::1 ip6-localhost ip6-loopback",
-
 		"10.0.0.5 printer printer.corp.test",
-
 		"not-an-address ignored.test",
-
 		"192.0.2.9 duplicate.test duplicate.test",
-
 		"",
 	]
 	.join("\n");
@@ -24,19 +17,16 @@ fn Fn() {
 
 	assert_eq!(
 		Table.get("localhost").unwrap(),
-
 		&vec![IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1))]
 	);
 
 	assert_eq!(
 		Table.get("localhost.localdomain").unwrap(),
-
 		&vec![IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1))]
 	);
 
 	assert_eq!(
 		Table.get("ip6-loopback").unwrap(),
-
 		&vec![IpAddr::V6(Ipv6Addr::LOCALHOST)]
 	);
 
@@ -46,7 +36,6 @@ fn Fn() {
 
 	assert_eq!(
 		Hosts::Lookup::Fn(&Table, "PRINTER.CORP.TEST."),
-
 		Some(vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(10, 0, 0, 5)), 0)])
 	);
 

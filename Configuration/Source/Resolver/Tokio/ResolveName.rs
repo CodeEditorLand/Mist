@@ -20,7 +20,6 @@
 //!   overrides are opt-in (`WithSearchDomains` / `WithHosts`).
 
 impl Struct {
-
 	/// Resolves `NameText` through the configured hosts entries, search
 	/// domains and the loopback DNS server, returning addresses with port `0`.
 	///

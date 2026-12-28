@@ -19,11 +19,9 @@
 //!   `hickory-proto` parses the full message.
 
 pub(super) fn Frame(MessageBytes:&[u8]) -> Result<Vec<u8>> {
-
 	let Length = u16::try_from(MessageBytes.len()).map_err(|_| {
 		anyhow!(
 			"DNS message of {} bytes exceeds the 65535-byte TCP frame limit",
-
 			MessageBytes.len()
 		)
 	})?;
@@ -38,7 +36,6 @@ pub(super) fn Frame(MessageBytes:&[u8]) -> Result<Vec<u8>> {
 }
 
 pub(super) fn Length(Prefix:[u8; 2]) -> Result<usize> {
-
 	let Length = usize::from(u16::from_be_bytes(Prefix));
 
 	if Length < 12 {
@@ -52,12 +49,10 @@ pub(super) fn Length(Prefix:[u8; 2]) -> Result<usize> {
 }
 
 pub(super) fn IsTruncated(MessageBytes:&[u8]) -> bool {
-
 	MessageBytes.len() >= 3 && (MessageBytes[2] & 0x02) != 0
 }
 
 pub(super) fn ID(MessageBytes:&[u8]) -> Option<u16> {
-
 	if MessageBytes.len() < 2 {
 		None
 	} else {

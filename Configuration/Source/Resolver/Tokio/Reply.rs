@@ -24,7 +24,6 @@
 //!   including unrelated records, and is `0` when the answer section is empty.
 
 pub(super) fn Fn(Response:&Message, Question:&Name) -> Result<Outcome> {
-
 	match Response.metadata.response_code {
 		ResponseCode::NoError => {
 			Ok(Outcome::Answer(Extract(Response, Question)?))
@@ -37,7 +36,6 @@ pub(super) fn Fn(Response:&Message, Question:&Name) -> Result<Outcome> {
 		Code => {
 			Err(anyhow!(
 				"DNS response for {} failed: {Code:?}",
-
 				Question.to_ascii()
 			))
 		},
@@ -45,7 +43,6 @@ pub(super) fn Fn(Response:&Message, Question:&Name) -> Result<Outcome> {
 }
 
 fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
-
 	let Origin = Question.to_lowercase();
 
 	let mut Current = Origin.clone();
@@ -116,9 +113,7 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 		if Hops > MaxCnameHops::Const {
 			return Err(anyhow!(
 				"CNAME chain for {} exceeds {} hops",
-
 				Origin.to_ascii(),
-
 				MaxCnameHops::Const
 			));
 		}
@@ -126,9 +121,7 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 		if Visited.contains(&Next) {
 			return Err(anyhow!(
 				"CNAME loop for {} at {}",
-
 				Origin.to_ascii(),
-
 				Next.to_ascii()
 			));
 		}
@@ -140,7 +133,6 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 }
 
 fn MinTtl(Response:&Message) -> Duration {
-
 	Response
 		.answers
 		.iter()
@@ -152,7 +144,6 @@ fn MinTtl(Response:&Message) -> Duration {
 /// Classification of one reply's response code.
 #[derive(Debug)]
 pub(super) enum Outcome {
-
 	/// `NoError`: the answer section was examined for addresses and CNAMEs.
 	Answer(Answer),
 
@@ -166,7 +157,6 @@ pub(super) enum Outcome {
 /// Addresses, optional next CNAME target and minimum answer TTL of a reply.
 #[derive(Debug)]
 pub(super) struct Answer {
-
 	/// `A`/`AAAA` addresses owned by the end of the in-reply CNAME chain.
 	pub(super) Addresses:Vec<SocketAddr>,
 
@@ -183,7 +173,6 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::{
 	op::{Message, ResponseCode},
 	rr::{Name, RData},

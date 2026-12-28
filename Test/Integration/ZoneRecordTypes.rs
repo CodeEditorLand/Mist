@@ -3,7 +3,6 @@
 /// Test zone record types
 #[test]
 fn Fn() {
-
 	let zone = Zone::Record::Fn().expect("Failed to create zone");
 
 	// Check for SOA record
@@ -25,5 +24,4 @@ fn Fn() {
 }
 
 use Mist::Zone;
-
 use hickory_proto::rr::RData;

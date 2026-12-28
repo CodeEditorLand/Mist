@@ -16,9 +16,8 @@
 /// value, and treats only `Enabled`, `1`, `true` or `On` as enabled.
 #[cfg(feature = "DNS")]
 pub fn Fn() -> bool {
-	let Runtime = Hosted::Environment::Read::String(
-		Hosted::Environment::Typed::MistDNS,
-	);
+	let Runtime =
+		Hosted::Environment::Read::String(Hosted::Environment::Typed::MistDNS);
 
 	let Setting =
 		Runtime.as_deref().or(option_env!("MistDNS")).unwrap_or("Disabled");

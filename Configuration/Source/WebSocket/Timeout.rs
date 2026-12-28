@@ -25,7 +25,8 @@ mod Const;
 /// Returns the per-request deadline: `LAND_MIST_WS_TIMEOUT_MS` when positive,
 /// one second with a warning when zero, else `Const::Const`.
 pub fn Fn() -> Duration {
-	match Hosted::Environment::Typed::ReadLandMistWebSocketTimeoutMilliseconds() {
+	match Hosted::Environment::Typed::ReadLandMistWebSocketTimeoutMilliseconds()
+	{
 		Some(0) => {
 			tracing::warn!(
 				target:"Mist::WebSocket",

@@ -17,6 +17,7 @@
 //!   belongs to `Reply::Fn` / `ResolveRecords`.
 
 impl Struct {
+
 	/// Sends one question to the loopback server, falling back to TCP when
 	/// the UDP reply is truncated.
 	pub(super) async fn Exchange(
@@ -44,7 +45,9 @@ impl Struct {
 		if Response.metadata.id != Request.metadata.id {
 			return Err(anyhow!(
 				"DNS response has mismatched id: expected {}, got {}",
+
 				Request.metadata.id,
+
 				Response.metadata.id
 			));
 		}
@@ -56,6 +59,7 @@ impl Struct {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use anyhow::{Result, anyhow};
+
 use hickory_proto::{
 	op::{Message, Query},
 	rr::{Name, RecordType},

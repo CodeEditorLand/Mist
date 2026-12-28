@@ -9,6 +9,7 @@
 //! - No fallback is installed; unregistered methods answer `Unknown method`.
 
 impl Struct {
+
 	/// An empty registry: no methods, no fallback.
 	pub fn New() -> Arc<Self> { Arc::new(Self::default()) }
 }

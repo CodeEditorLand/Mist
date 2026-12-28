@@ -58,12 +58,14 @@ pub(crate) async fn Fn(
 
 	Registry:Arc<Registry::Struct>,
 ) -> Result<()> {
+
 	let (mut Sink, mut Source) = match Secret {
 		Some(Secret) => {
 			let ExpectedHex = Secret.AsHex();
 
 			accept_hdr_async(
 				Stream,
+
 				move |RequestValue:&Request, ResponseValue:Response| {
 					Authorize::Fn(RequestValue, ResponseValue, &ExpectedHex)
 				},
@@ -86,8 +88,11 @@ pub(crate) async fn Fn(
 					{
 						let Eliminated:Value = M!(Take_Ok(
 							serde_json::from_str(&Text),
+
 							V,
+
 							Error,
+
 							{
 								tracing::debug!(target: "Mist::WebSocket", "bad text frame: {}", Error);
 
@@ -97,6 +102,7 @@ pub(crate) async fn Fn(
 
 						Eliminated
 					},
+
 					&Registry,
 				)
 				.await
@@ -134,9 +140,13 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
+
 use futures_util::{SinkExt, StreamExt};
+
 use serde_json::Value;
+
 use tokio::net::TcpStream;
+
 use tokio_tungstenite::{
 	accept_async,
 	accept_hdr_async,

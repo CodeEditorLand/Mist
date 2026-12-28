@@ -13,6 +13,7 @@
 //!   syntactically odd but valid `IpAddr` values.
 
 pub(crate) fn Fn(Content:&str) -> Table {
+
 	let mut Parsed = Table::new();
 
 	for Line in Content.lines() {

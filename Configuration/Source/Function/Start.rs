@@ -72,6 +72,7 @@ static StartLock:std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// ```
 #[cfg(feature = "DNS")]
 pub fn Fn(preferred_port:u16) -> Result<u16> {
+
 	let _StartGuard = M!(Locked(StartLock));
 
 	if !Enabled::Fn() {
@@ -108,13 +109,16 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 			M!(Take_Ok(tokio::runtime::Runtime::new(), Built, Error, {
 				Hosted::Stdio::Warn::Fn(format_args!(
 					"warn: [Mist] failed to build DNS runtime: {}",
+
 					Error
 				));
 
 				DeliverStartupReport::Fn(
 					&Sender,
+
 					Err(anyhow::anyhow!(
 						"failed to build DNS runtime: {}",
+
 						Error
 					)),
 				);
@@ -145,8 +149,11 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 						M!(Take_Ok(
 							Socket::bind(SocketAddr::new(Loopback, 0)).await,
+
 							Bound,
+
 							Error,
+
 							{
 								Hosted::Stdio::Warn::Fn(format_args!(
 									"warn: [Mist] failed to bind DNS UDP \
@@ -156,8 +163,10 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 								DeliverStartupReport::Fn(
 									&Sender,
+
 									Err(anyhow::anyhow!(
 										"failed to bind DNS UDP socket: {}",
+
 										Error
 									)),
 								);
@@ -174,13 +183,16 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 				Err(Error) => {
 					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] failed to read bound DNS UDP port: {}",
+
 						Error
 					));
 
 					DeliverStartupReport::Fn(
 						&Sender,
+
 						Err(anyhow::anyhow!(
 							"failed to read bound DNS UDP port: {}",
+
 							Error
 						)),
 					);
@@ -200,6 +212,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 					DeliverStartupReport::Fn(
 						&Sender,
+
 						Err(anyhow::anyhow!("DNS socket bound to port 0")),
 					);
 
@@ -223,9 +236,12 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 					DeliverStartupReport::Fn(
 						&Sender,
+
 						Err(anyhow::anyhow!(
 							"failed to bind DNS TCP listener on {}: {}",
+
 							Address,
+
 							Error
 						)),
 					);
@@ -237,6 +253,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 				Hickory::new(M!(Take_Ok(Server::Build::Fn(), Built, Error, {
 					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] failed to build DNS catalog: {}",
+
 						Error
 					));
 
@@ -249,7 +266,9 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 			Service.register_listener(
 				TCPListener,
+
 				std::time::Duration::from_secs(5),
+
 				65_535,
 			);
 
@@ -270,6 +289,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 				Err(Error) => {
 					Hosted::Stdio::Warn::Fn(format_args!(
 						"warn: [Mist] DNS server stopped: {:?}",
+
 						Error
 					))
 				},
@@ -294,6 +314,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 		Ok(Err(Error)) => {
 			Hosted::Stdio::Warn::Fn(format_args!(
 				"warn: [Mist] DNS server failed to bind: {}",
+
 				Error
 			));
 
@@ -309,6 +330,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 
 			Err(anyhow::anyhow!(
 				"DNS server task ended before binding: {}",
+
 				Error
 			))
 		},
@@ -322,8 +344,11 @@ use std::{
 };
 
 use anyhow::Result;
+
 use hickory_server::Server as Hickory;
+
 use tokio::net::{TcpListener as Listener, UdpSocket as Socket};
 
 use super::{DNSPort, DeliverStartupReport, Enabled};
+
 use crate::Server;

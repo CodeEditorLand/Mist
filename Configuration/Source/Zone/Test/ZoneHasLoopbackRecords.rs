@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Zone = Record::Fn().expect("Failed to create zone");
 
 	for Record in &Zone {
@@ -9,7 +10,9 @@ fn Fn() {
 			RData::A(IP) => {
 				assert_eq!(
 					IP.octets()[0],
+
 					127,
+
 					"A record must resolve to 127.x.x.x"
 				);
 			},

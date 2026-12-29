@@ -59,14 +59,14 @@ Lexeme = { workspace = true }
 # --- External crates ---
 anyhow = { workspace = true, optional = true }
 bbtree = { workspace = true, optional = true }
-futures-util = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true, features = ["sink"] }
 hickory-proto = { workspace = true, optional = true }
 hickory-server = { workspace = true, optional = true }
 once_cell = { workspace = true, optional = true }
 rand = { workspace = true, optional = true }
 reqwest = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-tokio = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["net", "rt", "rt-multi-thread", "sync", "time"] }
 tokio-tungstenite = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 
@@ -75,7 +75,7 @@ Identity = { workspace = true }
 
 [dev-dependencies]
 rand = { workspace = true }
-tokio = { workspace = true, features = ["test-util"] }
+tokio = { workspace = true, features = ["macros", "test-util"] }
 tokio-test = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.

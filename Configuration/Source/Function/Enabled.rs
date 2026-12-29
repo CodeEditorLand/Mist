@@ -19,8 +19,9 @@ pub fn Fn() -> bool {
 	let Runtime =
 		Hosted::Environment::Read::String(Hosted::Environment::Typed::MistDNS);
 
-
-	Enabled_Value::Fn(Runtime.as_deref().or(option_env!("MistDNS")).unwrap_or("Disabled"))
+	Enabled_Value::Fn(
+		Runtime.as_deref().or(option_env!("MistDNS")).unwrap_or("Disabled"),
+	)
 }
 
 use super::Enabled_Value;

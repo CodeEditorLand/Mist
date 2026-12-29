@@ -42,7 +42,11 @@ impl Struct {
 				.lock()
 				.map_err(|_| anyhow!("DNS cache lock is poisoned"))?;
 
-			Cache::Get::Fn(&Table, &Key, Instant::now())
+			Cache::Get::Fn(
+				&Table,
+				&Key,
+				Hosted::Time::System_Clock::Instant_Now(),
+			)
 		} {
 			return Ok(Addresses);
 		}
@@ -129,7 +133,7 @@ impl Struct {
 							Key.clone(),
 							Addresses.clone(),
 							TtlBound,
-							Instant::now(),
+							Hosted::Time::System_Clock::Instant_Now(),
 						);
 					}
 				}
@@ -166,7 +170,7 @@ impl Struct {
 
 use std::{
 	net::SocketAddr,
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use anyhow::{Result, anyhow};

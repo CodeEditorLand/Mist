@@ -571,7 +571,6 @@ let LandResolver = Land::Fn(Port);
 | `tokio-tungstenite`                    | `WebSocket` protocol for the JSON-RPC transport (optional, `WebSocket` feature)    |
 | `futures-util`                         | Stream/sink combinators for the `WebSocket` server (optional, `WebSocket` feature) |
 | `serde_json`                           | `JSON`-RPC messages and values (optional, `WebSocket` feature)                     |
-| `hex`                                  | Hex encoding for the `WebSocket` shared secret (optional, `WebSocket` feature)     |
 | `rand`                                 | Shared-secret generation (optional, `WebSocket` feature)                           |
 | `anyhow`                               | Error handling (`DNS` or `WebSocket` feature)                                      |
 | `tracing`                              | Logging and instrumentation (`DNS` or `WebSocket` feature)                         |

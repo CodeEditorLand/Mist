@@ -168,10 +168,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	net::SocketAddr,
-	time::Duration,
-};
+use std::{net::SocketAddr, time::Duration};
 
 use anyhow::{Result, anyhow};
 use hickory_proto::rr::{Name, RecordType};

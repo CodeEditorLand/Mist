@@ -21,6 +21,7 @@
 //!   future, so no timer survives a settled request.
 
 impl Struct {
+
 	/// Invokes a remote method.
 	///
 	/// Returns the result Value or an error string. Pending requests
@@ -140,8 +141,11 @@ impl Struct {
 use std::sync::atomic::Ordering;
 
 use futures_util::SinkExt;
+
 use serde_json::Value;
+
 use tokio::sync::oneshot;
+
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
 use super::{

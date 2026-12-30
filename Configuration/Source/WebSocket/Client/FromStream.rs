@@ -11,6 +11,7 @@
 //!   anything.
 
 impl Struct {
+
 	/// Wraps an established WebSocket stream in a `Struct`: splits the
 	/// stream, spawns the reader task, and wires the pending-request
 	/// map.
@@ -48,7 +49,9 @@ use std::sync::{
 };
 
 use futures_util::StreamExt;
+
 use tokio::{net::TcpStream, sync::Mutex};
+
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
 use super::{super::Pending, Struct};

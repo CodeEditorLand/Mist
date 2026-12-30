@@ -13,6 +13,7 @@
 //!   creates a new `Struct`.
 
 impl Struct {
+
 	/// Re-dials the address this client was created with (and re-sends the
 	/// same `X-Land-Secret` when one was used), swaps the write half and
 	/// spawns a new reader task.
@@ -53,7 +54,9 @@ impl Struct {
 use std::sync::{Arc, atomic::Ordering};
 
 use anyhow::Result;
+
 use futures_util::StreamExt;
+
 use tokio_tungstenite::{
 	connect_async,
 	tungstenite::{client::IntoClientRequest, http::HeaderValue},

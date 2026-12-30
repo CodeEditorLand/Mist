@@ -2,12 +2,14 @@
 
 #[test]
 fn Fn() {
+
 	let Name = Name::from_ascii("missing.example.test.").unwrap();
 
 	let NxDomain = Message::error_msg(1, OpCode::Query, ResponseCode::NXDomain);
 
 	assert!(matches!(
 		Reply::Fn(&NxDomain, &Name).unwrap(),
+
 		Reply::Outcome::NxDomain
 	));
 
@@ -15,12 +17,14 @@ fn Fn() {
 
 	assert!(matches!(
 		Reply::Fn(&Refused, &Name).unwrap(),
+
 		Reply::Outcome::Refused
 	));
 
 	assert!(
 		Reply::Fn(
 			&Message::error_msg(3, OpCode::Query, ResponseCode::ServFail),
+
 			&Name
 		)
 		.is_err()

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Now = Hosted::Time::System_Clock::Instant_Now();
 
 	let Addresses =
@@ -13,9 +14,13 @@ fn Fn() {
 
 	Put::Fn(
 		&mut Table,
+
 		"a.test.".to_string(),
+
 		Addresses.clone(),
+
 		Duration::from_secs(30),
+
 		Now,
 	);
 
@@ -23,6 +28,7 @@ fn Fn() {
 
 	assert_eq!(
 		Get::Fn(&Table, "a.test.", Now + Duration::from_secs(29)),
+
 		Some(Addresses.clone())
 	);
 
@@ -36,9 +42,13 @@ fn Fn() {
 
 	Put::Fn(
 		&mut Table,
+
 		"zero.test.".to_string(),
+
 		Addresses.clone(),
+
 		Duration::ZERO,
+
 		Now,
 	);
 
@@ -46,9 +56,13 @@ fn Fn() {
 
 	Put::Fn(
 		&mut Table,
+
 		"empty.test.".to_string(),
+
 		Vec::new(),
+
 		Duration::from_secs(30),
+
 		Now,
 	);
 
@@ -56,9 +70,13 @@ fn Fn() {
 
 	Put::Fn(
 		&mut Table,
+
 		"b.test.".to_string(),
+
 		Addresses.clone(),
+
 		Duration::from_secs(10),
+
 		Now,
 	);
 
@@ -66,9 +84,13 @@ fn Fn() {
 
 	Put::Fn(
 		&mut Table,
+
 		"c.test.".to_string(),
+
 		Addresses.clone(),
+
 		Duration::from_secs(60),
+
 		Now + Duration::from_secs(20),
 	);
 
@@ -78,6 +100,7 @@ fn Fn() {
 
 	assert_eq!(
 		Get::Fn(&Table, "c.test.", Now + Duration::from_secs(20)),
+
 		Some(Addresses.clone())
 	);
 
@@ -88,9 +111,13 @@ fn Fn() {
 	for Index in 0..MaxCacheEntries::Const {
 		Put::Fn(
 			&mut Full,
+
 			format!("host{Index}.test."),
+
 			Addresses.clone(),
+
 			Duration::from_secs(100 + Index as u64),
+
 			Now,
 		);
 	}
@@ -99,9 +126,13 @@ fn Fn() {
 
 	Put::Fn(
 		&mut Full,
+
 		"new.test.".to_string(),
+
 		Addresses.clone(),
+
 		Duration::from_secs(1000),
+
 		Now,
 	);
 
@@ -114,7 +145,9 @@ fn Fn() {
 	assert!(
 		Get::Fn(
 			&Full,
+
 			&format!("host{}.test.", MaxCacheEntries::Const - 1),
+
 			Now
 		)
 		.is_some()

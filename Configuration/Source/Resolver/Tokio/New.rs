@@ -12,6 +12,7 @@
 //!   hosts file or resolver configuration is read.
 
 impl Struct {
+
 	/// Builds a resolver for the loopback DNS server on `Port`.
 	pub fn New(Port:u16) -> Self {
 		Self {

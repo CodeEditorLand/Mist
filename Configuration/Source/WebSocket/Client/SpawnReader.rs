@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `SpawnReader(self: &Arc<Self>, <Source>)`: spawns the reader task that
-//!   resolves pending request senders by id, marks the client closed and drains
-//!   pending requests when the stream ends.
+//! - `SpawnReader(self: &Arc<Self>, <Source>)`: spawns the reader task through
+//!   `Hosted::Execution::Spawn::Owned` on the current Tokio runtime; it resolves
+//!   pending request senders by id, marks the client closed and drains pending
+//!   requests when the stream ends.
 //!
 //! ## Limits
 //!
@@ -21,7 +22,9 @@ impl Struct {
 	) {
 		let SelfForReader = Arc::clone(self);
 
-		tokio::spawn(async move {
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
 			while let Some(MessageResult) = Source.next().await {
 				match M!(Take_Ok_Or(MessageResult, M, _, break)) {
 					Message::Text(Text) => {
@@ -105,7 +108,9 @@ impl Struct {
 					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);
 				}
 			}
-		});
+			},
+		)
+		.expect("Mist websocket reader requires a Tokio runtime");
 	}
 }
 

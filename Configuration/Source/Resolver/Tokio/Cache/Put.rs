@@ -32,7 +32,10 @@ pub(crate) fn Fn(
 		return;
 	};
 
-	Table.retain(|_, Existing| Existing.Expires > Now);
+	*Table = std::mem::take(Table)
+		.into_iter()
+		.filter(|(_, Existing)| Existing.Expires > Now)
+		.collect();
 
 	if !Table.contains_key(&Key) && Table.len() >= MaxCacheEntries::Const {
 		if let Some(Oldest) = Table

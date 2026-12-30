@@ -42,7 +42,7 @@
 **Plane / Owner** - Product plane, owner [`Mist`][Mist] 🌫️: consumes
 observed/classified `RouteState` rows and generated contracts; never reads
 `Research/Keys`, driver crates or `Research/` artifacts; boundary audited by
-`Maintain::Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
+`Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
 
 DNS Isolation for the `editor.land` Private Network 🌫️
 

@@ -5,8 +5,10 @@
 //! - `Fn(<PreferredPort>) -> Result<u16>`: refuses unless `Enabled::Fn` holds,
 //!   binds UDP on `127.0.0.1:<PreferredPort>` (ephemeral fallback), binds TCP
 //!   on the same port, builds the catalog through `Server::Build::Fn`, spawns
-//!   the server on a detached thread, sets `DNSPort::Const` and returns the
-//!   bound port.
+//!   the server through `Hosted::Execution::Spawn::Thread` (named
+//!   `mist-dns-server`) running a bounded `Hosted::Execution::Runtime::Build`
+//!   (Maintain Tokio topology) driven by `Runtime::Block_On_Owned`, sets
+//!   `DNSPort::Const` and returns the bound port.
 //! - `MUST NOT` start twice: a second call, including one racing the first,
 //!   returns `Err` (mechanism: `StartLock` serialises the check-and-start, then
 //!   `DNSPort::Const.get()` + `Result`).
@@ -103,9 +105,9 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 	// success on an unbound server.
 	let (Sender, Receiver) = mpsc::channel::<Result<u16>>();
 
-	thread::spawn(move || {
+	let _ = Hosted::Execution::Spawn::Thread("mist-dns-server", 0, move || {
 		let Runtime =
-			M!(Take_Ok(tokio::runtime::Runtime::new(), Built, Error, {
+			M!(Take_Ok(Hosted::Execution::Runtime::Build(Hosted::Execution::Topology::Topology::Maintain().Tokio), Built, Error, {
 				Hosted::Stdio::Warn::Fn(format_args!(
 					"warn: [Mist] failed to build DNS runtime: {}",
 					Error
@@ -122,7 +124,7 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 				return;
 			}));
 
-		Runtime.block_on(async move {
+		Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 			let Loopback = IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1));
 
 			// Bind once and keep the socket: this is the authoritative bind.
@@ -277,7 +279,8 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 				Ok(_) => {},
 			}
 		});
-	});
+	})
+	.expect("Mist DNS server thread");
 
 	// Block until the detached server has bound and reported its real port.
 	// A closed channel means the task panicked before binding: never claim
@@ -318,7 +321,6 @@ pub fn Fn(preferred_port:u16) -> Result<u16> {
 use std::{
 	net::{IpAddr, Ipv4Addr, SocketAddr},
 	sync::mpsc,
-	thread,
 };
 
 use anyhow::Result;

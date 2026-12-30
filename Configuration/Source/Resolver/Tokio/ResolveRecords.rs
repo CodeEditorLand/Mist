@@ -21,7 +21,6 @@
 //!   DNSSEC validation; `additionals` and `authorities` are not returned.
 
 impl Struct {
-
 	/// Resolves records of `Kind` for `NameText` through the loopback server.
 	///
 	/// # Errors
@@ -63,7 +62,6 @@ impl Struct {
 				Code => {
 					return Err(anyhow!(
 						"DNS query for {} failed: {Code:?}",
-
 						Current.to_ascii()
 					));
 				},
@@ -74,7 +72,6 @@ impl Struct {
 				.iter()
 				.filter(|Record| {
 					(Kind == RecordType::ANY || Record.record_type() == Kind)
-
 						&& Record.name().to_lowercase() == Current
 				})
 				.cloned()
@@ -112,7 +109,6 @@ impl Struct {
 			if Redirects > MaxCnameHops::Const {
 				return Err(anyhow!(
 					"CNAME chain for {Domain} exceeds {} redirects",
-
 					MaxCnameHops::Const
 				));
 			}
@@ -120,7 +116,6 @@ impl Struct {
 			if Visited.contains(&Next) {
 				return Err(anyhow!(
 					"CNAME loop for {Domain} at {}",
-
 					Next.to_ascii()
 				));
 			}
@@ -133,7 +128,6 @@ impl Struct {
 }
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::{
 	op::ResponseCode,
 	rr::{Name, RData, Record, RecordType},

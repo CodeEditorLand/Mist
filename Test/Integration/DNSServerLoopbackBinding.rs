@@ -5,7 +5,6 @@
 /// answered with the zone's loopback A record.
 #[tokio::test]
 async fn Fn() {
-
 	let (port, server) = SpawnLoopbackServer::Fn().await;
 
 	// The TCP listener must be bound on loopback at the chosen port.
@@ -17,7 +16,6 @@ async fn Fn() {
 
 	assert!(
 		peer.ip().is_loopback(),
-
 		"TCP listener must be bound on loopback, got {peer}"
 	);
 
@@ -33,7 +31,6 @@ async fn Fn() {
 
 	assert!(
 		addresses.iter().any(|address| address.ip().is_loopback()),
-
 		"www.editor.land must resolve to loopback, got {addresses:?}"
 	);
 

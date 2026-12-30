@@ -21,11 +21,9 @@ pub type Type = Arc<
 	dyn Fn(String, Value) -> BoxFuture<'static, Result<Value, String>>
 		+ Send
 		+ Sync,
-
 >;
 
 use std::sync::Arc;
 
 use futures_util::future::BoxFuture;
-
 use serde_json::Value;

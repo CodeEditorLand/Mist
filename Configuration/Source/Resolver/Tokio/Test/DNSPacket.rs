@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Alias = Name::from_ascii("alias.example.test.").unwrap();
 
 	let Canonical = Name::from_ascii("www.example.test.").unwrap();
@@ -19,54 +18,38 @@ fn Fn() {
 
 	Response.add_answer(Record::from_rdata(
 		Alias.clone(),
-
 		120,
-
 		RData::CNAME(CNAME(Canonical.clone())),
 	));
 
 	Response.add_answer(Record::from_rdata(
 		Canonical.clone(),
-
 		60,
-
 		RData::A(A::new(192, 0, 2, 1)),
 	));
 
 	Response.add_answer(Record::from_rdata(
 		Canonical.clone(),
-
 		60,
-
 		RData::AAAA(AAAA(Ipv6Addr::new(0x2001, 0xDB8, 0, 0, 0, 0, 0, 1))),
 	));
 
 	Response.add_answer(Record::from_rdata(
 		Zone.clone(),
-
 		300,
-
 		RData::NS(NS(Nameserver.clone())),
 	));
 
 	Response.add_answer(Record::from_rdata(
 		Zone.clone(),
-
 		300,
-
 		RData::SOA(SOA::new(
 			Nameserver.clone(),
-
 			Hostmaster.clone(),
-
 			2025010100,
-
 			86400,
-
 			7200,
-
 			604800,
-
 			3600,
 		)),
 	));
@@ -117,15 +100,12 @@ fn Fn() {
 		Reply::Outcome::Answer(Answer) => {
 			assert_eq!(
 				Answer.Addresses,
-
 				vec![
 					SocketAddr::new(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1)), 0),
-
 					SocketAddr::new(
 						IpAddr::V6(Ipv6Addr::new(
 							0x2001, 0xDB8, 0, 0, 0, 0, 0, 1
 						)),
-
 						0
 					),
 				]

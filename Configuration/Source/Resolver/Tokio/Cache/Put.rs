@@ -24,7 +24,6 @@ pub(crate) fn Fn(
 
 	Now:Instant,
 ) {
-
 	if Ttl.is_zero() || Addresses.is_empty() {
 		return;
 	}
@@ -40,7 +39,6 @@ pub(crate) fn Fn(
 			.iter()
 			.min_by_key(|(_, Existing)| Existing.Expires)
 			.map(|(OldestKey, _)| OldestKey.clone())
-
 		{
 			Table.remove(&Oldest);
 		}
@@ -55,5 +53,4 @@ use std::{
 };
 
 use super::{Entry, Table};
-
 use crate::Resolver::Tokio::MaxCacheEntries;

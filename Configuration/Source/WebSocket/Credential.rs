@@ -20,7 +20,6 @@
 /// mismatch never leaks its position; a length mismatch also fails
 /// via the same accumulator.
 pub(crate) fn Fn(Candidate:&str, ExpectedHex:&str) -> bool {
-
 	let CandidateBytes = Candidate.as_bytes();
 
 	let ExpectedBytes = ExpectedHex.as_bytes();

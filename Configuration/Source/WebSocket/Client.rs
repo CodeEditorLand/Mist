@@ -68,7 +68,6 @@ mod SpawnReader;
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
 pub struct Struct {
-
 	/// Write half of the WebSocket stream.
 	///
 	/// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
@@ -76,7 +75,6 @@ pub struct Struct {
 	/// `wss://`, but the type still has to thread through).
 	Sink: Arc<
 		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
-
 	>,
 
 	/// In-flight requests keyed by request identifier.
@@ -101,9 +99,7 @@ use std::sync::{
 };
 
 use futures_util::stream::SplitSink;
-
 use tokio::{net::TcpStream, sync::Mutex};
-
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,

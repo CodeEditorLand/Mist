@@ -68,7 +68,6 @@ reqwest = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true, features = [
 	"net",
-	"rt",
 	"rt-multi-thread",
 	"sync",
 	"time"
@@ -81,7 +80,7 @@ Identity = { workspace = true }
 
 [dev-dependencies]
 rand = { workspace = true }
-tokio = { workspace = true, features = ["macros", "test-util"] }
+tokio = { workspace = true, features = ["macros"] }
 tokio-test = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.

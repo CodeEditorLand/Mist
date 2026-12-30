@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Address:SocketAddr =
 		SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 5353);
 

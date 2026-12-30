@@ -15,7 +15,6 @@
 //!   the caller supplies the suffix list and every suffix is tried.
 
 pub(super) fn Fn(NameText:&str, SearchDomains:&[String]) -> Vec<String> {
-
 	let Trimmed = NameText.trim();
 
 	if Trimmed.is_empty() {
@@ -52,11 +51,9 @@ pub(super) fn Fn(NameText:&str, SearchDomains:&[String]) -> Vec<String> {
 }
 
 fn Push(Candidates:&mut Vec<String>, Candidate:String) {
-
 	if !Candidates
 		.iter()
 		.any(|Existing| Existing.eq_ignore_ascii_case(&Candidate))
-
 	{
 		Candidates.push(Candidate);
 	}

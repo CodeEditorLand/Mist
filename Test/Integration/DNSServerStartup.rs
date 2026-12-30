@@ -13,7 +13,6 @@
 /// Test DNS server startup
 #[tokio::test]
 async fn Fn() {
-
 	// The server refuses to start unless MistDNS enables it.
 	unsafe {
 		std::env::set_var("MistDNS", "Enabled");
@@ -42,7 +41,6 @@ async fn Fn() {
 
 	assert!(
 		addresses.iter().any(|address| address.ip().is_loopback()),
-
 		"www.editor.land must resolve to a loopback address, got {addresses:?}"
 	);
 
@@ -53,7 +51,6 @@ async fn Fn() {
 
 	assert!(
 		outside.is_empty(),
-
 		"example.com must not resolve through the editor.land server, got {outside:?}"
 	);
 

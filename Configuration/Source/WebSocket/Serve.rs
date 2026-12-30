@@ -45,7 +45,6 @@ pub async fn Fn(
 
 	Registry:Arc<Registry::Struct>,
 ) -> Result<()> {
-
 	let Address = format!("127.0.0.1:{}", Port);
 
 	let Listener = TcpListener::bind(&Address).await?;
@@ -58,17 +57,13 @@ pub async fn Fn(
 
 	Common::Telemetry::Capture::Event::Typed(
 		Common::Generated::TelemetrySchema::Event::MistServerStart,
-
 		Some(vec![
 			(
 				Common::Generated::TelemetrySchema::Keys::Address,
-
 				Address.as_str(),
 			),
-
 			(
 				Common::Generated::TelemetrySchema::Keys::Port,
-
 				format!("{}", Port).as_str(),
 			),
 		]),
@@ -100,7 +95,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use tokio::net::TcpListener;
 
 use super::{super::Dispatch::Registry, Connection, Secret};

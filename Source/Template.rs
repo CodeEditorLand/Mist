@@ -5,7 +5,7 @@
 //! - `Emoji: &str = "🌫️"`: the emoji the index card leads with.
 //! - `Template(<Model>) -> impl View + use<'_>`: renders `"🌫️
 //!   [**<Name>**](<URL>)"` through Topcoat's `view!` from
-//!   `Template::Model::Struct`.
+//!   `TemplateCore::Model::Struct`.
 //! - `MUST` take the name and link from the model: neither is typed in this
 //!   file (mechanism: type; only `Emoji` is a literal).
 //! - `MUST` export one entry: `Template` is the single card function
@@ -39,4 +39,4 @@ use topcoat::{
 	view::{View, view},
 };
 
-use crate::Template::Model::Struct as Model;
+use ::TemplateCore::Model::Struct as Model;

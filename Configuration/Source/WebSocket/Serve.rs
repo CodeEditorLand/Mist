@@ -4,8 +4,10 @@
 //!
 //! - `Fn(<Port>, <Secret>, <Registry>) -> Result<()>`: binds
 //!   `127.0.0.1:<Port>`, emits one `land:mist:server:start` telemetry event,
-//!   then loops accepting connections and spawning `Connection::Fn` per
-//!   connection.
+//!   then loops accepting connections and submitting `Connection::Fn` per
+//!   connection through `Hosted::Execution::Spawn::Detached` on the Normal
+//!   lane (at most the Normal lane capacity concurrent connections; an
+//!   over-capacity connection future is dropped and its stream closed).
 //! - `Secret:Some` enforces upgrade-time auth (header, query parameter or
 //!   subprotocol); `Secret:None` accepts every loopback connection unchecked
 //!   (mechanism: `Option`).
@@ -19,6 +21,9 @@
 //!
 //! - Never returns while serving: the accept loop runs forever and there is no
 //!   shutdown path.
+//! - The connection bound is the process-wide Normal lane capacity
+//!   (`LAND_REACTOR_LANES_NORMAL_CAPACITY`, default 128); a saturated lane drops
+//!   excess loopback connections.
 //! - The telemetry event is a no-op in release or when capture is off.
 
 /// Runs a WebSocket server on `127.0.0.1:<port>`. Loops forever
@@ -80,15 +85,18 @@ pub async fn Fn(
 
 		let RegistryClone = Registry.clone();
 
-		tokio::spawn(async move {
-			match Connection::Fn(Stream, SecretClone, RegistryClone).await {
-				Err(Error) => {
-					tracing::warn!(target: "Mist::WebSocket", "connection from {} closed with error: {}", Peer, Error);
-				},
-
-				Ok(_) => {},
-			}
-		});
+		let _ = Hosted::Execution::Spawn::Detached(
+			Hosted::Execution::Lane::Enum::Normal,
+			async move {
+				match Connection::Fn(Stream, SecretClone, RegistryClone).await {
+					Err(Error) => {
+						tracing::warn!(target: "Mist::WebSocket", "connection from {} closed with error: {}", Peer, Error);
+					},
+	
+					Ok(_) => {},
+				}
+			},
+		);
 	}
 }
 

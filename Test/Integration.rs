@@ -55,34 +55,50 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[path = "Integration/AuthorityCreation.rs"]
 mod AuthorityCreation;
 
+#[path = "Integration/CustomAuthorityServesSuppliedRecords.rs"]
 mod CustomAuthorityServesSuppliedRecords;
 
+#[path = "Integration/DNSCatalogBuilding.rs"]
 mod DNSCatalogBuilding;
 
+#[path = "Integration/DNSServerLoopbackBinding.rs"]
 mod DNSServerLoopbackBinding;
 
+#[path = "Integration/DNSServerStartup.rs"]
 mod DNSServerStartup;
 
+#[path = "Integration/EditorLandZoneServesItsRecords.rs"]
 mod EditorLandZoneServesItsRecords;
 
+#[path = "Integration/FreeLoopbackPort.rs"]
 mod FreeLoopbackPort;
 
+#[path = "Integration/LoopbackResolution.rs"]
 mod LoopbackResolution;
 
+#[path = "Integration/LoopbackResolverAnswersEditorLandOnly.rs"]
 mod LoopbackResolverAnswersEditorLandOnly;
 
+#[path = "Integration/MultipleDNSServers.rs"]
 mod MultipleDNSServers;
 
+#[path = "Integration/NoForwardAllowlistClaim.rs"]
 mod NoForwardAllowlistClaim;
 
+#[path = "Integration/NonEditorLandNamesAreRefused.rs"]
 mod NonEditorLandNamesAreRefused;
 
+#[path = "Integration/ResolverQueriesLoopbackServer.rs"]
 mod ResolverQueriesLoopbackServer;
 
+#[path = "Integration/SpawnLoopbackServer.rs"]
 mod SpawnLoopbackServer;
 
+#[path = "Integration/ZoneCreation.rs"]
 mod ZoneCreation;
 
+#[path = "Integration/ZoneRecordTypes.rs"]
 mod ZoneRecordTypes;

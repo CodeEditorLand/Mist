@@ -30,8 +30,8 @@ async fn Fn() {
 		"example.com must not resolve, got {outside:?}"
 	);
 
-	let trait_addresses:Vec<_> = Resolve::resolve(&resolver, {
-		let Eliminated:reqwest::dns::Name =
+	let trait_addresses: Vec<_> = Resolve::resolve(&resolver, {
+		let Eliminated: reqwest::dns::Name =
 			"sidecar.editor.land".parse().unwrap();
 
 		Eliminated
@@ -46,8 +46,8 @@ async fn Fn() {
 		 adapter, got {trait_addresses:?}"
 	);
 
-	let outside_addresses:Vec<_> = Resolve::resolve(&resolver, {
-		let Eliminated:reqwest::dns::Name = "example.com".parse().unwrap();
+	let outside_addresses: Vec<_> = Resolve::resolve(&resolver, {
+		let Eliminated: reqwest::dns::Name = "example.com".parse().unwrap();
 
 		Eliminated
 	})

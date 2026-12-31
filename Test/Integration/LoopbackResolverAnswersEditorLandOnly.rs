@@ -8,8 +8,8 @@ async fn Fn() {
 	let resolver = Resolver::Loopback::ResolverLoopback::New(15401);
 
 	for in_zone in ["editor.land", "www.editor.land", "sidecar.editor.land"] {
-		let addresses:Vec<_> = Resolve::resolve(&resolver, {
-			let Eliminated:reqwest::dns::Name = in_zone.parse().unwrap();
+		let addresses: Vec<_> = Resolve::resolve(&resolver, {
+			let Eliminated: reqwest::dns::Name = in_zone.parse().unwrap();
 
 			Eliminated
 		})
@@ -26,8 +26,8 @@ async fn Fn() {
 
 	for outside in ["example.com", "editor.land.example.com", "noteditor.land"]
 	{
-		let addresses:Vec<_> = Resolve::resolve(&resolver, {
-			let Eliminated:reqwest::dns::Name = outside.parse().unwrap();
+		let addresses: Vec<_> = Resolve::resolve(&resolver, {
+			let Eliminated: reqwest::dns::Name = outside.parse().unwrap();
 
 			Eliminated
 		})

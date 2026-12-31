@@ -45,7 +45,7 @@ async fn Fn() {
 		"www.editor.land. A must be served by the zone, got an empty answer"
 	);
 
-	let addresses:Vec<_> = records
+	let addresses: Vec<_> = records
 		.iter()
 		.filter_map(|record| {
 			match record.data {

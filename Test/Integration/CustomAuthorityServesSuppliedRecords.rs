@@ -56,7 +56,7 @@ async fn Fn() {
 		LookupControlFlow::Skip => panic!("the custom zone skipped the query"),
 	};
 
-	let addresses:Vec<_> = records
+	let addresses: Vec<_> = records
 		.iter()
 		.filter_map(|record| {
 			match record.data {

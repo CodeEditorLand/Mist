@@ -20,7 +20,7 @@
 //!   returned as parsed by `hickory-proto` in answer order without caching or
 //!   DNSSEC validation; `additionals` and `authorities` are not returned.
 
-impl Struct {
+impl ResolverTokio {
 	/// Resolves records of `Kind` for `NameText` through the loopback server.
 	///
 	/// # Errors
@@ -133,4 +133,4 @@ use hickory_proto::{
 	rr::{Name, RData, Record, RecordType},
 };
 
-use super::{MaxCnameHops, Struct};
+use super::{MaxCnameHops, ResolverTokio};

@@ -13,7 +13,7 @@
 //!   TTL cache and fixed per-attempt timeouts; no DNSSEC validation is
 //!   performed.
 
-impl reqwest::dns::Resolve for Struct {
+impl reqwest::dns::Resolve for ResolverTokio {
 	/// Resolves `Name` through the loopback DNS server.
 	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
 		let NameString = Name.as_str().to_string();
@@ -35,4 +35,4 @@ impl reqwest::dns::Resolve for Struct {
 
 use std::net::SocketAddr;
 
-use super::Struct;
+use super::ResolverTokio;

@@ -19,7 +19,7 @@
 //!   whitespace-only name yields an empty list. Search expansion and hosts
 //!   overrides are opt-in (`WithSearchDomains` / `WithHosts`).
 
-impl Struct {
+impl ResolverTokio {
 	/// Resolves `NameText` through the configured hosts entries, search
 	/// domains and the loopback DNS server, returning addresses with port `0`.
 	///
@@ -51,4 +51,4 @@ use std::net::SocketAddr;
 
 use anyhow::Result;
 
-use super::{Hosts, Search, Struct};
+use super::{Hosts, Search, ResolverTokio};

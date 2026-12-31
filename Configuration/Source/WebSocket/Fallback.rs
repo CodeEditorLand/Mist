@@ -17,7 +17,7 @@
 //!   the frame (mechanism: `Connection::Fn` `None` arm).
 
 /// Catch-all handler that receives the method name alongside the params.
-pub type Type = Arc<
+pub type WebSocketFallback = Arc<
 	dyn Fn(String, Value) -> BoxFuture<'static, Result<Value, String>>
 		+ Send
 		+ Sync,

@@ -9,7 +9,7 @@
 //!
 //! - Native clients only; browsers use the query-parameter/subprotocol forms.
 
-impl Struct {
+impl WebSocketClient {
 	/// Connects with the per-spawn shared secret attached as the
 	/// `X-Land-Secret` upgrade header. Native clients (Grove, Cocoon)
 	/// use this against a secret-enforcing `Serve::Fn` server;
@@ -27,7 +27,7 @@ impl Struct {
 	pub async fn ConnectWithSecret(
 		Address:&str,
 
-		Secret:&Secret::Struct,
+		Secret:&Secret::WebSocketSecret,
 	) -> Result<Arc<Self>> {
 		let mut RequestValue = Address.into_client_request()?;
 
@@ -49,4 +49,4 @@ use tokio_tungstenite::{
 	tungstenite::{client::IntoClientRequest, http::HeaderValue},
 };
 
-use super::{super::Secret, Struct};
+use super::{super::Secret, WebSocketClient};

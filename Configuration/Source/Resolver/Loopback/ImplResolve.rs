@@ -10,7 +10,7 @@
 //!
 //! - The in-zone answer is the constant `127.0.0.1:0`; no server is consulted.
 
-impl reqwest::dns::Resolve for Struct {
+impl reqwest::dns::Resolve for ResolverLoopback {
 	/// Returns `127.0.0.1:0` for `editor.land` and names ending in
 	/// `.editor.land`, compared case-insensitively; yields no address for any
 	/// other name.
@@ -44,4 +44,4 @@ impl reqwest::dns::Resolve for Struct {
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
-use super::Struct;
+use super::ResolverLoopback;

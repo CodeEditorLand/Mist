@@ -9,12 +9,12 @@
 //!
 //! - Test fixture only; no fallback is registered.
 
-pub(super) async fn Fn() -> Arc<Registry::Struct> {
-	let Registry = Registry::Struct::New();
+pub(super) async fn Fn() -> Arc<Registry::WebSocketRegistry> {
+	let Registry = Registry::WebSocketRegistry::New();
 
 	Registry
 		.Register("Echo".to_string(), {
-			let Eliminated:Handler::Type =
+			let Eliminated:Handler::WebSocketHandlerType =
 				Arc::new(|Params| Box::pin(async move { Ok(Params) }));
 
 			Eliminated

@@ -8,6 +8,6 @@
 //!
 //! - No source chain or backtrace; `Display` owns the message.
 
-impl std::error::Error for Enum {}
+impl std::error::Error for WebSocketErrorEnum {}
 
-use super::Enum;
+use super::WebSocketErrorEnum;

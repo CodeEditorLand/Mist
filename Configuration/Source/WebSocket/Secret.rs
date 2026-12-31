@@ -28,7 +28,7 @@ mod random;
 
 /// 32-byte shared secret that authenticates a WebSocket upgrade.
 #[derive(Clone)]
-pub struct Struct(
+pub struct WebSocketSecret(
 	/// The raw 32 secret bytes.
 	pub [u8; 32],
 );

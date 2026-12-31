@@ -5,7 +5,7 @@
 /// for every other name, including lookalikes.
 #[tokio::test]
 async fn Fn() {
-	let resolver = Resolver::Loopback::Struct::New(15401);
+	let resolver = Resolver::Loopback::ResolverLoopback::New(15401);
 
 	for in_zone in ["editor.land", "www.editor.land", "sidecar.editor.land"] {
 		let addresses:Vec<_> = Resolve::resolve(&resolver, {

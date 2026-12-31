@@ -17,7 +17,7 @@
 pub(super) async fn Fn(
 	Envelope:Value,
 
-	Registry:&Arc<Registry::Struct>,
+	Registry:&Arc<Registry::WebSocketRegistry>,
 ) -> Option<Value> {
 	let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));
 

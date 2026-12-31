@@ -39,12 +39,12 @@ mod RegisterDefault;
 
 /// Method dispatch table mapping JSON-RPC method names to handlers.
 #[derive(Default)]
-pub struct Struct {
+pub struct WebSocketRegistry {
 	/// Registered handlers keyed by method name.
-	Handlers:BBTreeMap<String, Handler::Type>,
+	Handlers:BBTreeMap<String, Handler::WebSocketHandlerType>,
 
 	/// Optional fallback for methods with no registration.
-	DefaultHandler:RwLock<Option<Fallback::Type>>,
+	DefaultHandler:RwLock<Option<Fallback::WebSocketFallback>>,
 }
 
 use bbtree::BBTreeMap;

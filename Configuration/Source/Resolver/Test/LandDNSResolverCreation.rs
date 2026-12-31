@@ -2,7 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
-	let Resolver = Loopback::Struct::New(15354);
+	let Resolver = Loopback::ResolverLoopback::New(15354);
 
 	let Addresses:Vec<_> = Resolve::resolve(&Resolver, {
 		let Eliminated:reqwest::dns::Name = "www.editor.land".parse().unwrap();

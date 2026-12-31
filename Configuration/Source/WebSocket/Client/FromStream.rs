@@ -10,7 +10,7 @@
 //! - Private helper used by `Connect` and `ConnectWithSecret`; it does not dial
 //!   anything.
 
-impl Struct {
+impl WebSocketClient {
 	/// Wraps an established WebSocket stream in a `Struct`: splits the
 	/// stream, spawns the reader task, and wires the pending-request
 	/// map.
@@ -25,7 +25,7 @@ impl Struct {
 
 		let Sink = Arc::new(Mutex::new(Sink));
 
-		let Pending:Pending::Type = Arc::new(bbtree::BBTreeMap::new());
+		let Pending:Pending::WebSocketPending = Arc::new(bbtree::BBTreeMap::new());
 
 		let SelfReference = Arc::new(Self {
 			Address,
@@ -51,4 +51,4 @@ use futures_util::StreamExt;
 use tokio::{net::TcpStream, sync::Mutex};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
-use super::{super::Pending, Struct};
+use super::{super::Pending, WebSocketClient};

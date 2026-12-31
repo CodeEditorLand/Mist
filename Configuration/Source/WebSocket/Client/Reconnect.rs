@@ -12,7 +12,7 @@
 //! - Explicit only; a closed client stays closed until the caller reconnects or
 //!   creates a new `Struct`.
 
-impl Struct {
+impl WebSocketClient {
 	/// Re-dials the address this client was created with (and re-sends the
 	/// same `X-Land-Secret` when one was used), swaps the write half and
 	/// spawns a new reader task.
@@ -59,4 +59,4 @@ use tokio_tungstenite::{
 	tungstenite::{client::IntoClientRequest, http::HeaderValue},
 };
 
-use super::Struct;
+use super::WebSocketClient;

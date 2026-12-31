@@ -11,7 +11,7 @@
 //!
 //! - Malformed frames and frames whose `id` is not a number are ignored.
 
-impl Struct {
+impl WebSocketClient {
 	/// Spawns the reader task: drains incoming frames and resolves pending
 	/// request senders by id; marks the client closed and drains pending
 	/// requests when the stream ends.
@@ -23,7 +23,7 @@ impl Struct {
 		let SelfForReader = Arc::clone(self);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 			while let Some(MessageResult) = Source.next().await {
 				match M!(Take_Ok_Or(MessageResult, M, _, break)) {
@@ -125,4 +125,4 @@ use tokio_tungstenite::{
 	tungstenite::Message,
 };
 
-use super::Struct;
+use super::WebSocketClient;

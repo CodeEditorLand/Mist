@@ -12,7 +12,7 @@
 //! - The suffixes are supplied by the caller; no system resolver configuration
 //!   (`resolv.conf`, registry search list) is read.
 
-impl Struct {
+impl ResolverTokio {
 	/// Replaces the search domains tried for relative names.
 	pub fn WithSearchDomains(mut self, Domains:Vec<String>) -> Self {
 		self.Search = Domains;
@@ -21,4 +21,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ResolverTokio;

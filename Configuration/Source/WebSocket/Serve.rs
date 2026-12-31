@@ -46,9 +46,9 @@
 pub async fn Fn(
 	Port:u16,
 
-	Secret:Option<Secret::Struct>,
+	Secret:Option<Secret::WebSocketSecret>,
 
-	Registry:Arc<Registry::Struct>,
+	Registry:Arc<Registry::WebSocketRegistry>,
 ) -> Result<()> {
 	let Address = format!("127.0.0.1:{}", Port);
 
@@ -86,7 +86,7 @@ pub async fn Fn(
 		let RegistryClone = Registry.clone();
 
 		let _ = Hosted::Execution::Spawn::Detached(
-			Hosted::Execution::Lane::Enum::Normal,
+			Hosted::Execution::Lane::ExecutionLane::Normal,
 			async move {
 				match Connection::Fn(Stream, SecretClone, RegistryClone).await {
 					Err(Error) => {

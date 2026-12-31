@@ -11,7 +11,7 @@
 //! - Construction only stores configuration; no query is sent and no system
 //!   hosts file or resolver configuration is read.
 
-impl Struct {
+impl ResolverTokio {
 	/// Builds a resolver for the loopback DNS server on `Port`.
 	pub fn New(Port:u16) -> Self {
 		Self {
@@ -28,4 +28,4 @@ impl Struct {
 
 use std::sync::{Arc, Mutex};
 
-use super::{Cache, Hosts, Struct};
+use super::{Cache, Hosts, ResolverTokio};

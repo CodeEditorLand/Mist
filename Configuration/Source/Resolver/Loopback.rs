@@ -22,4 +22,4 @@ mod ImplResolve;
 mod New;
 
 /// Resolver that short-circuits `editor.land` names to loopback.
-pub struct Struct;
+pub struct ResolverLoopback;

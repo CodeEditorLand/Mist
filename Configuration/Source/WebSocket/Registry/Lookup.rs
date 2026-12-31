@@ -10,11 +10,11 @@
 //! - Read-only; returns a cloned handler, so concurrent lookups never serialise
 //!   on dispatch.
 
-impl Struct {
+impl WebSocketRegistry {
 	/// The handler for `Method`, if one is registered.
-	pub async fn Lookup(&self, Method:&str) -> Option<Handler::Type> {
+	pub async fn Lookup(&self, Method:&str) -> Option<Handler::WebSocketHandlerType> {
 		self.Handlers.get_cloned(Method)
 	}
 }
 
-use super::{super::Handler, Struct};
+use super::{super::Handler, WebSocketRegistry};

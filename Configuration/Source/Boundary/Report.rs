@@ -11,7 +11,7 @@
 //! - Scans text, not a Rust AST.
 
 /// Builds the boundary report for `MistRoot`.
-pub fn Fn(MistRoot:&Path) -> Result<Summary::Type, String> {
+pub fn Fn(MistRoot:&Path) -> Result<Summary::BoundarySummaryType, String> {
 	Common::Boundary::Report_With(MistRoot, true)
 }
 

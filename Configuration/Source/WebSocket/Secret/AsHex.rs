@@ -8,9 +8,9 @@
 //!
 //! - Lowercase only; no prefix or grouping.
 
-impl Struct {
+impl WebSocketSecret {
 	/// The secret as 64 lowercase hex characters.
 	pub fn AsHex(&self) -> String { Hosted::Hex::Fn(&self.0) }
 }
 
-use super::Struct;
+use super::WebSocketSecret;

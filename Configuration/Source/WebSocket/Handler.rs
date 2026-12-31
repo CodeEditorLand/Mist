@@ -14,7 +14,7 @@
 //!   blocking the frame loop.
 
 /// Per-method JSON-RPC handler receiving the params value.
-pub type Type = Arc<
+pub type WebSocketHandlerType = Arc<
 	dyn Fn(Value) -> BoxFuture<'static, Result<Value, String>> + Send + Sync,
 >;
 

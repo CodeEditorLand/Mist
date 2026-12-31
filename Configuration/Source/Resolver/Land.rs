@@ -16,6 +16,6 @@
 //!   entries; `WithSearchDomains` and `WithHosts` opt in to those features.
 
 /// Builds the loopback DNS resolver for the server listening on `ReservedPort`.
-pub fn Fn(ReservedPort:u16) -> super::Tokio::Struct {
-	super::Tokio::Struct::New(ReservedPort)
+pub fn Fn(ReservedPort:u16) -> super::Tokio::ResolverTokio {
+	super::Tokio::ResolverTokio::New(ReservedPort)
 }

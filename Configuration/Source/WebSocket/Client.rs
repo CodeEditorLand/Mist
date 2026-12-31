@@ -67,7 +67,7 @@ mod SpawnReader;
 ///
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
-pub struct Struct {
+pub struct WebSocketClient {
 	/// Write half of the WebSocket stream.
 	///
 	/// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
@@ -78,7 +78,7 @@ pub struct Struct {
 	>,
 
 	/// In-flight requests keyed by request identifier.
-	Pending:Pending::Type,
+	Pending:Pending::WebSocketPending,
 
 	/// Counter for the next request identifier.
 	NextIdentifier:AtomicU64,

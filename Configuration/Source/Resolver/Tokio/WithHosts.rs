@@ -12,7 +12,7 @@
 //! - The text is supplied by the caller; no system hosts file is read
 //!   implicitly. Entries are matched by exact lower-cased hostname only.
 
-impl Struct {
+impl ResolverTokio {
 	/// Replaces the hosts entries checked before DNS.
 	pub fn WithHosts(mut self, Content:&str) -> Self {
 		self.Hosts = Arc::new(Hosts::Parse::Fn(Content));
@@ -23,4 +23,4 @@ impl Struct {
 
 use std::sync::Arc;
 
-use super::{Hosts, Struct};
+use super::{Hosts, ResolverTokio};

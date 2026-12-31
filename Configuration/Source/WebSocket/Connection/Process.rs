@@ -19,7 +19,7 @@
 pub(super) async fn Fn(
 	Envelope:Value,
 
-	Registry:&Arc<Registry::Struct>,
+	Registry:&Arc<Registry::WebSocketRegistry>,
 ) -> Option<Value> {
 	match Envelope {
 		Value::Array(Items) => {

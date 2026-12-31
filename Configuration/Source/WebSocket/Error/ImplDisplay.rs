@@ -10,7 +10,7 @@
 //! - The message is the flattened text `invoke` returns in its `Result<Value,
 //!   String>` signature.
 
-impl std::fmt::Display for Enum {
+impl std::fmt::Display for WebSocketErrorEnum {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Timeout { Method, Identifier, Millis } => {
@@ -31,4 +31,4 @@ impl std::fmt::Display for Enum {
 	}
 }
 
-use super::Enum;
+use super::WebSocketErrorEnum;

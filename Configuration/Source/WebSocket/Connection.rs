@@ -54,9 +54,9 @@ mod Tests;
 pub(crate) async fn Fn(
 	Stream:TcpStream,
 
-	Secret:Option<Secret::Struct>,
+	Secret:Option<Secret::WebSocketSecret>,
 
-	Registry:Arc<Registry::Struct>,
+	Registry:Arc<Registry::WebSocketRegistry>,
 ) -> Result<()> {
 	let (mut Sink, mut Source) = match Secret {
 		Some(Secret) => {

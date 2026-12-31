@@ -16,7 +16,7 @@
 //!   warned about by those callers.
 
 /// In-flight request map from request identifier to its reply channel.
-pub type Type = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;
+pub type WebSocketPending = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;
 
 use std::sync::Arc;
 

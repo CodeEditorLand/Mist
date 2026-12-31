@@ -2,7 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
-	let Resolver = Struct::New(0)
+	let Resolver = ResolverTokio::New(0)
 		.WithHosts("127.0.0.9 loopback.test\n2001:db8::9 v6.test\n");
 
 	assert_eq!(
@@ -26,4 +26,4 @@ async fn Fn() {
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
-use super::super::Struct;
+use super::super::ResolverTokio;

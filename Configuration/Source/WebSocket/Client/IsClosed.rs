@@ -8,7 +8,7 @@
 //!
 //! - Reads the relaxed atomic flag only; it does not probe the socket.
 
-impl Struct {
+impl WebSocketClient {
 	/// Returns `true` if the WebSocket connection has been closed.
 	///
 	/// Once closed, further [`invoke`](Self::invoke) and
@@ -21,4 +21,4 @@ impl Struct {
 
 use std::sync::atomic::Ordering;
 
-use super::Struct;
+use super::WebSocketClient;

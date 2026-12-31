@@ -27,7 +27,7 @@
 //!   lookup of the CNAME target itself starts a fresh lookup. DNSSEC is not
 //!   validated.
 
-impl Struct {
+impl ResolverTokio {
 	/// Resolves one FQDN candidate through the loopback server.
 	pub(super) async fn ResolveCandidate(
 		&self,
@@ -173,4 +173,4 @@ use std::{net::SocketAddr, time::Duration};
 use anyhow::{Result, anyhow};
 use hickory_proto::rr::{Name, RecordType};
 
-use super::{Cache, MaxCnameHops, Reply, Struct};
+use super::{Cache, MaxCnameHops, Reply, ResolverTokio};

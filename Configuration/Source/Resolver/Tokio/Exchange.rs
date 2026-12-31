@@ -16,7 +16,7 @@
 //!   recursive-desired `hickory-proto` query. Response-code interpretation
 //!   belongs to `Reply::Fn` / `ResolveRecords`.
 
-impl Struct {
+impl ResolverTokio {
 	/// Sends one question to the loopback server, falling back to TCP when
 	/// the UDP reply is truncated.
 	pub(super) async fn Exchange(
@@ -61,4 +61,4 @@ use hickory_proto::{
 	rr::{Name, RecordType},
 };
 
-use super::{Struct, TCPExchange, UDPExchange, Wire};
+use super::{ResolverTokio, TCPExchange, UDPExchange, Wire};

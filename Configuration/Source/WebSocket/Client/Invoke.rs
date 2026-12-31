@@ -20,7 +20,7 @@
 //! - `MUST NOT` outlive its request: the deadline is local to `invoke`'s
 //!   future, so no timer survives a settled request.
 
-impl Struct {
+impl WebSocketClient {
 	/// Invokes a remote method.
 	///
 	/// Returns the result Value or an error string. Pending requests
@@ -48,7 +48,7 @@ impl Struct {
 		if self.Closed.load(Ordering::Relaxed) {
 			tracing::warn!(target:"Mist::WebSocket", "invoke({}) rejected: connection already closed", Method);
 
-			return Err(Error::Enum::ConnectionClosed.to_string());
+			return Err(Error::WebSocketErrorEnum::ConnectionClosed.to_string());
 		}
 
 		let Identifier = self.NextIdentifier.fetch_add(1, Ordering::Relaxed);
@@ -74,7 +74,7 @@ impl Struct {
 
 				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) send failed: {}", Method, Identifier, Error);
 
-				return Err(Error::Enum::SendFailed.to_string());
+				return Err(Error::WebSocketErrorEnum::SendFailed.to_string());
 			},
 
 			Ok(_) => {},
@@ -107,7 +107,7 @@ impl Struct {
 
 				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) request cancelled: response channel closed", Method, Identifier);
 
-				Err(Error::Enum::Cancelled.to_string())
+				Err(Error::WebSocketErrorEnum::Cancelled.to_string())
 			},
 
 			Err(_) => {
@@ -121,7 +121,7 @@ impl Struct {
 					tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) timed out but pending entry was already removed (settled concurrently)", Method, Identifier);
 				}
 
-				let Error = Error::Enum::Timeout {
+				let Error = Error::WebSocketErrorEnum::Timeout {
 					Identifier,
 
 					Method:Method.to_string(),
@@ -146,5 +146,5 @@ use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
 use super::{
 	super::{Error, Timeout},
-	Struct,
+	WebSocketClient,
 };

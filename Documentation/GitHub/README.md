@@ -94,7 +94,7 @@ workbench/backend path. It is a `Rust` library embedded by
 | `Configuration/Source/Resolver/Loopback.rs`    | `reqwest::dns::Resolve` short-circuit for `editor.land`                                                                      |
 | `Configuration/Source/Resolver/Land.rs`        | Builds the `Resolver::Tokio` struct                                                                                          |
 | `Configuration/Source/Resolver/Tokio.rs`       | Loopback DNS client: UDP retry, TCP fallback on TC, CNAME following, A/AAAA and typed records, TTL cache                     |
-| `Configuration/Source/WebSocket.rs`            | `JSON-RPC` over `WebSocket`; re-exports `Dispatch` and `Runtime`                                                             |
+| `Configuration/Source/WebSocket.rs`            | `JSON-RPC` over `WebSocket`; declares the WebSocket child modules                                                             |
 | `Configuration/Source/WebSocket/Serve.rs`      | Loopback WebSocket listener                                                                                                  |
 | `Configuration/Source/WebSocket/Authorize.rs`  | Upgrade gate (header, query parameter, subprotocol)                                                                          |
 | `Configuration/Source/WebSocket/Connection.rs` | One accepted connection: frames, batches, notifications                                                                      |

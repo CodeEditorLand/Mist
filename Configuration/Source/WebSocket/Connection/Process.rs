@@ -56,4 +56,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::{super::super::Dispatch::Registry, Dispatch, InvalidRequest};
+use super::{super::Registry, Dispatch, InvalidRequest};

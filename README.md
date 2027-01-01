@@ -313,9 +313,7 @@ graph LR
 | Resolver Loopback        | `Configuration/Source/Resolver/Loopback.rs`             | `reqwest::dns::Resolve` short-circuit: `editor.land` and `*.editor.land` answer `127.0.0.1`; out-of-zone names yield no address.                                                                            |
 | Resolver Land            | `Configuration/Source/Resolver/Land.rs`                 | Builds the `Resolver::Tokio` struct that queries `127.0.0.1:<Port>`.                                                                                                                                        |
 | Resolver Tokio           | `Configuration/Source/Resolver/Tokio.rs`                | Loopback DNS client resolver: UDP retry, TCP fallback on TC, CNAME following, `A`/`AAAA` and typed records, TTL cache, opt-in search/hosts; no DNSSEC validation.                                           |
-| WebSocket                | `Configuration/Source/WebSocket.rs`                     | `JSON`-RPC over `WebSocket`; re-exports `Dispatch` and `Runtime`.                                                                                                                                           |
-| WebSocket Dispatch       | `Configuration/Source/WebSocket/Dispatch.rs`            | Router for `Authorize`, `Credential`, `Fallback`, `Handler` and `Registry`.                                                                                                                                 |
-| WebSocket Runtime        | `Configuration/Source/WebSocket/Runtime.rs`             | Router for `Client`, `Connection`, `Error`, `Pending`, `Secret`, `Serve` and `Timeout`.                                                                                                                     |
+| WebSocket                | `Configuration/Source/WebSocket.rs`                     | `JSON`-RPC over `WebSocket`; declares the WebSocket child modules.                                                                                                                                           |
 | WebSocket Serve          | `Configuration/Source/WebSocket/Serve.rs`               | The loopback listener; `Secret:Some` enforces upgrade auth, `Secret:None` accepts every loopback connection unchecked; emits one `land:mist:server:start` telemetry event per bind (OTLP-only, dev-opt-in). |
 | WebSocket Authorize      | `Configuration/Source/WebSocket/Authorize.rs`           | The upgrade gate: header, query parameter or subprotocol; otherwise `403 Forbidden`; echoes a matched subprotocol.                                                                                          |
 | WebSocket Client         | `Configuration/Source/WebSocket/Client.rs`              | The client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect` and `IsClosed`.                                                                                                            |
@@ -375,8 +373,6 @@ Mist/
 │       │   └── Tokio.rs            # Loopback DNS client: UDP/TCP, CNAME, cache
 │       ├── WebSocket.rs            # JSON-RPC over WebSocket
 │       └── WebSocket/
-│           ├── Dispatch.rs         # Authorize, Credential, Fallback, Handler, Registry
-│           ├── Runtime.rs          # Client, Connection, Error, Pending, Secret, Serve, Timeout
 │           ├── Authorize.rs        # Upgrade gate: header, query or subprotocol
 │           ├── Client.rs           # Client: connect, invoke, notify, reconnect
 │           ├── Connection.rs       # One accepted connection: frames, batches, notifications

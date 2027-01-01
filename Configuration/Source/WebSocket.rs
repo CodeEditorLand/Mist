@@ -27,23 +27,39 @@
 //!
 //! Because: it removes the Tauri-invoke plus Mountain-gRPC double hop on
 //! extension-API traffic for the Sky <-> Cocoon direct path.
-//!
-//! ## Categories
-//!
-//! - `Dispatch` groups `Authorize`, `Credential`, `Fallback`, `Handler` and
-//!   `Registry`.
-//! - `Runtime` groups `Client`, `Connection`, `Error`, `Pending`, `Secret`,
-//!   `Serve` and `Timeout`.
-//!
-//! Both categories are public and re-exported at this root, so every original
-//! path (`WebSocket::<Child>`) remains valid.
-//!
-//! Schema index: this file declares its category routers and holds no
-//! definition of its own.
 
-pub mod Dispatch;
+#[path = "WebSocket/Authorize.rs"]
+pub mod Authorize;
 
-pub mod Runtime;
+#[path = "WebSocket/Credential.rs"]
+pub mod Credential;
 
-pub use Dispatch::*;
-pub use Runtime::*;
+#[path = "WebSocket/Fallback.rs"]
+pub mod Fallback;
+
+#[path = "WebSocket/Handler.rs"]
+pub mod Handler;
+
+#[path = "WebSocket/Registry.rs"]
+pub mod Registry;
+
+#[path = "WebSocket/Client.rs"]
+pub mod Client;
+
+#[path = "WebSocket/Connection.rs"]
+pub mod Connection;
+
+#[path = "WebSocket/Error.rs"]
+pub mod Error;
+
+#[path = "WebSocket/Pending.rs"]
+pub mod Pending;
+
+#[path = "WebSocket/Secret.rs"]
+pub mod Secret;
+
+#[path = "WebSocket/Serve.rs"]
+pub mod Serve;
+
+#[path = "WebSocket/Timeout.rs"]
+pub mod Timeout;

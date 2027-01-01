@@ -154,7 +154,7 @@ adds the `WebSocket` transport. Without either feature, only `Template`,
 | `Configuration/Source/Resolver/Loopback.rs`             | `reqwest::dns::Resolve` short-circuit for `editor.land`                                 |
 | `Configuration/Source/Resolver/Land.rs`                 | Builds the `Resolver::Tokio` struct                                                     |
 | `Configuration/Source/Resolver/Tokio.rs`                | Loopback DNS client: UDP retry, TCP fallback, CNAME, typed records, TTL cache           |
-| `Configuration/Source/WebSocket.rs`                     | `JSON-RPC` over `WebSocket`; re-exports `Dispatch` and `Runtime`                        |
+| `Configuration/Source/WebSocket.rs`                     | `JSON-RPC` over `WebSocket`; declares the WebSocket child modules                        |
 | `Configuration/Source/WebSocket/Serve.rs`               | Loopback WebSocket listener                                                             |
 | `Configuration/Source/WebSocket/Authorize.rs`           | Upgrade gate (header, query parameter, subprotocol)                                     |
 | `Configuration/Source/WebSocket/Connection.rs`          | One accepted connection; dispatch, batches, notifications                               |

@@ -105,4 +105,4 @@ use std::sync::Arc;
 use anyhow::Result;
 use tokio::net::TcpListener;
 
-use super::{super::Dispatch::Registry, Connection, Secret};
+use super::{Registry, Connection, Secret};

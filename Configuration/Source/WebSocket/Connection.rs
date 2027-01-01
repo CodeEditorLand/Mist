@@ -147,7 +147,4 @@ use tokio_tungstenite::{
 	},
 };
 
-use super::{
-	super::Dispatch::{Authorize, Registry},
-	Secret,
-};
+use super::{Authorize, Registry, Secret};

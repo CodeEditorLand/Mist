@@ -1,6 +1,6 @@
-# Changelog - [Mist][Mist] 🌫️
+# Changelog - [`Mist`][Mist] 🌫️
 
-[Mist][Mist] 🌫️ is our DNS isolation element - the Hickory-DNS-backed
+[`Mist`][Mist] 🌫️ is our DNS isolation element - the Hickory-DNS-backed
 authoritative server that resolves `*.editor.land` to loopback so the editor's
 private network traffic never leaks to an external resolver. This file records
 what we built in our voice, version by version. Format adapted from
@@ -8,7 +8,7 @@ what we built in our voice, version by version. Format adapted from
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We tightened [Mist][Mist] 🌫️'s API surface and brought it in line with the
+We tightened [`Mist`][Mist] 🌫️'s API surface and brought it in line with the
 project's naming rules during the workbench-lift cycle.
 
 ### Added
@@ -37,7 +37,7 @@ project's naming rules during the workbench-lift cycle.
 
 ## [v2.0] - Editor Launch (DNS Isolation Introduced, Q1 2026)
 
-The pivotal cycle. [Mist][Mist] 🌫️ was introduced as a brand-new element on
+The pivotal cycle. [`Mist`][Mist] 🌫️ was introduced as a brand-new element on
 **2026-02-27** to give the fleet a private DNS surface.
 
 ### Added
@@ -55,11 +55,11 @@ The pivotal cycle. [Mist][Mist] 🌫️ was introduced as a brand-new element 
     - **`ForwardSecurity.rs`** - forward allowlist restricting external DNS
       queries to trusted domains (`update.editor.land`, `cdn.crashlytics.com`).
     - **`Library.rs`** - public API: `Start()` and `DNSPort()`.
-- **Integration**: [Mountain][Mountain] ⛰️ starts the DNS server during init and
+- **Integration**: [`Mountain`][Mountain] ⛰️ starts the DNS server during init and
   exposes the port via `DNSPort` managed state; [`Air`][Air] 🪁 uses it for secure
-  HTTP; [SideCar][SideCar] 🚃 spawns Node.js sidecars with DNS override
+  HTTP; [`SideCar`][SideCar] 🚃 spawns Node.js sidecars with DNS override
   configuration; [`Cocoon`][Cocoon] 🦋 resolves `editor.land` for its gRPC link to
-  [Mountain][Mountain] ⛰️ through this server.
+  [`Mountain`][Mountain] ⛰️ through this server.
 
 ### Changed
 
@@ -70,7 +70,7 @@ The pivotal cycle. [Mist][Mist] 🌫️ was introduced as a brand-new element 
 
 ## [v1.x] - Pre-DNS Scaffold (April 2025 - January 2026)
 
-[Mist][Mist] 🌫️ existed as a placeholder repository through this entire window.
+[`Mist`][Mist] 🌫️ existed as a placeholder repository through this entire window.
 Five total commits, all unlabelled scaffolding pushes (`a351282` 2025-04-16,
 `24fbde8` 2025-06-02, `de354f6` 2025-06-09 README deletion, `49bd47e`
 2025-09-12, `e9428e0` 2026-01-26). The DNS implementation arrived in v2.0 with

@@ -303,7 +303,7 @@ backoff in [`Mist`][Mist] 🌫️.
 `TierWebSocket=Mist` and registers a fallback handler that bridges every method
 into `MountainIPCInvoke`. [`Grove`][Grove] 🌳 enables the `websocket` feature
 and connects through `Transport::Channel::MistTransport`; [`Wind`][Wind] 🍃
-carries the browser-side [Mist][Mist] 🌫️ WebSocket transport.
+carries the browser-side [`Mist`][Mist] 🌫️ WebSocket transport.
 
 ---
 
@@ -332,7 +332,7 @@ sequenceDiagram
 1. [`Mountain`][Mountain] ⛰️ checks `Mist::Function::Enabled_Value::Fn` against
    `MistDNS`. When enabled, it calls `Mist::Function::Start::Fn(5380)` and falls
    back to `Start::Fn(0)` on error; the returned port is stored in
-   [Mountain][Mountain] ⛰️'s `DNSPort` managed state.
+   [`Mountain`][Mountain] ⛰️'s `DNSPort` managed state.
 2. `Function::Start::Fn` refuses unless `Function::Enabled::Fn` holds, and
    refuses a second start because `Function::DNSPort::Const` is write-once.
 3. The detached server thread binds UDP on `127.0.0.1:<preferred>`; a busy or
@@ -363,7 +363,7 @@ sequenceDiagram
   the WebSocket server
 - [Grove][GroveArchitecture] 🌳 - transport layer; its `websocket` feature
   compiles `Mist::WebSocket`
-- [Wind][WindArchitecture] 🍃 - browser bridge; its [Mist][Mist] 🌫️ WebSocket
+- [Wind][WindArchitecture] 🍃 - browser bridge; its [`Mist`][Mist] 🌫️ WebSocket
   transport is the direct client
 - [RustInfrastructure][RustInfrastructure] - `Rust` backend components
 - [Shim][Shim] - deep-shim interception system

@@ -1,6 +1,6 @@
-# [Mist][Mist] 🌫️ - Deep Dive
+# [`Mist`][Mist] 🌫️ - Deep Dive
 
-[Mist][Mist] 🌫️ provides the DNS isolation and local WebSocket transport layer
+[`Mist`][Mist] 🌫️ provides the DNS isolation and local WebSocket transport layer
 within the Land ecosystem. [**Mist**][Mist] 🌫️ serves the authoritative
 `editor.land` zone on loopback, refuses every out-of-zone name, and runs a local
 `JSON-RPC` `WebSocket` transport for the direct workbench/backend path.
@@ -21,7 +21,7 @@ within the Land ecosystem. [**Mist**][Mist] 🌫️ serves the authoritative
 
 ## Architecture 🏗️
 
-[Mist][Mist] 🌫️ is a Rust library built on Hickory DNS. It exposes a public API
+[`Mist`][Mist] 🌫️ is a Rust library built on Hickory DNS. It exposes a public API
 for starting the server, querying the bound port, and constructing resolvers.
 The DNS catalog contains one zone: an authoritative `editor.land` zone. There is
 no allowlist and no upstream forwarder.
@@ -153,14 +153,14 @@ and the `AD` flag is never trusted.
 
 1. [`Mountain`][Mountain] ⛰️ checks `Mist::Function::Enabled_Value::Fn` against
    `MistDNS`.
-2. When enabled, [Mountain][Mountain] ⛰️ calls `Mist::Function::Start::Fn(5380)`
+2. When enabled, [`Mountain`][Mountain] ⛰️ calls `Mist::Function::Start::Fn(5380)`
    in a blocking task, falling back to `Start::Fn(0)` on error.
 3. `Start::Fn` binds UDP on `127.0.0.1:<preferred>` (or an OS-assigned ephemeral
    port), reads the bound port, binds TCP on the same port, builds the catalog
    with `Server::Build::Fn`, registers both sockets on a Hickory `Server`, and
    reports the bound port over an `mpsc` channel.
 4. `Start::Fn` sets `Function::DNSPort::Const` and returns the real bound port;
-   [Mountain][Mountain] ⛰️ stores the port in its `DNSPort` managed state.
+   [`Mountain`][Mountain] ⛰️ stores the port in its `DNSPort` managed state.
 5. `Server::Serve::Fn` is the async bind-and-serve path used by tests and
    embedders. It checks the requested address, the bound UDP socket, and the
    bound TCP listener are loopback, registers both sockets, and awaits
@@ -258,9 +258,9 @@ reader task ignores malformed frames and frames whose `id` is not a number.
 | :-------------------------- | :---------------- | :----------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Consumer          | `Mist::Function::Start::Fn(5380)` / `Mist::WebSocket::Serve::Fn`               | Starts the DNS server in a blocking task with a `Start::Fn(0)` fallback; stores the bound port in `DNSPort` managed state; starts the WebSocket server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and registers a fallback that bridges methods into `MountainIPCInvoke` |
 | [**Air**][Air] 🪁           | Consumer          | `Mist::Resolver::Loopback` under its `MistDNS` feature                         | `SecuredClientBuilder` attaches `Mist::Resolver::Loopback::ResolverLoopback::New(<DNSPort>)` when `Mist::Function::Enabled::Fn()` holds; `HTTP::DNSPort()` reads `Mist::Function::Port::Fn()`                                                                                                                                               |
-| [**Grove**][Grove] 🌳       | Consumer          | [`Mist`][Mist] 🌫️'s `WebSocket` feature ([Grove][Grove]'s `websocket` feature) | `Transport::Channel::MistTransport` dials `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present, reconnects with 100/200/400/1000/2000 ms backoff, and retries the invoke or notify once                                                                                                                      |
-| [**Wind**][Wind] 🍃         | Consumer          | [`Wind`][Wind]'s [Mist][Mist] 🌫️ WebSocket transport module                    | Browser-side direct transport; `Initialize(port, secret)` sets the target, `invoke` has a per-call deadline (default `5000 ms`, ceiling `15000 ms`), and reconnect uses backoff; `TauriMainProcessService` delegates to it                                                                                                                  |
-| [**Sky**][Sky] 🌌           | Indirect consumer | [`Wind`][Wind] 🍃 transport                                                    | Initializes the [Mist][Mist] 🌫️ WebSocket through [`Wind`][Wind]'s bootstrap                                                                                                                                                                                                                                                                |
+| [**Grove**][Grove] 🌳       | Consumer          | [`Mist`][Mist] 🌫️'s `WebSocket` feature ([`Grove`][Grove]'s `websocket` feature) | `Transport::Channel::MistTransport` dials `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present, reconnects with 100/200/400/1000/2000 ms backoff, and retries the invoke or notify once                                                                                                                      |
+| [**Wind**][Wind] 🍃         | Consumer          | [`Wind`][Wind]'s [`Mist`][Mist] 🌫️ WebSocket transport module                    | Browser-side direct transport; `Initialize(port, secret)` sets the target, `invoke` has a per-call deadline (default `5000 ms`, ceiling `15000 ms`), and reconnect uses backoff; `TauriMainProcessService` delegates to it                                                                                                                  |
+| [**Sky**][Sky] 🌌           | Indirect consumer | [`Wind`][Wind] 🍃 transport                                                    | Initializes the [`Mist`][Mist] 🌫️ WebSocket through [`Wind`][Wind]'s bootstrap                                                                                                                                                                                                                                                                |
 | [**SideCar**][SideCar] 🚃   | Not a consumer    | Separate Element                                                               | Vendors `Node.js` runtimes; it does not depend on [`Mist`][Mist] 🌫️                                                                                                                                                                                                                                                                         |
 
 [`Mist`][Mist] 🌫️ is a library, not a binary. [`Mountain`][Mountain] ⛰️ and

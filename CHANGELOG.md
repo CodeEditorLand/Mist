@@ -58,7 +58,7 @@ The pivotal cycle. [Mist][Mist] 🌫️ was introduced as a brand-new element 
 - **Integration**: [Mountain][Mountain] ⛰️ starts the DNS server during init and
   exposes the port via `DNSPort` managed state; [`Air`][Air] 🪁 uses it for secure
   HTTP; [SideCar][SideCar] 🚃 spawns Node.js sidecars with DNS override
-  configuration; [Cocoon][Cocoon] 🦋 resolves `editor.land` for its gRPC link to
+  configuration; [`Cocoon`][Cocoon] 🦋 resolves `editor.land` for its gRPC link to
   [Mountain][Mountain] ⛰️ through this server.
 
 ### Changed

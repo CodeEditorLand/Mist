@@ -16,10 +16,12 @@
 //!   later by `Message::from_vec`. Only timeouts are retried.
 
 pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Vec<u8>> {
+
 	let RequestBytes = Request.to_vec()?;
 
 	let Socket = UdpSocket::bind(SocketAddr::new(
 		IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
+
 		0,
 	))
 	.await?;
@@ -61,6 +63,7 @@ pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Vec<u8>> {
 
 	Err(anyhow!(
 		"DNS query to {Server} timed out after {} UDP attempts",
+
 		MaxAttempts::Const
 	))
 }
@@ -68,7 +71,9 @@ pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Vec<u8>> {
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use anyhow::{Result, anyhow};
+
 use hickory_proto::op::Message;
+
 use tokio::{net::UdpSocket, time::timeout};
 
 use super::{MaxAttempts, MaxResponse, QueryTimeout, Wire};

@@ -21,10 +21,12 @@
 ///
 /// Returns `Err` when the zone records cannot be built or loaded.
 pub fn Fn() -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
+
 	Handler::Fn(Record::Checked("editor.land.")?, Record::Fn()?)
 }
 
 use anyhow::Result;
+
 use hickory_server::{
 	net::runtime::TokioRuntimeProvider,
 	store::in_memory::InMemoryZoneHandler,

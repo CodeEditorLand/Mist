@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let AName = Name::from_ascii("a.example.test.").unwrap();
 
 	let BName = Name::from_ascii("b.example.test.").unwrap();
@@ -14,19 +15,25 @@ fn Fn() {
 
 	Chained.add_answer(Record::from_rdata(
 		AName.clone(),
+
 		300,
+
 		RData::CNAME(CNAME(BName.clone())),
 	));
 
 	Chained.add_answer(Record::from_rdata(
 		BName.clone(),
+
 		200,
+
 		RData::CNAME(CNAME(CName.clone())),
 	));
 
 	Chained.add_answer(Record::from_rdata(
 		CName.clone(),
+
 		100,
+
 		RData::A(A::new(192, 0, 2, 7)),
 	));
 
@@ -46,7 +53,9 @@ fn Fn() {
 
 	Dangling.add_answer(Record::from_rdata(
 		AName.clone(),
+
 		300,
+
 		RData::CNAME(CNAME(BName.clone())),
 	));
 
@@ -64,13 +73,17 @@ fn Fn() {
 
 	Loop.add_answer(Record::from_rdata(
 		AName.clone(),
+
 		60,
+
 		RData::CNAME(CNAME(BName.clone())),
 	));
 
 	Loop.add_answer(Record::from_rdata(
 		BName.clone(),
+
 		60,
+
 		RData::CNAME(CNAME(AName.clone())),
 	));
 
@@ -80,7 +93,9 @@ fn Fn() {
 
 	SelfLoop.add_answer(Record::from_rdata(
 		AName.clone(),
+
 		60,
+
 		RData::CNAME(CNAME(AName.clone())),
 	));
 
@@ -91,7 +106,9 @@ fn Fn() {
 	for Index in 0..=MaxCnameHops::Const {
 		TooLong.add_answer(Record::from_rdata(
 			Name::from_ascii(format!("n{Index}.example.test.")).unwrap(),
+
 			60,
+
 			RData::CNAME(CNAME(
 				Name::from_ascii(format!("n{}.example.test.", Index + 1))
 					.unwrap(),
@@ -108,7 +125,9 @@ fn Fn() {
 	for Index in 0..MaxCnameHops::Const {
 		AtBound.add_answer(Record::from_rdata(
 			Name::from_ascii(format!("n{Index}.example.test.")).unwrap(),
+
 			60,
+
 			RData::CNAME(CNAME(
 				Name::from_ascii(format!("n{}.example.test.", Index + 1))
 					.unwrap(),
@@ -119,7 +138,9 @@ fn Fn() {
 	AtBound.add_answer(Record::from_rdata(
 		Name::from_ascii(format!("n{}.example.test.", MaxCnameHops::Const))
 			.unwrap(),
+
 		60,
+
 		RData::A(A::new(192, 0, 2, 7)),
 	));
 

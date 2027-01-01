@@ -12,6 +12,7 @@
 //! - Malformed frames and frames whose `id` is not a number are ignored.
 
 impl WebSocketClient {
+
 	/// Spawns the reader task: drains incoming frames and resolves pending
 	/// request senders by id; marks the client closed and drains pending
 	/// requests when the stream ends.
@@ -24,6 +25,7 @@ impl WebSocketClient {
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 			while let Some(MessageResult) = Source.next().await {
 				match M!(Take_Ok_Or(MessageResult, M, _, break)) {
@@ -35,6 +37,7 @@ impl WebSocketClient {
 										match SelfForReader
 											.Pending
 											.remove(&Identifier)
+
 										{
 											Some(Sender) => {
 												if Sender
@@ -61,6 +64,7 @@ impl WebSocketClient {
 														},
 													)
 													.is_err()
+
 												{
 													tracing::warn!(target:"Mist::WebSocket", "reader: reply channel closed for request {} (late reply after timeout/cancel)", Identifier);
 												}
@@ -97,13 +101,16 @@ impl WebSocketClient {
 			for Identifier in Keys {
 				if M!(Let_Some(
 					SelfForReader.Pending.remove(&Identifier),
+
 					Sender,
+
 					{
 						continue;
 					}
 				))
 				.send(Err("connection closed".into()))
 				.is_err()
+
 				{
 					tracing::warn!(target:"Mist::WebSocket", "drain: reply channel closed for pending request {}", Identifier);
 				}
@@ -117,8 +124,11 @@ impl WebSocketClient {
 use std::sync::{Arc, atomic::Ordering};
 
 use futures_util::{StreamExt, stream::SplitStream};
+
 use serde_json::Value;
+
 use tokio::net::TcpStream;
+
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,

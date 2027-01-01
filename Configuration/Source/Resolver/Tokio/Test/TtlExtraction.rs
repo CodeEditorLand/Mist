@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Owner = Name::from_ascii("ttl.example.test.").unwrap();
 
 	let Alias = Name::from_ascii("alias.example.test.").unwrap();
@@ -10,19 +11,25 @@ fn Fn() {
 
 	Response.add_answer(Record::from_rdata(
 		Alias.clone(),
+
 		30,
+
 		RData::CNAME(CNAME(Owner.clone())),
 	));
 
 	Response.add_answer(Record::from_rdata(
 		Owner.clone(),
+
 		45,
+
 		RData::A(A::new(192, 0, 2, 1)),
 	));
 
 	Response.add_answer(Record::from_rdata(
 		Owner.clone(),
+
 		90,
+
 		RData::A(A::new(192, 0, 2, 2)),
 	));
 
@@ -40,13 +47,17 @@ fn Fn() {
 
 	Direct.add_answer(Record::from_rdata(
 		Owner.clone(),
+
 		45,
+
 		RData::A(A::new(192, 0, 2, 1)),
 	));
 
 	Direct.add_answer(Record::from_rdata(
 		Owner.clone(),
+
 		90,
+
 		RData::A(A::new(192, 0, 2, 2)),
 	));
 
@@ -64,7 +75,9 @@ fn Fn() {
 
 	Zero.add_answer(Record::from_rdata(
 		Owner.clone(),
+
 		0,
+
 		RData::A(A::new(192, 0, 2, 3)),
 	));
 

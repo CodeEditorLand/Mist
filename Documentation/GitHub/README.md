@@ -67,10 +67,10 @@ workbench/backend path. It is a `Rust` library embedded by
 | `Mist::Server::Build::Fn()`                                | Build the catalog with one `editor.land.` handler                                                           |
 | `Mist::Server::Serve::Fn(<Catalog>, <Port>)`               | Async loopback bind-and-serve path                                                                          |
 | `Mist::Zone::Authority::Fn()`                              | Build the `editor.land.` zone handler                                                                       |
-| `Mist::Resolver::Loopback::ResolverLoopback::New(<Port>)`            | `reqwest` DNS override that short-circuits `*.editor.land` to `127.0.0.1`                                   |
+| `Mist::Resolver::Loopback::ResolverLoopback::New(<Port>)`  | `reqwest` DNS override that short-circuits `*.editor.land` to `127.0.0.1`                                   |
 | `Mist::Resolver::Land::Fn(<Port>)`                         | Build the `Resolver::Tokio` struct that queries `127.0.0.1:<Port>` over UDP with TCP fallback on truncation |
 | `Mist::WebSocket::Serve::Fn(<Port>, <Secret>, <Registry>)` | Loopback WebSocket listener                                                                                 |
-| `Mist::WebSocket::Client::WebSocketClient`                          | Client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect`, `IsClosed`                    |
+| `Mist::WebSocket::Client::WebSocketClient`                 | Client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect`, `IsClosed`                    |
 
 ---
 
@@ -94,7 +94,7 @@ workbench/backend path. It is a `Rust` library embedded by
 | `Configuration/Source/Resolver/Loopback.rs`    | `reqwest::dns::Resolve` short-circuit for `editor.land`                                                                      |
 | `Configuration/Source/Resolver/Land.rs`        | Builds the `Resolver::Tokio` struct                                                                                          |
 | `Configuration/Source/Resolver/Tokio.rs`       | Loopback DNS client: UDP retry, TCP fallback on TC, CNAME following, A/AAAA and typed records, TTL cache                     |
-| `Configuration/Source/WebSocket.rs`            | `JSON-RPC` over `WebSocket`; declares the WebSocket child modules                                                             |
+| `Configuration/Source/WebSocket.rs`            | `JSON-RPC` over `WebSocket`; declares the WebSocket child modules                                                            |
 | `Configuration/Source/WebSocket/Serve.rs`      | Loopback WebSocket listener                                                                                                  |
 | `Configuration/Source/WebSocket/Authorize.rs`  | Upgrade gate (header, query parameter, subprotocol)                                                                          |
 | `Configuration/Source/WebSocket/Connection.rs` | One accepted connection: frames, batches, notifications                                                                      |
@@ -153,17 +153,14 @@ workbench/backend path. It is a `Rust` library embedded by
 
 ## Documentation 📚
 
-- [Architecture](./Architecture.md) - DNS zone, refusal boundary, WebSocket
+- [Architecture][Architecture] - DNS zone, refusal boundary, WebSocket
   transport, and startup sequence
-- [Deep Dive](./DeepDive.md) - module details, data flow, wire protocol,
-  integration points, configuration, and limits
+- [Deep Dive][DeepDive] - module details, data flow, wire protocol, integration
+  points, configuration, and limits
 - [Rust API Documentation](https://rust.documentation.mist.editor.land/)
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
-  complete documentation index
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
-- [Shim](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md) -
-  deep-shim interception system
+- [Land Documentation][Land] - complete documentation index
+- [RustInfrastructure][RustInfrastructure] - `Rust` backend components
+- [Shim][Shim] - deep-shim interception system
 
 ---
 
@@ -175,7 +172,7 @@ workbench/backend path. It is a `Rust` library embedded by
 | [**Air**][Air] 🪁           | Attaches `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature              |
 | [**Grove**][Grove] 🌳       | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`             |
 | [**Wind**][Wind] 🍃         | Carries the browser-side [Mist][Mist] 🌫️ WebSocket transport                                         |
-| [**Sky**][Sky] 🌌           | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind] 🍃's bootstrap                        |
+| [**Sky**][Sky] 🌌           | Initializes the [Mist][Mist] 🌫️ WebSocket through [`Wind`][Wind] 🍃's bootstrap                      |
 | [**SideCar**][SideCar] 🚃   | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️                |
 
 ---
@@ -189,8 +186,8 @@ workbench/backend path. It is a `Rust` library embedded by
 | Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
 
 > This Element supports the Land deep-shim interception system. Gated behind
-> `TierShim` env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> `TierShim` env var (default: `None` - zero overhead). See the [Shim
+> documentation][Shim].
 
 **Shim Modules:** No shim-specific modules - events routed through
 [`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
@@ -206,22 +203,54 @@ workbench/backend path. It is a `Rust` library embedded by
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/DeepDive.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[GroveArchitecture]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/Architecture.md
+[WindArchitecture]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/Architecture.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md

@@ -129,8 +129,8 @@ sequenceDiagram
 **Resolver::Loopback** is the `reqwest` DNS override. It answers `editor.land`
 and any name ending in `.editor.land` with the constant `127.0.0.1:0` and
 consults no server. For any other name it yields an empty iterator, so `reqwest`
-falls through to system resolution. The port passed to `Loopback::ResolverLoopback::New`
-is reserved and unused.
+falls through to system resolution. The port passed to
+`Loopback::ResolverLoopback::New` is reserved and unused.
 
 **Resolver::Tokio** (built by `Resolver::Land::Fn(<Port>)`) queries
 `127.0.0.1:<Port>` over UDP with one retry after a timeout. When a reply carries
@@ -176,8 +176,8 @@ and the `AD` flag is never trusted.
    `Unknown method` error.
 4. The handler result becomes `{id, result}` or `{id, error}`. A notification
    (`id: null`) runs the handler and sends nothing.
-5. `Client::WebSocketClient::invoke` settles the pending entry, or returns a typed
-   `Timeout`, `Cancelled`, `ConnectionClosed`, or `SendFailed` error.
+5. `Client::WebSocketClient::invoke` settles the pending entry, or returns a
+   typed `Timeout`, `Cancelled`, `ConnectionClosed`, or `SendFailed` error.
 
 ---
 
@@ -209,11 +209,11 @@ logged at trace and ignored.
 | Subprotocol | `Sec-WebSocket-Protocol: <64-hex>` | Accepted and echoed as `Sec-WebSocket-Protocol`    |
 | None        | No valid form                      | `403 Forbidden` before any message is read         |
 
-`WebSocket::Secret::WebSocketSecret` is 32 random bytes from `rand::random`. `AsHex`
-produces 64 lowercase hex characters; `FromHex` parses 64 hex characters and
-rejects any other length. `WebSocket::Credential::Fn` always runs over the full
-expected length and folds a length mismatch into the same accumulator, so the
-comparison does not return early on the first differing byte.
+`WebSocket::Secret::WebSocketSecret` is 32 random bytes from `rand::random`.
+`AsHex` produces 64 lowercase hex characters; `FromHex` parses 64 hex characters
+and rejects any other length. `WebSocket::Credential::Fn` always runs over the
+full expected length and folds a length mismatch into the same accumulator, so
+the comparison does not return early on the first differing byte.
 
 `Secret:Some` enforces the upgrade gate. `Secret:None` accepts every loopback
 connection unchecked; callers that expose the listener beyond a trusted peer
@@ -221,12 +221,13 @@ should pass a secret.
 
 ### Registry and Handlers 🧰
 
-`WebSocket::Registry::WebSocketRegistry` is a concurrent `BBTreeMap<String, Handler::WebSocketHandlerType>`
-plus an optional fallback. `Register` inserts a handler for one method name and
-replaces an earlier handler with the same name. `RegisterDefault` sets the
-fallback invoked for a method with no registration; the fallback receives the
-method name alongside the params. `New` installs no fallback, so an unregistered
-method answers `{"error": "Unknown method: <Method>", "id": <id>}`.
+`WebSocket::Registry::WebSocketRegistry` is a concurrent
+`BBTreeMap<String, Handler::WebSocketHandlerType>` plus an optional fallback.
+`Register` inserts a handler for one method name and replaces an earlier handler
+with the same name. `RegisterDefault` sets the fallback invoked for a method
+with no registration; the fallback receives the method name alongside the
+params. `New` installs no fallback, so an unregistered method answers
+`{"error": "Unknown method: <Method>", "id": <id>}`.
 
 ### Client Surface 🧭
 
@@ -243,11 +244,11 @@ Each `invoke` has a deadline from `WebSocket::Timeout::Fn`. The default is
 `30 s`; `LAND_MIST_WS_TIMEOUT_MS` overrides it in milliseconds. A zero value
 falls back to one second with a warning, and a missing or unparsable value uses
 the default. `invoke` returns
-`Error::WebSocketErrorEnum::Timeout { Method, Identifier, Millis }`, `Cancelled`,
-`ConnectionClosed`, or `SendFailed` as a string. A timed-out request may still
-run on the peer; a late reply is warned about and dropped. Reconnect is
-explicit; [`Mist`][Mist] 🌫️ has no automatic retry or backoff. The reader task
-ignores malformed frames and frames whose `id` is not a number.
+`Error::WebSocketErrorEnum::Timeout { Method, Identifier, Millis }`,
+`Cancelled`, `ConnectionClosed`, or `SendFailed` as a string. A timed-out
+request may still run on the peer; a late reply is warned about and dropped.
+Reconnect is explicit; [`Mist`][Mist] 🌫️ has no automatic retry or backoff. The
+reader task ignores malformed frames and frames whose `id` is not a number.
 
 ---
 
@@ -256,10 +257,10 @@ ignores malformed frames and frames whose `id` is not a number.
 | Connecting Element          | Direction         | Mechanism                                                                      | Description                                                                                                                                                                                                                                                                                                                                 |
 | :-------------------------- | :---------------- | :----------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Consumer          | `Mist::Function::Start::Fn(5380)` / `Mist::WebSocket::Serve::Fn`               | Starts the DNS server in a blocking task with a `Start::Fn(0)` fallback; stores the bound port in `DNSPort` managed state; starts the WebSocket server on `127.0.0.1:5051` when `TierWebSocket=Mist`, exposes `MountainWebSocketSecret` and `MountainWebSocketPort`, and registers a fallback that bridges methods into `MountainIPCInvoke` |
-| [**Air**][Air] 🪁           | Consumer          | `Mist::Resolver::Loopback` under its `MistDNS` feature                         | `SecuredClientBuilder` attaches `Mist::Resolver::Loopback::ResolverLoopback::New(<DNSPort>)` when `Mist::Function::Enabled::Fn()` holds; `HTTP::DNSPort()` reads `Mist::Function::Port::Fn()`                                                                                                                                                         |
+| [**Air**][Air] 🪁           | Consumer          | `Mist::Resolver::Loopback` under its `MistDNS` feature                         | `SecuredClientBuilder` attaches `Mist::Resolver::Loopback::ResolverLoopback::New(<DNSPort>)` when `Mist::Function::Enabled::Fn()` holds; `HTTP::DNSPort()` reads `Mist::Function::Port::Fn()`                                                                                                                                               |
 | [**Grove**][Grove] 🌳       | Consumer          | [`Mist`][Mist] 🌫️'s `WebSocket` feature ([Grove][Grove]'s `websocket` feature) | `Transport::Channel::MistTransport` dials `ws://127.0.0.1:<port>` with the secret from `MountainWebSocketSecret` when present, reconnects with 100/200/400/1000/2000 ms backoff, and retries the invoke or notify once                                                                                                                      |
 | [**Wind**][Wind] 🍃         | Consumer          | [`Wind`][Wind]'s [Mist][Mist] 🌫️ WebSocket transport module                    | Browser-side direct transport; `Initialize(port, secret)` sets the target, `invoke` has a per-call deadline (default `5000 ms`, ceiling `15000 ms`), and reconnect uses backoff; `TauriMainProcessService` delegates to it                                                                                                                  |
-| [**Sky**][Sky] 🌌           | Indirect consumer | [`Wind`][Wind] 🍃 transport                                                    | Initializes the [Mist][Mist] 🌫️ WebSocket through [Wind][Wind]'s bootstrap                                                                                                                                                                                                                                                                  |
+| [**Sky**][Sky] 🌌           | Indirect consumer | [`Wind`][Wind] 🍃 transport                                                    | Initializes the [Mist][Mist] 🌫️ WebSocket through [`Wind`][Wind]'s bootstrap                                                                                                                                                                                                                                                                |
 | [**SideCar**][SideCar] 🚃   | Not a consumer    | Separate Element                                                               | Vendors `Node.js` runtimes; it does not depend on [`Mist`][Mist] 🌫️                                                                                                                                                                                                                                                                         |
 
 [`Mist`][Mist] 🌫️ is a library, not a binary. [`Mountain`][Mountain] ⛰️ and
@@ -339,22 +340,54 @@ no-op in release or when capture is off.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/DeepDive.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[GroveArchitecture]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/Architecture.md
+[WindArchitecture]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/Architecture.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md

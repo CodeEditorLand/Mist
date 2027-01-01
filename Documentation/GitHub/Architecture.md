@@ -154,7 +154,7 @@ adds the `WebSocket` transport. Without either feature, only `Template`,
 | `Configuration/Source/Resolver/Loopback.rs`             | `reqwest::dns::Resolve` short-circuit for `editor.land`                                 |
 | `Configuration/Source/Resolver/Land.rs`                 | Builds the `Resolver::Tokio` struct                                                     |
 | `Configuration/Source/Resolver/Tokio.rs`                | Loopback DNS client: UDP retry, TCP fallback, CNAME, typed records, TTL cache           |
-| `Configuration/Source/WebSocket.rs`                     | `JSON-RPC` over `WebSocket`; declares the WebSocket child modules                        |
+| `Configuration/Source/WebSocket.rs`                     | `JSON-RPC` over `WebSocket`; declares the WebSocket child modules                       |
 | `Configuration/Source/WebSocket/Serve.rs`               | Loopback WebSocket listener                                                             |
 | `Configuration/Source/WebSocket/Authorize.rs`           | Upgrade gate (header, query parameter, subprotocol)                                     |
 | `Configuration/Source/WebSocket/Connection.rs`          | One accepted connection; dispatch, batches, notifications                               |
@@ -270,8 +270,8 @@ message is read. The comparison is constant-time (`WebSocket::Credential::Fn`).
 When the subprotocol matched, the server echoes `Sec-WebSocket-Protocol: <hex>`.
 Browsers use the subprotocol form because they cannot set upgrade headers.
 
-`WebSocket::Secret::WebSocketSecret` is 32 random bytes, hex-encoded as 64 lowercase
-characters; `FromHex` rejects any other length.
+`WebSocket::Secret::WebSocketSecret` is 32 random bytes, hex-encoded as 64
+lowercase characters; `FromHex` rejects any other length.
 
 ### Wire Protocol 📨
 
@@ -282,15 +282,15 @@ characters; `FromHex` rejects any other length.
   replies are sent back as one JSON array; an all-notification batch sends
   nothing; an empty array answers one `Invalid Request` (`-32600`).
 - Binary frames are logged and ignored.
-- `WebSocket::Registry::WebSocketRegistry` maps method names to handlers and holds an
-  optional fallback. An unregistered method with no fallback answers
+- `WebSocket::Registry::WebSocketRegistry` maps method names to handlers and
+  holds an optional fallback. An unregistered method with no fallback answers
   `{"error": "Unknown method: <Method>", "id": <id>}`.
 
 ### Client Surface 🧭
 
-`WebSocket::Client::WebSocketClient` is the client side: `Connect` dials without a
-secret, `ConnectWithSecret` dials with `X-Land-Secret`, `Reconnect` re-dials the
-stored address explicitly, `invoke` sends a request and awaits its reply,
+`WebSocket::Client::WebSocketClient` is the client side: `Connect` dials without
+a secret, `ConnectWithSecret` dials with `X-Land-Secret`, `Reconnect` re-dials
+the stored address explicitly, `invoke` sends a request and awaits its reply,
 `notify` sends a one-way notification, and `IsClosed` reports the closed flag.
 Each `invoke` has a deadline from `WebSocket::Timeout::Fn`: the default is
 `30 s`, overridable with `LAND_MIST_WS_TIMEOUT_MS`; a zero value falls back to
@@ -357,19 +357,16 @@ sequenceDiagram
 
 ## Related Documentation 📚
 
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
-  background daemon; attaches `Mist::Resolver::Loopback` to secured HTTP clients
-  under its `MistDNS` feature
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  main backend; starts the DNS server and the WebSocket server
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) 🌳 -
-  transport layer; its `websocket` feature compiles `Mist::WebSocket`
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) 🍃 -
-  browser bridge; its [Mist][Mist] 🌫️ WebSocket transport is the direct client
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
-- [Shim](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md) -
-  deep-shim interception system
+- [Air][AirArchitecture] 🪁 - background daemon; attaches
+  `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature
+- [Mountain][MountainArchitecture] ⛰️ - main backend; starts the DNS server and
+  the WebSocket server
+- [Grove][GroveArchitecture] 🌳 - transport layer; its `websocket` feature
+  compiles `Mist::WebSocket`
+- [Wind][WindArchitecture] 🍃 - browser bridge; its [Mist][Mist] 🌫️ WebSocket
+  transport is the direct client
+- [RustInfrastructure][RustInfrastructure] - `Rust` backend components
+- [Shim][Shim] - deep-shim interception system
 
 ---
 
@@ -384,8 +381,7 @@ sequenceDiagram
 > This Element supports the Land deep-shim interception system. The shim
 > intercepts VS Code engine events at both the JavaScript prototype level (🟠
 > orange) and the application service level (🔵 blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> env var (default: `None` - zero overhead). See the [Shim documentation][Shim].
 
 **Shim Modules:** No shim-specific modules - events routed through
 [`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
@@ -401,22 +397,54 @@ sequenceDiagram
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/DeepDive.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[GroveArchitecture]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/Architecture.md
+[WindArchitecture]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/Architecture.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md

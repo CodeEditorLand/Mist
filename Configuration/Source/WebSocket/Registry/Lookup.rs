@@ -11,6 +11,7 @@
 //!   on dispatch.
 
 impl WebSocketRegistry {
+
 	/// The handler for `Method`, if one is registered.
 	pub async fn Lookup(&self, Method:&str) -> Option<Handler::WebSocketHandlerType> {
 		self.Handlers.get_cloned(Method)

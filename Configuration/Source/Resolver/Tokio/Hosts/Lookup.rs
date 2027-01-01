@@ -11,6 +11,7 @@
 //! - Exact name only: no wildcard, search suffix or CNAME handling.
 
 pub(crate) fn Fn(Table:&Table, NameText:&str) -> Option<Vec<SocketAddr>> {
+
 	let Key = NameText.trim().trim_end_matches('.').to_ascii_lowercase();
 
 	let Addresses = Table.get(&Key)?;

@@ -10,6 +10,7 @@
 //! - Test fixture only; no fallback is registered.
 
 pub(super) async fn Fn() -> Arc<Registry::WebSocketRegistry> {
+
 	let Registry = Registry::WebSocketRegistry::New();
 
 	Registry

@@ -171,8 +171,8 @@ workbench/backend path. It is a `Rust` library embedded by
 | [**Mountain**][Mountain] ⛰️ | Starts the DNS server and the WebSocket server; stores the bound DNS port in `DNSPort` managed state |
 | [**Air**][Air] 🪁           | Attaches `Mist::Resolver::Loopback` to secured HTTP clients under its `MistDNS` feature              |
 | [**Grove**][Grove] 🌳       | Enables its `websocket` feature and connects through `Transport::Channel::MistTransport`             |
-| [**Wind**][Wind] 🍃         | Carries the browser-side [`Mist`][Mist] 🌫️ WebSocket transport                                         |
-| [**Sky**][Sky] 🌌           | Initializes the [`Mist`][Mist] 🌫️ WebSocket through [`Wind`][Wind] 🍃's bootstrap                      |
+| [**Wind**][Wind] 🍃         | Carries the browser-side [`Mist`][Mist] 🌫️ WebSocket transport                                       |
+| [**Sky**][Sky] 🌌           | Initializes the [`Mist`][Mist] 🌫️ WebSocket through [`Wind`][Wind] 🍃's bootstrap                    |
 | [**SideCar**][SideCar] 🚃   | Separate Element; vendors `Node.js` runtimes and does not depend on [`Mist`][Mist] 🌫️                |
 
 ---

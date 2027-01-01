@@ -55,11 +55,11 @@ The pivotal cycle. [`Mist`][Mist] 🌫️ was introduced as a brand-new elemen
     - **`ForwardSecurity.rs`** - forward allowlist restricting external DNS
       queries to trusted domains (`update.editor.land`, `cdn.crashlytics.com`).
     - **`Library.rs`** - public API: `Start()` and `DNSPort()`.
-- **Integration**: [`Mountain`][Mountain] ⛰️ starts the DNS server during init and
-  exposes the port via `DNSPort` managed state; [`Air`][Air] 🪁 uses it for secure
-  HTTP; [`SideCar`][SideCar] 🚃 spawns Node.js sidecars with DNS override
-  configuration; [`Cocoon`][Cocoon] 🦋 resolves `editor.land` for its gRPC link to
-  [`Mountain`][Mountain] ⛰️ through this server.
+- **Integration**: [`Mountain`][Mountain] ⛰️ starts the DNS server during init
+  and exposes the port via `DNSPort` managed state; [`Air`][Air] 🪁 uses it for
+  secure HTTP; [`SideCar`][SideCar] 🚃 spawns Node.js sidecars with DNS override
+  configuration; [`Cocoon`][Cocoon] 🦋 resolves `editor.land` for its gRPC link
+  to [`Mountain`][Mountain] ⛰️ through this server.
 
 ### Changed
 
@@ -70,11 +70,11 @@ The pivotal cycle. [`Mist`][Mist] 🌫️ was introduced as a brand-new elemen
 
 ## [v1.x] - Pre-DNS Scaffold (April 2025 - January 2026)
 
-[`Mist`][Mist] 🌫️ existed as a placeholder repository through this entire window.
-Five total commits, all unlabelled scaffolding pushes (`a351282` 2025-04-16,
-`24fbde8` 2025-06-02, `de354f6` 2025-06-09 README deletion, `49bd47e`
-2025-09-12, `e9428e0` 2026-01-26). The DNS implementation arrived in v2.0 with
-the **2026-02-27** introduction above.
+[`Mist`][Mist] 🌫️ existed as a placeholder repository through this entire
+window. Five total commits, all unlabelled scaffolding pushes (`a351282`
+2025-04-16, `24fbde8` 2025-06-02, `de354f6` 2025-06-09 README deletion,
+`49bd47e` 2025-09-12, `e9428e0` 2026-01-26). The DNS implementation arrived in
+v2.0 with the **2026-02-27** introduction above.
 
 ## [v0.0] - Project Inception
 

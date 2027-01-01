@@ -28,12 +28,11 @@
 //!   validated.
 
 impl ResolverTokio {
-
 	/// Resolves one FQDN candidate through the loopback server.
 	pub(super) async fn ResolveCandidate(
 		&self,
 
-		Domain:&str,
+		Domain: &str,
 	) -> Result<Vec<SocketAddr>> {
 		let Key = Domain.to_ascii_lowercase();
 
@@ -45,9 +44,7 @@ impl ResolverTokio {
 
 			Cache::Get::Fn(
 				&Table,
-
 				&Key,
-
 				Hosted::Time::System_Clock::Instant_Now(),
 			)
 		} {
@@ -56,7 +53,7 @@ impl ResolverTokio {
 
 		let mut Current = Name::from_ascii(Domain)?.to_lowercase();
 
-		let mut Visited:Vec<Name> = vec![Current.clone()];
+		let mut Visited: Vec<Name> = vec![Current.clone()];
 
 		let mut Redirects = 0usize;
 
@@ -67,9 +64,9 @@ impl ResolverTokio {
 
 			let AOutcome = Reply::Fn(&AResponse, &Current)?;
 
-			let mut Addresses:Vec<SocketAddr> = Vec::new();
+			let mut Addresses: Vec<SocketAddr> = Vec::new();
 
-			let mut Follow:Option<Name> = None;
+			let mut Follow: Option<Name> = None;
 
 			match AOutcome {
 				Reply::Outcome::NxDomain | Reply::Outcome::Refused => {
@@ -101,9 +98,7 @@ impl ResolverTokio {
 
 									TtlBound = TtlBound.min(AAAAAnswer.Ttl);
 								} else if Addresses.is_empty()
-
 									&& AAAAAnswer.Follow.is_some()
-
 								{
 									Follow = AAAAAnswer.Follow;
 
@@ -112,7 +107,6 @@ impl ResolverTokio {
 							},
 
 							Ok(Reply::Outcome::NxDomain)
-
 							| Ok(Reply::Outcome::Refused) => {},
 
 							Err(Error) => {
@@ -136,13 +130,9 @@ impl ResolverTokio {
 					if let Ok(mut Table) = self.Cache.lock() {
 						Cache::Put::Fn(
 							&mut Table,
-
 							Key.clone(),
-
 							Addresses.clone(),
-
 							TtlBound,
-
 							Hosted::Time::System_Clock::Instant_Now(),
 						);
 					}
@@ -160,7 +150,6 @@ impl ResolverTokio {
 			if Redirects > MaxCnameHops::Const {
 				return Err(anyhow!(
 					"CNAME chain for {Domain} exceeds {} redirects",
-
 					MaxCnameHops::Const
 				));
 			}
@@ -168,7 +157,6 @@ impl ResolverTokio {
 			if Visited.contains(&Target) {
 				return Err(anyhow!(
 					"CNAME loop for {Domain} at {}",
-
 					Target.to_ascii()
 				));
 			}
@@ -183,7 +171,6 @@ impl ResolverTokio {
 use std::{net::SocketAddr, time::Duration};
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::rr::{Name, RecordType};
 
 use super::{Cache, MaxCnameHops, Reply, ResolverTokio};

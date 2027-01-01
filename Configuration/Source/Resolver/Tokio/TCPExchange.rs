@@ -18,8 +18,10 @@
 //!   error rather than an endless reconnect. The reply length is bounded by the
 //!   two-byte frame prefix (at most `65_535` bytes).
 
-pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Message> {
-
+pub(super) async fn Fn(
+	Server: SocketAddr,
+	Request: &Message,
+) -> Result<Message> {
 	let RequestBytes = Request.to_vec()?;
 
 	let Framed = Wire::Frame(&RequestBytes)?;
@@ -92,9 +94,7 @@ pub(super) async fn Fn(Server:SocketAddr, Request:&Message) -> Result<Message> {
 use std::net::SocketAddr;
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::op::Message;
-
 use tokio::{
 	io::{AsyncReadExt, AsyncWriteExt},
 	net::TcpStream,

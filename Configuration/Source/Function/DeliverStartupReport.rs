@@ -27,8 +27,7 @@
 /// normally reaches it and is returned to the application. The log only covers
 /// the case where the receiver vanished first.
 #[cfg(feature = "DNS")]
-pub(crate) fn Fn(Sender:&mpsc::Sender<Result<u16>>, Report:Result<u16>) {
-
+pub(crate) fn Fn(Sender: &mpsc::Sender<Result<u16>>, Report: Result<u16>) {
 	match Sender.send(Report) {
 		Err(SendError) => {
 			Hosted::Stdio::Warn::Fn(std::format_args!(

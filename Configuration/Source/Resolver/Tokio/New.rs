@@ -12,17 +12,16 @@
 //!   hosts file or resolver configuration is read.
 
 impl ResolverTokio {
-
 	/// Builds a resolver for the loopback DNS server on `Port`.
-	pub fn New(Port:u16) -> Self {
+	pub fn New(Port: u16) -> Self {
 		Self {
 			Port,
 
-			Cache:Arc::new(Mutex::new(Cache::Table::new())),
+			Cache: Arc::new(Mutex::new(Cache::Table::new())),
 
-			Search:Vec::new(),
+			Search: Vec::new(),
 
-			Hosts:Arc::new(Hosts::Table::new()),
+			Hosts: Arc::new(Hosts::Table::new()),
 		}
 	}
 }

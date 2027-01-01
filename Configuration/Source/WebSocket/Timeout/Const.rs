@@ -10,6 +10,6 @@
 //! - Fixed at 30 seconds; only the environment override changes the deadline.
 
 /// Configured per-request deadline; read by [`Fn`](super::Fn) alone.
-pub(super) const Const:Duration = Duration::from_secs(30);
+pub(super) const Const: Duration = Duration::from_secs(30);
 
 use std::time::Duration;

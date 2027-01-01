@@ -10,7 +10,6 @@
 //! - Refuses after close with `Err("connection closed")`.
 
 impl WebSocketClient {
-
 	/// Sends a one-way notification (no response expected).
 	///
 	/// # Parameters
@@ -24,9 +23,9 @@ impl WebSocketClient {
 	pub async fn notify(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Params:Value,
+		Params: Value,
 	) -> Result<(), String> {
 		if self.Closed.load(Ordering::Relaxed) {
 			return Err("connection closed".into());
@@ -46,9 +45,7 @@ impl WebSocketClient {
 use std::sync::atomic::Ordering;
 
 use futures_util::SinkExt;
-
 use serde_json::Value;
-
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
 use super::WebSocketClient;

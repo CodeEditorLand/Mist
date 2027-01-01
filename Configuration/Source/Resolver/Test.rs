@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - No network query is made; `Loopback::ResolverLoopback` short-circuits in memory.
+//! - No network query is made; `Loopback::ResolverLoopback` short-circuits in
+//!   memory.
 
 mod EditorLandDomainDetection;
 

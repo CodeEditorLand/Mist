@@ -14,9 +14,8 @@
 //!   performed.
 
 impl reqwest::dns::Resolve for ResolverTokio {
-
 	/// Resolves `Name` through the loopback DNS server.
-	fn resolve(&self, Name:reqwest::dns::Name) -> reqwest::dns::Resolving {
+	fn resolve(&self, Name: reqwest::dns::Name) -> reqwest::dns::Resolving {
 		let NameString = Name.as_str().to_string();
 
 		let Resolver = self.clone();

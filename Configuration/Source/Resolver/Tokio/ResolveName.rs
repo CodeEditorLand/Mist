@@ -20,7 +20,6 @@
 //!   overrides are opt-in (`WithSearchDomains` / `WithHosts`).
 
 impl ResolverTokio {
-
 	/// Resolves `NameText` through the configured hosts entries, search
 	/// domains and the loopback DNS server, returning addresses with port `0`.
 	///
@@ -31,7 +30,7 @@ impl ResolverTokio {
 	/// mismatched, when a CNAME chain loops or exceeds its bound, or when the
 	/// server returns a response code other than `NoError`, `NXDomain` or
 	/// `Refused`.
-	pub async fn ResolveName(&self, NameText:&str) -> Result<Vec<SocketAddr>> {
+	pub async fn ResolveName(&self, NameText: &str) -> Result<Vec<SocketAddr>> {
 		if let Some(Addresses) = Hosts::Lookup::Fn(&self.Hosts, NameText) {
 			return Ok(Addresses);
 		}
@@ -52,4 +51,4 @@ use std::net::SocketAddr;
 
 use anyhow::Result;
 
-use super::{Hosts, Search, ResolverTokio};
+use super::{Hosts, ResolverTokio, Search};

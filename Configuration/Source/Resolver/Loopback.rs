@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ResolverLoopback` implements `reqwest::dns::Resolve`; its methods live in child
-//!   leaves (`New`, `ImplResolve`).
+//! - `ResolverLoopback` implements `reqwest::dns::Resolve`; its methods live in
+//!   child leaves (`New`, `ImplResolve`).
 //! - `New(<ReservedPort>) -> Struct`: builds the resolver; the port is reserved
 //!   and unused.
 //! - `resolve(<Name>) -> Resolving`: returns `[127.0.0.1:0]` for `editor.land`

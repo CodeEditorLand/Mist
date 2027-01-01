@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `WebSocketClient`: the write half of an established WebSocket, the pending-request
-//!   map, the identifier counter and the closed flag; its methods live in child
-//!   leaves (`Connect`, `ConnectWithSecret`, `Reconnect`, `FromStream`,
-//!   `SpawnReader`, `Invoke`, `Notify`, `IsClosed`).
+//! - `WebSocketClient`: the write half of an established WebSocket, the
+//!   pending-request map, the identifier counter and the closed flag; its
+//!   methods live in child leaves (`Connect`, `ConnectWithSecret`, `Reconnect`,
+//!   `FromStream`, `SpawnReader`, `Invoke`, `Notify`, `IsClosed`).
 //! - `Connect(<Address>) -> Result<Arc<Struct>>`: dials and spawns the reader
 //!   task; `ConnectWithSecret(<Address>, <Secret>) -> Result<Arc<Struct>>`
 //!   dials with `X-Land-Secret` on the upgrade.
@@ -21,11 +21,12 @@
 //!   drain (`Err("connection closed")`), a send failure, a cancellation and a
 //!   deadline each remove the entry from the shared map (mechanism:
 //!   `BBTreeMap::remove` + `Result`).
-//! - Refuses a call after close with `Error::WebSocketErrorEnum::ConnectionClosed`, a send
-//!   failure with `Error::WebSocketErrorEnum::SendFailed`, a dropped response channel with
-//!   `Error::WebSocketErrorEnum::Cancelled`, and a deadline with `Error::WebSocketErrorEnum::Timeout`
-//!   naming the method, identifier and millis (mechanism: `Result<Value,
-//!   String>`).
+//! - Refuses a call after close with
+//!   `Error::WebSocketErrorEnum::ConnectionClosed`, a send failure with
+//!   `Error::WebSocketErrorEnum::SendFailed`, a dropped response channel with
+//!   `Error::WebSocketErrorEnum::Cancelled`, and a deadline with
+//!   `Error::WebSocketErrorEnum::Timeout` naming the method, identifier and
+//!   millis (mechanism: `Result<Value, String>`).
 //! - `MUST NOT` outlive its request: the deadline is local to `invoke`'s
 //!   future, so no timer survives a settled request (mechanism:
 //!   `tokio::time::timeout` dropped with the future).
@@ -68,7 +69,6 @@ mod SpawnReader;
 /// Holds the write half of the WebSocket and a map of pending
 /// requests keyed by identifier.
 pub struct WebSocketClient {
-
 	/// Write half of the WebSocket stream.
 	///
 	/// `connect_async` returns `WebSocketStream<MaybeTlsStream<TcpStream>>`
@@ -76,23 +76,22 @@ pub struct WebSocketClient {
 	/// `wss://`, but the type still has to thread through).
 	Sink: Arc<
 		Mutex<SplitSink<WebSocketStream<MaybeTlsStream<TcpStream>>, Message>>,
-
 	>,
 
 	/// In-flight requests keyed by request identifier.
-	Pending:Pending::WebSocketPending,
+	Pending: Pending::WebSocketPending,
 
 	/// Counter for the next request identifier.
-	NextIdentifier:AtomicU64,
+	NextIdentifier: AtomicU64,
 
 	/// Set once the reader task ends.
-	Closed:AtomicBool,
+	Closed: AtomicBool,
 
 	/// Address this client dialled, kept for `Reconnect`.
-	Address:String,
+	Address: String,
 
 	/// Secret hex used on the upgrade (if any), kept for `Reconnect`.
-	Secret:Option<String>,
+	Secret: Option<String>,
 }
 
 use std::sync::{
@@ -101,9 +100,7 @@ use std::sync::{
 };
 
 use futures_util::stream::SplitSink;
-
 use tokio::{net::TcpStream, sync::Mutex};
-
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,

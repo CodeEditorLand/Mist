@@ -14,17 +14,16 @@
 //!   positive lookup calls `Put`. No negative caching.
 
 pub(crate) fn Fn(
-	Table:&mut Table,
+	Table: &mut Table,
 
-	Key:String,
+	Key: String,
 
-	Addresses:Vec<SocketAddr>,
+	Addresses: Vec<SocketAddr>,
 
-	Ttl:Duration,
+	Ttl: Duration,
 
-	Now:Instant,
+	Now: Instant,
 ) {
-
 	if Ttl.is_zero() || Addresses.is_empty() {
 		return;
 	}
@@ -43,7 +42,6 @@ pub(crate) fn Fn(
 			.iter()
 			.min_by_key(|(_, Existing)| Existing.Expires)
 			.map(|(OldestKey, _)| OldestKey.clone())
-
 		{
 			Table.remove(&Oldest);
 		}
@@ -58,5 +56,4 @@ use std::{
 };
 
 use super::{Entry, Table};
-
 use crate::Resolver::Tokio::MaxCacheEntries;

@@ -25,6 +25,6 @@
 /// Set once when [`Start::Fn`](super::Start::Fn) is called and remains constant
 /// thereafter. Only compiled with the `DNS` feature.
 #[cfg(feature = "DNS")]
-pub static Const:OnceCell<u16> = OnceCell::new();
+pub static Const: OnceCell<u16> = OnceCell::new();
 
 use once_cell::sync::OnceCell;

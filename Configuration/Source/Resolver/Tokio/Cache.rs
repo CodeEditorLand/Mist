@@ -25,12 +25,11 @@ pub(super) mod Put;
 /// One cached positive answer and the instant at which it expires.
 #[derive(Clone, Debug)]
 pub(crate) struct Entry {
-
 	/// Cached addresses with port `0`.
-	pub(crate) Addresses:Vec<SocketAddr>,
+	pub(crate) Addresses: Vec<SocketAddr>,
 
 	/// Instant after which the entry must not be served.
-	pub(crate) Expires:Instant,
+	pub(crate) Expires: Instant,
 }
 
 /// Cache table keyed by lower-cased FQDN.

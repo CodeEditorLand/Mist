@@ -9,7 +9,6 @@
 //! - Lowercase only; no prefix or grouping.
 
 impl WebSocketSecret {
-
 	/// The secret as 64 lowercase hex characters.
 	pub fn AsHex(&self) -> String { Hosted::Hex::Fn(&self.0) }
 }

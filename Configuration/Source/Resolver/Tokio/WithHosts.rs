@@ -13,9 +13,8 @@
 //!   implicitly. Entries are matched by exact lower-cased hostname only.
 
 impl ResolverTokio {
-
 	/// Replaces the hosts entries checked before DNS.
-	pub fn WithHosts(mut self, Content:&str) -> Self {
+	pub fn WithHosts(mut self, Content: &str) -> Self {
 		self.Hosts = Arc::new(Hosts::Parse::Fn(Content));
 
 		self

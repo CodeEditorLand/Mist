@@ -3,23 +3,22 @@
 //! ## Contract
 //!
 //! - `SpawnReader(self: &Arc<Self>, <Source>)`: spawns the reader task through
-//!   `Hosted::Execution::Spawn::Owned` on the current Tokio runtime; it resolves
-//!   pending request senders by id, marks the client closed and drains pending
-//!   requests when the stream ends.
+//!   `Hosted::Execution::Spawn::Owned` on the current Tokio runtime; it
+//!   resolves pending request senders by id, marks the client closed and drains
+//!   pending requests when the stream ends.
 //!
 //! ## Limits
 //!
 //! - Malformed frames and frames whose `id` is not a number are ignored.
 
 impl WebSocketClient {
-
 	/// Spawns the reader task: drains incoming frames and resolves pending
 	/// request senders by id; marks the client closed and drains pending
 	/// requests when the stream ends.
 	pub(super) fn SpawnReader(
 		self: &Arc<Self>,
 
-		mut Source:SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>,
+		mut Source: SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>,
 	) {
 		let SelfForReader = Arc::clone(self);
 
@@ -124,11 +123,8 @@ impl WebSocketClient {
 use std::sync::{Arc, atomic::Ordering};
 
 use futures_util::{StreamExt, stream::SplitStream};
-
 use serde_json::Value;
-
 use tokio::net::TcpStream;
-
 use tokio_tungstenite::{
 	MaybeTlsStream,
 	WebSocketStream,

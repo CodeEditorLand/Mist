@@ -105,18 +105,17 @@ mod Test;
 /// Loopback DNS resolver targeting Mist's own server on `127.0.0.1:<Port>`.
 #[derive(Clone, Debug)]
 pub struct ResolverTokio {
-
 	/// Port Mist's DNS server is listening on (UDP and TCP).
-	Port:u16,
+	Port: u16,
 
 	/// Per-resolver TTL-aware cache of positive address answers.
-	Cache:Arc<Mutex<Cache::Table>>,
+	Cache: Arc<Mutex<Cache::Table>>,
 
 	/// Search suffixes tried for relative names; empty means literal only.
-	Search:Vec<String>,
+	Search: Vec<String>,
 
 	/// Opt-in `/etc/hosts`-style entries checked before DNS.
-	Hosts:Arc<Hosts::Table>,
+	Hosts: Arc<Hosts::Table>,
 }
 
 use std::sync::{Arc, Mutex};

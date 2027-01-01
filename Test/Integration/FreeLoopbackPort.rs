@@ -11,7 +11,6 @@
 
 /// Finds a loopback port free for both UDP and TCP.
 pub(super) fn Fn() -> u16 {
-
 	for _ in 0..64 {
 		let UDP = std::net::UdpSocket::bind(("127.0.0.1", 0))
 			.expect("Failed to reserve a loopback UDP port");

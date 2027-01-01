@@ -27,13 +27,12 @@
 /// Matched subprotocols are echoed back, as RFC 6455 requires for
 /// the browser to keep the connection open.
 pub(crate) fn Fn(
-	RequestValue:&Request,
+	RequestValue: &Request,
 
-	mut ResponseValue:Response,
+	mut ResponseValue: Response,
 
-	ExpectedHex:&str,
+	ExpectedHex: &str,
 ) -> Result<Response, ErrorResponse> {
-
 	let HeaderMatch = M!(
 		RequestValue.headers()
 			|> Header_Text("X-Land-Secret")

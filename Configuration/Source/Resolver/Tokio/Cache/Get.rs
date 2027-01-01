@@ -11,13 +11,12 @@
 //!   purges expired entries on its next insertion.
 
 pub(crate) fn Fn(
-	Table:&Table,
+	Table: &Table,
 
-	Key:&str,
+	Key: &str,
 
-	Now:Instant,
+	Now: Instant,
 ) -> Option<Vec<SocketAddr>> {
-
 	match Table.get(Key) {
 		Some(Existing) if Existing.Expires > Now => {
 			Some(Existing.Addresses.clone())

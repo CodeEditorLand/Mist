@@ -23,8 +23,7 @@
 //! - The minimum TTL is conservative across every answer record in the reply,
 //!   including unrelated records, and is `0` when the answer section is empty.
 
-pub(super) fn Fn(Response:&Message, Question:&Name) -> Result<Outcome> {
-
+pub(super) fn Fn(Response: &Message, Question: &Name) -> Result<Outcome> {
 	match Response.metadata.response_code {
 		ResponseCode::NoError => {
 			Ok(Outcome::Answer(Extract(Response, Question)?))
@@ -37,25 +36,23 @@ pub(super) fn Fn(Response:&Message, Question:&Name) -> Result<Outcome> {
 		Code => {
 			Err(anyhow!(
 				"DNS response for {} failed: {Code:?}",
-
 				Question.to_ascii()
 			))
 		},
 	}
 }
 
-fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
-
+fn Extract(Response: &Message, Question: &Name) -> Result<Answer> {
 	let Origin = Question.to_lowercase();
 
 	let mut Current = Origin.clone();
 
-	let mut Visited:Vec<Name> = vec![Current.clone()];
+	let mut Visited: Vec<Name> = vec![Current.clone()];
 
 	let mut Hops = 0usize;
 
 	loop {
-		let mut Addresses:Vec<SocketAddr> = Vec::new();
+		let mut Addresses: Vec<SocketAddr> = Vec::new();
 
 		for Record in Response.answers.iter() {
 			if Record.name().to_lowercase() != Current {
@@ -84,10 +81,14 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 		}
 
 		if !Addresses.is_empty() {
-			return Ok(Answer { Addresses, Follow:None, Ttl:MinTtl(Response) });
+			return Ok(Answer {
+				Addresses,
+				Follow: None,
+				Ttl: MinTtl(Response),
+			});
 		}
 
-		let mut Target:Option<Name> = None;
+		let mut Target: Option<Name> = None;
 
 		for Record in Response.answers.iter() {
 			if Record.name().to_lowercase() != Current {
@@ -105,9 +106,9 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 			let Follow = if Current != Origin { Some(Current) } else { None };
 
 			return Ok(Answer {
-				Addresses:Vec::new(),
+				Addresses: Vec::new(),
 				Follow,
-				Ttl:MinTtl(Response),
+				Ttl: MinTtl(Response),
 			});
 		};
 
@@ -116,9 +117,7 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 		if Hops > MaxCnameHops::Const {
 			return Err(anyhow!(
 				"CNAME chain for {} exceeds {} hops",
-
 				Origin.to_ascii(),
-
 				MaxCnameHops::Const
 			));
 		}
@@ -126,9 +125,7 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 		if Visited.contains(&Next) {
 			return Err(anyhow!(
 				"CNAME loop for {} at {}",
-
 				Origin.to_ascii(),
-
 				Next.to_ascii()
 			));
 		}
@@ -139,8 +136,7 @@ fn Extract(Response:&Message, Question:&Name) -> Result<Answer> {
 	}
 }
 
-fn MinTtl(Response:&Message) -> Duration {
-
+fn MinTtl(Response: &Message) -> Duration {
 	Response
 		.answers
 		.iter()
@@ -152,7 +148,6 @@ fn MinTtl(Response:&Message) -> Duration {
 /// Classification of one reply's response code.
 #[derive(Debug)]
 pub(super) enum Outcome {
-
 	/// `NoError`: the answer section was examined for addresses and CNAMEs.
 	Answer(Answer),
 
@@ -166,15 +161,14 @@ pub(super) enum Outcome {
 /// Addresses, optional next CNAME target and minimum answer TTL of a reply.
 #[derive(Debug)]
 pub(super) struct Answer {
-
 	/// `A`/`AAAA` addresses owned by the end of the in-reply CNAME chain.
-	pub(super) Addresses:Vec<SocketAddr>,
+	pub(super) Addresses: Vec<SocketAddr>,
 
 	/// Next name to query when a CNAME ended without addresses in this reply.
-	pub(super) Follow:Option<Name>,
+	pub(super) Follow: Option<Name>,
 
 	/// Minimum TTL across the reply's answer records; `0` when empty.
-	pub(super) Ttl:Duration,
+	pub(super) Ttl: Duration,
 }
 
 use std::{
@@ -183,7 +177,6 @@ use std::{
 };
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::{
 	op::{Message, ResponseCode},
 	rr::{Name, RData},

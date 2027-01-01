@@ -24,18 +24,15 @@
 ///
 /// Returns `Err` when `Records` has no SOA for `Origin`.
 pub fn Fn(
-	Origin:&Name,
+	Origin: &Name,
 
-	Records:Vec<Record>,
+	Records: Vec<Record>,
 ) -> Result<InMemoryZoneHandler<TokioRuntimeProvider>> {
-
 	Handler::Fn(Origin.clone(), Records)
 }
 
 use anyhow::Result;
-
 use hickory_proto::rr::{Name, Record};
-
 use hickory_server::{
 	net::runtime::TokioRuntimeProvider,
 	store::in_memory::InMemoryZoneHandler,

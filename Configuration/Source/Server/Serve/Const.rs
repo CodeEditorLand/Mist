@@ -16,4 +16,4 @@
 /// truncation for zone-transfer or large TXT responses while staying well
 /// within memory for the dozen-or-so concurrent connections a local
 /// `editor.land` catalog ever sees.
-pub(super) const Const:usize = 65_535;
+pub(super) const Const: usize = 65_535;

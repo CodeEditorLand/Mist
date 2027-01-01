@@ -12,8 +12,7 @@
 //! - No file reading, no aliases beyond the listed names and no rejection of
 //!   syntactically odd but valid `IpAddr` values.
 
-pub(crate) fn Fn(Content:&str) -> Table {
-
+pub(crate) fn Fn(Content: &str) -> Table {
 	let mut Parsed = Table::new();
 
 	for Line in Content.lines() {

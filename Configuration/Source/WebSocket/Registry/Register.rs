@@ -10,9 +10,12 @@
 //! - No duplicate check: a second registration replaces the first.
 
 impl WebSocketRegistry {
-
 	/// Registers a handler for one method name, replacing any earlier one.
-	pub async fn Register(&self, Method:String, Handler:Handler::WebSocketHandlerType) {
+	pub async fn Register(
+		&self,
+		Method: String,
+		Handler: Handler::WebSocketHandlerType,
+	) {
 		let _ = self.Handlers.insert(Method, Handler);
 	}
 }

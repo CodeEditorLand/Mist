@@ -11,4 +11,4 @@
 //!   immediately. No exponential backoff or jitter.
 
 /// Maximum UDP sends for one question.
-pub(super) const Const:usize = 2;
+pub(super) const Const: usize = 2;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WebSocketErrorEnum`: the failures `invoke` can report: `Timeout { Method, Identifier,
-//!   Millis }`, `Cancelled`, `ConnectionClosed` and `SendFailed`.
+//! - `WebSocketErrorEnum`: the failures `invoke` can report: `Timeout { Method,
+//!   Identifier, Millis }`, `Cancelled`, `ConnectionClosed` and `SendFailed`.
 //! - `ImplDisplay`: each variant owns its message; `Timeout` names the method,
 //!   the identifier and the elapsed millis (mechanism: `match`).
 //! - `MUST NOT` report a timeout silently: the variant carries the method, the
@@ -24,17 +24,16 @@ mod ImplError;
 /// Typed failures that `invoke` can report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WebSocketErrorEnum {
-
 	/// Peer stayed connected but produced no reply before the deadline.
 	Timeout {
 		/// The JSON-RPC method that timed out.
-		Method:String,
+		Method: String,
 
 		/// The request identifier that timed out.
-		Identifier:u64,
+		Identifier: u64,
 
 		/// The deadline that elapsed, in milliseconds.
-		Millis:u64,
+		Millis: u64,
 	},
 
 	/// The response oneshot was dropped without a value.

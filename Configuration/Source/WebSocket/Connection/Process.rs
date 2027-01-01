@@ -17,11 +17,10 @@
 /// Answers one parsed text frame: a JSON array is a JSON-RPC 2.0 batch, any
 /// other value is a single envelope. Returns `None` when nothing must be sent.
 pub(super) async fn Fn(
-	Envelope:Value,
+	Envelope: Value,
 
-	Registry:&Arc<Registry::WebSocketRegistry>,
+	Registry: &Arc<Registry::WebSocketRegistry>,
 ) -> Option<Value> {
-
 	match Envelope {
 		Value::Array(Items) => {
 			if Items.is_empty() {

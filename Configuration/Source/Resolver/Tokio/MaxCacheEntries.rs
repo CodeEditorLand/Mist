@@ -10,4 +10,4 @@
 //! - Per resolver instance; a fresh `Struct` starts empty.
 
 /// Maximum number of entries kept in one resolver cache.
-pub(super) const Const:usize = 256;
+pub(super) const Const: usize = 256;

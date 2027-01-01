@@ -16,7 +16,6 @@
 /// value, and treats only `Enabled`, `1`, `true` or `On` as enabled.
 #[cfg(feature = "DNS")]
 pub fn Fn() -> bool {
-
 	let Runtime =
 		Hosted::Environment::Read::String(Hosted::Environment::Typed::MistDNS);
 

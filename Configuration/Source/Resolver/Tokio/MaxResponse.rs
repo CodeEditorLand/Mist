@@ -13,4 +13,4 @@
 //!   accepted.
 
 /// Maximum DNS message size accepted from the loopback server.
-pub(super) const Const:usize = 4096;
+pub(super) const Const: usize = 4096;

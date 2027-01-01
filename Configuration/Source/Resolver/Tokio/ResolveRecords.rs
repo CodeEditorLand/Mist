@@ -21,7 +21,6 @@
 //!   DNSSEC validation; `additionals` and `authorities` are not returned.
 
 impl ResolverTokio {
-
 	/// Resolves records of `Kind` for `NameText` through the loopback server.
 	///
 	/// # Errors
@@ -34,9 +33,9 @@ impl ResolverTokio {
 	pub async fn ResolveRecords(
 		&self,
 
-		NameText:&str,
+		NameText: &str,
 
-		Kind:RecordType,
+		Kind: RecordType,
 	) -> Result<Vec<Record>> {
 		let Domain = if NameText.ends_with('.') {
 			NameText.to_string()
@@ -46,7 +45,7 @@ impl ResolverTokio {
 
 		let mut Current = Name::from_ascii(&Domain)?.to_lowercase();
 
-		let mut Visited:Vec<Name> = vec![Current.clone()];
+		let mut Visited: Vec<Name> = vec![Current.clone()];
 
 		let mut Redirects = 0usize;
 
@@ -63,18 +62,16 @@ impl ResolverTokio {
 				Code => {
 					return Err(anyhow!(
 						"DNS query for {} failed: {Code:?}",
-
 						Current.to_ascii()
 					));
 				},
 			}
 
-			let Matching:Vec<Record> = Response
+			let Matching: Vec<Record> = Response
 				.answers
 				.iter()
 				.filter(|Record| {
 					(Kind == RecordType::ANY || Record.record_type() == Kind)
-
 						&& Record.name().to_lowercase() == Current
 				})
 				.cloned()
@@ -88,7 +85,7 @@ impl ResolverTokio {
 				return Ok(Vec::new());
 			}
 
-			let Target:Option<Name> =
+			let Target: Option<Name> =
 				Response.answers.iter().find_map(|Record| {
 					if Record.name().to_lowercase() != Current {
 						return None;
@@ -112,7 +109,6 @@ impl ResolverTokio {
 			if Redirects > MaxCnameHops::Const {
 				return Err(anyhow!(
 					"CNAME chain for {Domain} exceeds {} redirects",
-
 					MaxCnameHops::Const
 				));
 			}
@@ -120,7 +116,6 @@ impl ResolverTokio {
 			if Visited.contains(&Next) {
 				return Err(anyhow!(
 					"CNAME loop for {Domain} at {}",
-
 					Next.to_ascii()
 				));
 			}
@@ -133,7 +128,6 @@ impl ResolverTokio {
 }
 
 use anyhow::{Result, anyhow};
-
 use hickory_proto::{
 	op::ResponseCode,
 	rr::{Name, RData, Record, RecordType},

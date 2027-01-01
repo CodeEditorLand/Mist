@@ -13,9 +13,8 @@
 //!   (`resolv.conf`, registry search list) is read.
 
 impl ResolverTokio {
-
 	/// Replaces the search domains tried for relative names.
-	pub fn WithSearchDomains(mut self, Domains:Vec<String>) -> Self {
+	pub fn WithSearchDomains(mut self, Domains: Vec<String>) -> Self {
 		self.Search = Domains;
 
 		self

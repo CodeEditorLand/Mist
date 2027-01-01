@@ -14,8 +14,7 @@
 //! - No `ndots` tuning, no `resolv.conf` reading and no total candidate cap:
 //!   the caller supplies the suffix list and every suffix is tried.
 
-pub(super) fn Fn(NameText:&str, SearchDomains:&[String]) -> Vec<String> {
-
+pub(super) fn Fn(NameText: &str, SearchDomains: &[String]) -> Vec<String> {
 	let Trimmed = NameText.trim();
 
 	if Trimmed.is_empty() {
@@ -28,7 +27,7 @@ pub(super) fn Fn(NameText:&str, SearchDomains:&[String]) -> Vec<String> {
 
 	let Dotted = Trimmed.contains('.');
 
-	let mut Candidates:Vec<String> = Vec::new();
+	let mut Candidates: Vec<String> = Vec::new();
 
 	if Dotted {
 		Push(&mut Candidates, format!("{Trimmed}."));
@@ -51,12 +50,10 @@ pub(super) fn Fn(NameText:&str, SearchDomains:&[String]) -> Vec<String> {
 	Candidates
 }
 
-fn Push(Candidates:&mut Vec<String>, Candidate:String) {
-
+fn Push(Candidates: &mut Vec<String>, Candidate: String) {
 	if !Candidates
 		.iter()
 		.any(|Existing| Existing.eq_ignore_ascii_case(&Candidate))
-
 	{
 		Candidates.push(Candidate);
 	}

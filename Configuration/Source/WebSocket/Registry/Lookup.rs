@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Lookup(<Method>) -> Option<Handler::WebSocketHandlerType>`: returns the registered
-//!   handler for `Method`, if any.
+//! - `Lookup(<Method>) -> Option<Handler::WebSocketHandlerType>`: returns the
+//!   registered handler for `Method`, if any.
 //!
 //! ## Limits
 //!
@@ -11,9 +11,11 @@
 //!   on dispatch.
 
 impl WebSocketRegistry {
-
 	/// The handler for `Method`, if one is registered.
-	pub async fn Lookup(&self, Method:&str) -> Option<Handler::WebSocketHandlerType> {
+	pub async fn Lookup(
+		&self,
+		Method: &str,
+	) -> Option<Handler::WebSocketHandlerType> {
 		self.Handlers.get_cloned(Method)
 	}
 }

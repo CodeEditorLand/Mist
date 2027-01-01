@@ -10,9 +10,8 @@
 //! - Replaces any earlier fallback.
 
 impl WebSocketRegistry {
-
 	/// Registers the fallback invoked for a method with no registration.
-	pub async fn RegisterDefault(&self, Handler:Fallback::WebSocketFallback) {
+	pub async fn RegisterDefault(&self, Handler: Fallback::WebSocketFallback) {
 		*self.DefaultHandler.write().await = Some(Handler);
 	}
 }

@@ -15,11 +15,10 @@
 /// Dispatches one JSON-RPC envelope. Returns `None` for a notification or a
 /// missing method; the handler still runs for a notification.
 pub(super) async fn Fn(
-	Envelope:Value,
+	Envelope: Value,
 
-	Registry:&Arc<Registry::WebSocketRegistry>,
+	Registry: &Arc<Registry::WebSocketRegistry>,
 ) -> Option<Value> {
-
 	let Method = M!(Envelope |> Key("method") |> Texted |> Or(""));
 
 	let Identifier = M!(Envelope |> Key("id") |> Clone |> Null);

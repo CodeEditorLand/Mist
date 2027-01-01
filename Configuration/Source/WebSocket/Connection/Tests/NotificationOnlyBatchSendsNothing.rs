@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	tokio_test::block_on(async {
 		assert!(
 			Process::Fn(
@@ -11,7 +10,6 @@ fn Fn() {
 
 					{ "method": "Echo", "params": "b" },
 				]),
-
 				&EchoRegistry::Fn().await
 			)
 			.await

@@ -15,4 +15,4 @@
 //!   worst case is bounded by the product of the two limits.
 
 /// Maximum CNAME hops followed for one lookup.
-pub(super) const Const:usize = 8;
+pub(super) const Const: usize = 8;

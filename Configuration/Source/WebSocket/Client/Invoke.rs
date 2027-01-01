@@ -8,10 +8,12 @@
 //!   drain (`Err("connection closed")`), a send failure, a cancellation and a
 //!   deadline each remove the entry from the shared map (mechanism:
 //!   `BBTreeMap::remove` + `Result`).
-//! - Refuses a call after close with `Error::WebSocketErrorEnum::ConnectionClosed`, a send
-//!   failure with `Error::WebSocketErrorEnum::SendFailed`, a dropped response channel with
-//!   `Error::WebSocketErrorEnum::Cancelled`, and a deadline with `Error::WebSocketErrorEnum::Timeout`
-//!   naming the method, identifier and millis.
+//! - Refuses a call after close with
+//!   `Error::WebSocketErrorEnum::ConnectionClosed`, a send failure with
+//!   `Error::WebSocketErrorEnum::SendFailed`, a dropped response channel with
+//!   `Error::WebSocketErrorEnum::Cancelled`, and a deadline with
+//!   `Error::WebSocketErrorEnum::Timeout` naming the method, identifier and
+//!   millis.
 //!
 //! ## Limits
 //!
@@ -21,15 +23,15 @@
 //!   future, so no timer survives a settled request.
 
 impl WebSocketClient {
-
 	/// Invokes a remote method.
 	///
 	/// Returns the result Value or an error string. Pending requests
 	/// are tracked by identifier. A reply resolves the request; a
 	/// disconnect drain yields `Err("connection closed")`. If the peer
 	/// stays connected but silent, the request times out after
-	/// `Timeout::Const::Const` with a typed [`Error::WebSocketErrorEnum::Timeout`] message
-	/// instead of remaining pending forever.
+	/// `Timeout::Const::Const` with a typed
+	/// [`Error::WebSocketErrorEnum::Timeout`] message instead of remaining
+	/// pending forever.
 	///
 	/// # Parameters
 	///
@@ -42,9 +44,9 @@ impl WebSocketClient {
 	pub async fn invoke(
 		&self,
 
-		Method:&str,
+		Method: &str,
 
-		Params:Value,
+		Params: Value,
 	) -> Result<Value, String> {
 		if self.Closed.load(Ordering::Relaxed) {
 			tracing::warn!(target:"Mist::WebSocket", "invoke({}) rejected: connection already closed", Method);
@@ -125,9 +127,9 @@ impl WebSocketClient {
 				let Error = Error::WebSocketErrorEnum::Timeout {
 					Identifier,
 
-					Method:Method.to_string(),
+					Method: Method.to_string(),
 
-					Millis:Deadline.as_millis() as u64,
+					Millis: Deadline.as_millis() as u64,
 				};
 
 				tracing::warn!(target:"Mist::WebSocket", "invoke({}/{}) {}", Method, Identifier, Error);
@@ -141,11 +143,8 @@ impl WebSocketClient {
 use std::sync::atomic::Ordering;
 
 use futures_util::SinkExt;
-
 use serde_json::Value;
-
 use tokio::sync::oneshot;
-
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 
 use super::{

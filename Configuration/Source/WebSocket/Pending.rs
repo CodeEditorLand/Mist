@@ -11,17 +11,16 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: the map holds no settle logic; `Client::WebSocketClient` and its
-//!   reader task own the removal paths, and a removal that finds nothing is
-//!   warned about by those callers.
+//! - Declaration only: the map holds no settle logic; `Client::WebSocketClient`
+//!   and its reader task own the removal paths, and a removal that finds
+//!   nothing is warned about by those callers.
 
 /// In-flight request map from request identifier to its reply channel.
-pub type WebSocketPending = Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;
+pub type WebSocketPending =
+	Arc<BBTreeMap<u64, oneshot::Sender<Result<Value, String>>>>;
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
-
 use tokio::sync::oneshot;

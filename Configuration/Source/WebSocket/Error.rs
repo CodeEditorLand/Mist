@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the failures `invoke` can report: `Timeout { Method, Identifier,
+//! - `WebSocketErrorEnum`: the failures `invoke` can report: `Timeout { Method, Identifier,
 //!   Millis }`, `Cancelled`, `ConnectionClosed` and `SendFailed`.
 //! - `ImplDisplay`: each variant owns its message; `Timeout` names the method,
 //!   the identifier and the elapsed millis (mechanism: `match`).

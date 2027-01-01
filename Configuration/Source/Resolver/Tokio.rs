@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` holds the port of Mist's own DNS server on `127.0.0.1`, a
+//! - `ResolverTokio` holds the port of Mist's own DNS server on `127.0.0.1`, a
 //!   per-instance TTL-aware positive-answer cache, opt-in search domains and
 //!   opt-in hosts entries; its methods live in child leaves (`New`, `Port`,
 //!   `WithSearchDomains`, `WithHosts`, `Exchange`, `ResolveName`,

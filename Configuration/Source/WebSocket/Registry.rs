@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a `BBTreeMap<String, Handler::WebSocketHandlerType>` of handlers plus an
+//! - `WebSocketRegistry`: a `BBTreeMap<String, Handler::WebSocketHandlerType>` of handlers plus an
 //!   `RwLock<Option<Fallback::WebSocketFallback>>` fallback; its methods live in child
 //!   leaves (`New`, `Register`, `RegisterDefault`, `Lookup`, `LookupDefault`).
 //! - `New() -> Arc<Struct>`: an empty registry with no methods and no fallback;

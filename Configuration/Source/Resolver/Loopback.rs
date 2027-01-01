@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct` implements `reqwest::dns::Resolve`; its methods live in child
+//! - `ResolverLoopback` implements `reqwest::dns::Resolve`; its methods live in child
 //!   leaves (`New`, `ImplResolve`).
 //! - `New(<ReservedPort>) -> Struct`: builds the resolver; the port is reserved
 //!   and unused.

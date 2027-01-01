@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the write half of an established WebSocket, the pending-request
+//! - `WebSocketClient`: the write half of an established WebSocket, the pending-request
 //!   map, the identifier counter and the closed flag; its methods live in child
 //!   leaves (`Connect`, `ConnectWithSecret`, `Reconnect`, `FromStream`,
 //!   `SpawnReader`, `Invoke`, `Notify`, `IsClosed`).
@@ -35,7 +35,7 @@
 //! - A timed-out request may still run on the peer: a late reply is warned
 //!   about and dropped.
 //! - Reconnect is explicit (`Reconnect`), not automatic: a closed client stays
-//!   closed until the caller reconnects or creates a new `Struct`.
+//!   closed until the caller reconnects or creates a new `WebSocketClient`.
 //! - The reader task ignores malformed frames and frames whose `id` is not a
 //!   number.
 

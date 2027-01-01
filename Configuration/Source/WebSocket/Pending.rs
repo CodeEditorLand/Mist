@@ -11,7 +11,7 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: the map holds no settle logic; `Client::Struct` and its
+//! - Declaration only: the map holds no settle logic; `Client::WebSocketClient` and its
 //!   reader task own the removal paths, and a removal that finds nothing is
 //!   warned about by those callers.
 

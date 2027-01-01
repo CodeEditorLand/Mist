@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Arc<Registry::Struct>`: a registry with one `Echo` method that
+//! - `Fn() -> Arc<Registry::WebSocketRegistry>`: a registry with one `Echo` method that
 //!   returns its params unchanged.
 //!
 //! ## Limits

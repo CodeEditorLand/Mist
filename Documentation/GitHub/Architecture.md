@@ -270,7 +270,7 @@ message is read. The comparison is constant-time (`WebSocket::Credential::Fn`).
 When the subprotocol matched, the server echoes `Sec-WebSocket-Protocol: <hex>`.
 Browsers use the subprotocol form because they cannot set upgrade headers.
 
-`WebSocket::Secret::Struct` is 32 random bytes, hex-encoded as 64 lowercase
+`WebSocket::Secret::WebSocketSecret` is 32 random bytes, hex-encoded as 64 lowercase
 characters; `FromHex` rejects any other length.
 
 ### Wire Protocol 📨
@@ -282,13 +282,13 @@ characters; `FromHex` rejects any other length.
   replies are sent back as one JSON array; an all-notification batch sends
   nothing; an empty array answers one `Invalid Request` (`-32600`).
 - Binary frames are logged and ignored.
-- `WebSocket::Registry::Struct` maps method names to handlers and holds an
+- `WebSocket::Registry::WebSocketRegistry` maps method names to handlers and holds an
   optional fallback. An unregistered method with no fallback answers
   `{"error": "Unknown method: <Method>", "id": <id>}`.
 
 ### Client Surface 🧭
 
-`WebSocket::Client::Struct` is the client side: `Connect` dials without a
+`WebSocket::Client::WebSocketClient` is the client side: `Connect` dials without a
 secret, `ConnectWithSecret` dials with `X-Land-Secret`, `Reconnect` re-dials the
 stored address explicitly, `invoke` sends a request and awaits its reply,
 `notify` sends a one-way notification, and `IsClosed` reports the closed flag.

@@ -67,10 +67,10 @@ workbench/backend path. It is a `Rust` library embedded by
 | `Mist::Server::Build::Fn()`                                | Build the catalog with one `editor.land.` handler                                                           |
 | `Mist::Server::Serve::Fn(<Catalog>, <Port>)`               | Async loopback bind-and-serve path                                                                          |
 | `Mist::Zone::Authority::Fn()`                              | Build the `editor.land.` zone handler                                                                       |
-| `Mist::Resolver::Loopback::Struct::New(<Port>)`            | `reqwest` DNS override that short-circuits `*.editor.land` to `127.0.0.1`                                   |
+| `Mist::Resolver::Loopback::ResolverLoopback::New(<Port>)`            | `reqwest` DNS override that short-circuits `*.editor.land` to `127.0.0.1`                                   |
 | `Mist::Resolver::Land::Fn(<Port>)`                         | Build the `Resolver::Tokio` struct that queries `127.0.0.1:<Port>` over UDP with TCP fallback on truncation |
 | `Mist::WebSocket::Serve::Fn(<Port>, <Secret>, <Registry>)` | Loopback WebSocket listener                                                                                 |
-| `Mist::WebSocket::Client::Struct`                          | Client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect`, `IsClosed`                    |
+| `Mist::WebSocket::Client::WebSocketClient`                          | Client side: `Connect`, `ConnectWithSecret`, `invoke`, `notify`, `Reconnect`, `IsClosed`                    |
 
 ---
 

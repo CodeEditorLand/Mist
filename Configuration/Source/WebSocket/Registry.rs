@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a `BBTreeMap<String, Handler::Type>` of handlers plus an
-//!   `RwLock<Option<Fallback::Type>>` fallback; its methods live in child
+//! - `Struct`: a `BBTreeMap<String, Handler::WebSocketHandlerType>` of handlers plus an
+//!   `RwLock<Option<Fallback::WebSocketFallback>>` fallback; its methods live in child
 //!   leaves (`New`, `Register`, `RegisterDefault`, `Lookup`, `LookupDefault`).
 //! - `New() -> Arc<Struct>`: an empty registry with no methods and no fallback;
 //!   `Register(<Method>, <Handler>)` inserts a handler;
 //!   `RegisterDefault(<Handler>)` sets the fallback; `Lookup(<Method>) ->
-//!   Option<Handler::Type>` and `LookupDefault() -> Option<Fallback::Type>`
+//!   Option<Handler::WebSocketHandlerType>` and `LookupDefault() -> Option<Fallback::WebSocketFallback>`
 //!   read them.
 //! - `MUST` hold one handler per method name: registering a name twice replaces
 //!   the earlier handler (mechanism: `BBTreeMap::insert`).

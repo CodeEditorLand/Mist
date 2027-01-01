@@ -21,9 +21,9 @@
 //!   drain (`Err("connection closed")`), a send failure, a cancellation and a
 //!   deadline each remove the entry from the shared map (mechanism:
 //!   `BBTreeMap::remove` + `Result`).
-//! - Refuses a call after close with `Error::Enum::ConnectionClosed`, a send
-//!   failure with `Error::Enum::SendFailed`, a dropped response channel with
-//!   `Error::Enum::Cancelled`, and a deadline with `Error::Enum::Timeout`
+//! - Refuses a call after close with `Error::WebSocketErrorEnum::ConnectionClosed`, a send
+//!   failure with `Error::WebSocketErrorEnum::SendFailed`, a dropped response channel with
+//!   `Error::WebSocketErrorEnum::Cancelled`, and a deadline with `Error::WebSocketErrorEnum::Timeout`
 //!   naming the method, identifier and millis (mechanism: `Result<Value,
 //!   String>`).
 //! - `MUST NOT` outlive its request: the deadline is local to `invoke`'s

@@ -9,7 +9,7 @@
 //! - `MUST` bind only loopback: `Server::Serve::Fn` checks the requested
 //!   address, the bound UDP socket and the bound TCP listener (mechanism:
 //!   `match` on `IpAddr::is_loopback` and `M!(Guard(..))` returning `Err`).
-//! - `Resolver::Loopback::Struct` short-circuits `*.editor.land` to `127.0.0.1`
+//! - `Resolver::Loopback::ResolverLoopback` short-circuits `*.editor.land` to `127.0.0.1`
 //!   and yields no address for any other name (mechanism:
 //!   `reqwest::dns::Resolve` implementation).
 //!

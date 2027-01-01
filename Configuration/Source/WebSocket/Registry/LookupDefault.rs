@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `LookupDefault() -> Option<Fallback::Type>`: returns the fallback, if one
+//! - `LookupDefault() -> Option<Fallback::WebSocketFallback>`: returns the fallback, if one
 //!   is registered.
 //!
 //! ## Limits

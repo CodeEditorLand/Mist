@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<MistRoot>) -> Result<Summary::Type, String>`: delegates to
+//! - `Fn(<MistRoot>) -> Result<Summary::BoundarySummaryType, String>`: delegates to
 //!   `Common::Boundary::Report_With(<MistRoot>, true)` (silent-null scan
 //!   enabled).
 //!

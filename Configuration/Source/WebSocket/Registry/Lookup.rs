@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Lookup(<Method>) -> Option<Handler::Type>`: returns the registered
+//! - `Lookup(<Method>) -> Option<Handler::WebSocketHandlerType>`: returns the registered
 //!   handler for `Method`, if any.
 //!
 //! ## Limits

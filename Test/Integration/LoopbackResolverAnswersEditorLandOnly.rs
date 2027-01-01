@@ -1,6 +1,6 @@
 //! # Integration::LoopbackResolverAnswersEditorLandOnly: the loopback resolver short-circuits only the zone
 
-/// `Resolver::Loopback::Struct` is the in-zone short-circuit: it answers
+/// `Resolver::Loopback::ResolverLoopback` is the in-zone short-circuit: it answers
 /// `editor.land` and `*.editor.land` with `127.0.0.1:0` and yields no address
 /// for every other name, including lookalikes.
 #[tokio::test]

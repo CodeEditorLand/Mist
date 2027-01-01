@@ -1,4 +1,4 @@
-//! # Resolver::Test::LandDNSResolverCreation: `Loopback::Struct` resolves only the in-zone names
+//! # Resolver::Test::LandDNSResolverCreation: `Loopback::ResolverLoopback` resolves only the in-zone names
 
 #[tokio::test]
 async fn Fn() {

@@ -8,9 +8,9 @@
 //!   drain (`Err("connection closed")`), a send failure, a cancellation and a
 //!   deadline each remove the entry from the shared map (mechanism:
 //!   `BBTreeMap::remove` + `Result`).
-//! - Refuses a call after close with `Error::Enum::ConnectionClosed`, a send
-//!   failure with `Error::Enum::SendFailed`, a dropped response channel with
-//!   `Error::Enum::Cancelled`, and a deadline with `Error::Enum::Timeout`
+//! - Refuses a call after close with `Error::WebSocketErrorEnum::ConnectionClosed`, a send
+//!   failure with `Error::WebSocketErrorEnum::SendFailed`, a dropped response channel with
+//!   `Error::WebSocketErrorEnum::Cancelled`, and a deadline with `Error::WebSocketErrorEnum::Timeout`
 //!   naming the method, identifier and millis.
 //!
 //! ## Limits
@@ -27,7 +27,7 @@ impl WebSocketClient {
 	/// are tracked by identifier. A reply resolves the request; a
 	/// disconnect drain yields `Err("connection closed")`. If the peer
 	/// stays connected but silent, the request times out after
-	/// `Timeout::Const::Const` with a typed [`Error::Enum::Timeout`] message
+	/// `Timeout::Const::Const` with a typed [`Error::WebSocketErrorEnum::Timeout`] message
 	/// instead of remaining pending forever.
 	///
 	/// # Parameters

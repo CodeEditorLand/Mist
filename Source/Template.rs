@@ -19,23 +19,16 @@
 //!   `Library.rs` and is collected by `Maintain Template` through
 //!   `Grammar::Template!`.
 //!
-//! Because: the Element owns the shape of its own entry, and `Maintain
-//! Template` writes the index, so the Element never edits the index by hand.
+//! Because: `TemplateCore::Card` owns the shared card shape, the Element
+//! declares only its emoji, and `Maintain Template` writes the index.
 
 /// The emoji this Element's index card leads with.
 pub const Emoji: &str = "🌫️";
 
 /// Render this Element's index card.
 pub fn Template(Model: &Model) -> impl View + use<'_> {
-	let cx = Cx::new();
-
-	view! {
-		(Emoji) " [**" (Model.Name.clone()) "**](" (Model.URL.clone()) ")"
-	}
+	::TemplateCore::Card::Fn(Emoji, Model)
 }
 
-use topcoat::{
-	context::Cx,
-	view::{View, view},
-};
+use topcoat::view::View;
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;

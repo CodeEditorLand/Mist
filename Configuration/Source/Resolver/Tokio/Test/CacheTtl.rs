@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let Now = Hosted::Time::System_Clock::Instant_Now();
+	let Now = Hosted::Time::System_Clock::System_Clock::Instant_Now();
 
 	let Addresses =
 		vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1)), 0)];

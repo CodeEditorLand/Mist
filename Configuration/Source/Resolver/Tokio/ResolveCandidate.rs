@@ -45,7 +45,7 @@ impl ResolverTokio {
 			Cache::Get::Fn(
 				&Table,
 				&Key,
-				Hosted::Time::System_Clock::Instant_Now(),
+				Hosted::Time::System_Clock::System_Clock::Instant_Now(),
 			)
 		} {
 			return Ok(Addresses);
@@ -133,7 +133,7 @@ impl ResolverTokio {
 							Key.clone(),
 							Addresses.clone(),
 							TtlBound,
-							Hosted::Time::System_Clock::Instant_Now(),
+							Hosted::Time::System_Clock::System_Clock::Instant_Now(),
 						);
 					}
 				}

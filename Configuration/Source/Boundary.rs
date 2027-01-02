@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - Scans text, not a Rust AST; `//` comments outside string and char literals
-//!   are stripped.
+//! - `Scan_Text` and `Deps_Of` scan text (`//` comments outside string and
+//!   char literals are stripped); `Facades_Of` parses Rust with `syn`.
 //! - Mist has no generated tree; the gate does not read Water ledgers.
 
 pub mod Check;

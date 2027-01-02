@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads text, not a Rust AST.
+//! - Delegates to Common's syn-backed scan, so it parses Rust and reports
+//!   cross-plane `pub use` items.
 
 /// `pub use` facade lines found in product source, line-numbered.
 pub fn Fn(Text: &str) -> Vec<(usize, String)> {

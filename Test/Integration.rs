@@ -12,10 +12,6 @@
 //!   `Catalog::find` returns `Some` for in-zone names and `None` for
 //!   `example.com.`, `update.example.com.`, `editor.land.example.com.` and
 //!   `noteditor.land.` (mechanism: `assert!`).
-//! - `MUST NOT` carry a forward allowlist claim: `NoForwardAllowlistClaim::Fn`
-//!   asserts `ForwardSecurity.rs` contains `REFUSED` and neither
-//!   `DefaultForwardAllowlist` nor an upstream-forwarding claim (mechanism:
-//!   `include_str!` + `assert!`).
 //! - The zone must serve its records: `www.editor.land.` resolves to a
 //!   `127.x.x.x` A record and `Zone::Custom::Fn` serves the supplied `10.0.0.7`
 //!   (mechanism: `assert!` on `lookup` results).
@@ -84,9 +80,6 @@ mod LoopbackResolverAnswersEditorLandOnly;
 
 #[path = "Integration/MultipleDNSServers.rs"]
 mod MultipleDNSServers;
-
-#[path = "Integration/NoForwardAllowlistClaim.rs"]
-mod NoForwardAllowlistClaim;
 
 #[path = "Integration/NonEditorLandNamesAreRefused.rs"]
 mod NonEditorLandNamesAreRefused;

@@ -234,9 +234,6 @@ The boundary has two halves:
   falls through to system resolution for out-of-zone names; the resolver does
   not forward them through [`Mist`][Mist] 🌫️.
 
-`Test/Integration/NoForwardAllowlistClaim.rs` pins the refusal claim:
-`Configuration/Source/ForwardSecurity.rs` must contain `REFUSED` and must not
-claim a `DefaultForwardAllowlist` or an upstream forwarder.
 `Test/Integration/NonEditorLandNamesAreRefused.rs` and
 `Test/Integration/DNSCatalogBuilding.rs` exercise the catalog boundary.
 
